@@ -43,7 +43,7 @@ describe("ensurePushSubscription", () => {
     const sub = await ensurePushSubscription(f.manager, b64url);
     expect(sub).toBe(f.fresh);
     expect(f.raw.subscribe).toHaveBeenCalledTimes(1);
-    const arg = f.raw.subscribe.mock.calls[0]![0] as unknown as { userVisibleOnly: boolean; applicationServerKey: Uint8Array };
+    const arg = (f.raw.subscribe.mock.calls as unknown as [{ userVisibleOnly: boolean; applicationServerKey: Uint8Array }][])[0]![0];
     expect(arg.userVisibleOnly).toBe(true);
     expect(Array.from(arg.applicationServerKey)).toEqual(Array.from(bytes));
   });

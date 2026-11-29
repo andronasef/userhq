@@ -24,8 +24,8 @@ self.addEventListener("push", (event) => {
   const title = payload.title || "UserHQ Notification";
   const options = {
     body: payload.body || "",
-    icon: payload.icon || "/favicon.ico",
-    badge: "/favicon.ico",
+    icon: payload.icon || "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
     data: {
       url: payload.url || "/",
     },

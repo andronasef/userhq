@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Installable admin dashboard PWA: web manifest, PNG app icons, and the service worker now registers on dashboard load. On iPhone, add to Home Screen to receive push notifications.
+
+### Fixed
+
+- Push notifications silently stopped after the server VAPID key changed: stale browser subscriptions are now replaced and the account page re-registers the device with the server. Notifications now show the UserHQ icon.
+
 ## [v0.5.0] - 2026-11-15
 
 ### Added

@@ -42,7 +42,7 @@ describe("service worker push display", () => {
   it("passes tag through and sets renotify only with a non-empty string tag", () => {
     const tagged = push({ title: "T", body: "B", url: "/a/b/p/1-x", tag: "post-1", renotify: true });
     expect(tagged.registration.showNotification).toHaveBeenCalledWith("T", {
-      body: "B", icon: "/favicon.ico", badge: "/favicon.ico", tag: "post-1", renotify: true, data: { url: "/a/b/p/1-x" },
+      body: "B", icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", tag: "post-1", renotify: true, data: { url: "/a/b/p/1-x" },
     });
     const untagged = push({ title: "T", body: "B", renotify: true });
     const options = (untagged.registration.showNotification.mock.calls as any[][])[0][1];

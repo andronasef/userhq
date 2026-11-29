@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.5.1] - 2026-11-29
+
 ### Added
 
 - Installable admin dashboard PWA: web manifest, PNG app icons, and the service worker now registers on dashboard load. On iPhone, add to Home Screen to receive push notifications.

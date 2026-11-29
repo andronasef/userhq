@@ -994,6 +994,7 @@
     "pushEnableBtn": "Push aktivieren",
     "pushPromptTitle": "Benachrichtigungen aktivieren",
     "pushPromptDesc": "Benachrichtigungen sind auf diesem Gerät deaktiviert, daher verpassen Sie neues Feedback, Kommentare und Statusänderungen. Aktivieren Sie sie, um sofort informiert zu werden.",
+    "pushPromptDescMember": "Erhalte eine Benachrichtigung, wenn dir jemand antwortet oder sich der Status einer Anfrage ändert, für die du gestimmt hast.",
     "pushPromptLater": "Nicht jetzt",
     "pushPromptGotIt": "Verstanden",
     "pushDisableBtn": "Deaktivieren",

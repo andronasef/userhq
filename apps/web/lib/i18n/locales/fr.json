@@ -994,6 +994,7 @@
     "pushEnableBtn": "Activer le push",
     "pushPromptTitle": "Activez les notifications",
     "pushPromptDesc": "Les notifications sont désactivées sur cet appareil : vous manquerez les nouveaux retours, commentaires et changements de statut. Activez-les pour être alerté immédiatement.",
+    "pushPromptDescMember": "Recevez une notification quand quelqu'un vous répond ou qu'une demande que vous avez votée change de statut.",
     "pushPromptLater": "Plus tard",
     "pushPromptGotIt": "Compris",
     "pushDisableBtn": "Désactiver",

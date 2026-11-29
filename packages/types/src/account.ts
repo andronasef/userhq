@@ -33,6 +33,8 @@ export const AccountSchema = z.object({
   name: z.string(),
   image: z.string().nullable(),
   commentEmails: z.boolean(),
+  /** False while the platform has comment emails switched off. */
+  emailEnabled: z.boolean(),
   isPlatformOwner: z.boolean(),
   ownedWorkspaces: z.array(OwnedWorkspaceSchema).default([]),
 });

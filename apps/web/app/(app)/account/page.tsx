@@ -72,12 +72,14 @@ export default async function AccountPage({
           <LanguagePreference />
         </section>
 
-        <section className="rounded-lg border border-border bg-card p-6">
-          <h2 className="text-lg font-semibold text-foreground mb-4">
-            {dict.account?.commentEmailsTitle ?? "Comment emails"}
-          </h2>
-          <EmailPreferences initialCommentEmails={account.commentEmails} />
-        </section>
+        {account.emailEnabled && (
+          <section className="rounded-lg border border-border bg-card p-6">
+            <h2 className="text-lg font-semibold text-foreground mb-4">
+              {dict.account?.commentEmailsTitle ?? "Comment emails"}
+            </h2>
+            <EmailPreferences initialCommentEmails={account.commentEmails} />
+          </section>
+        )}
 
         <section className="rounded-lg border border-border bg-card p-6">
           <h2 className="text-lg font-semibold text-foreground mb-4">

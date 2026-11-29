@@ -16,6 +16,7 @@ import { SessionKeepAlive } from "../../../components/session-keepalive";
 import { PortalLocaleScope } from "../../../components/portal/portal-locale-scope";
 import { PortalTabs } from "../../../components/portal/portal-tabs";
 import { NotificationBell } from "../../../components/notifications/notification-bell";
+import { PushPrompt } from "../../../components/push-prompt";
 import { AppToaster } from "../../../components/ui/toaster";
 import { ProjectContextTracker } from "../../../components/portal/project-context-tracker";
 import { PortalBadgeAttribution } from "../../../components/portal/portal-badge-attribution";
@@ -146,6 +147,7 @@ export default async function PortalLayout({
         isWorkspaceOwner={isWorkspaceOwner}
       />
       <SessionKeepAlive />
+      <PushPrompt audience="member" />
     </div>
   ) : (
     <React.Suspense fallback={null}>

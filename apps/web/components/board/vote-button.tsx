@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { VoteResultSchema, type VoteResult } from "@userhq/types";
 import { QueryProvider } from "@/lib/query-client";
 import { apiFetch, ApiClientError } from "@/lib/api-client";
+import { requestPushPrompt } from "@/lib/push";
 import { useI18n } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
 
@@ -67,6 +68,7 @@ function VoteButtonInner({
     },
     onSuccess: (data) => {
       setOptimistic({ voted: data.voted, count: data.voteCount });
+      if (data.voted) requestPushPrompt();
     },
     onError: (err: unknown, _targetVoted, context) => {
       if (context?.previous) {

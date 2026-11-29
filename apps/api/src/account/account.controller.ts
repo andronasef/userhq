@@ -134,6 +134,7 @@ export class AccountController {
       name: row.name,
       image: row.image ?? null,
       commentEmails: row.commentEmails,
+      emailEnabled: this.env.EMAIL_ENABLED,
       isPlatformOwner: owner,
       ownedWorkspaces: await this.ownedWorkspaces(user.id),
     };

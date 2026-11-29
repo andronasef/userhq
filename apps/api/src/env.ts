@@ -36,6 +36,14 @@ export const EnvSchema = z
         .transform((v) => v === true || v === "true")
         .optional()
     ),
+    // Comment emails are off unless explicitly enabled (SMTP delivery isn't verified in production yet).
+    EMAIL_ENABLED: z.preprocess(
+      emptyToUndefined,
+      z
+        .union([z.boolean(), z.enum(["true", "false"])])
+        .transform((v) => v === true || v === "true")
+        .default(false)
+    ),
     VAPID_PUBLIC_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
     VAPID_PRIVATE_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
     VAPID_SUBJECT: z.preprocess(

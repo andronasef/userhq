@@ -994,6 +994,7 @@
     "pushEnableBtn": "启用推送",
     "pushPromptTitle": "开启通知",
     "pushPromptDesc": "此设备的通知已关闭，你将错过新的反馈、评论和状态变更。开启通知即可第一时间收到提醒。",
+    "pushPromptDescMember": "有人回复你或你投票的请求状态变化时收到通知。",
     "pushPromptLater": "以后再说",
     "pushPromptGotIt": "知道了",
     "pushDisableBtn": "停用",

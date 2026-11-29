@@ -994,6 +994,7 @@
     "pushEnableBtn": "Aktifkan push",
     "pushPromptTitle": "Aktifkan notifikasi",
     "pushPromptDesc": "Notifikasi nonaktif di perangkat ini, jadi Anda akan melewatkan masukan, komentar, dan perubahan status baru. Aktifkan agar langsung mendapat pemberitahuan.",
+    "pushPromptDescMember": "Dapatkan notifikasi saat seseorang membalas Anda atau status permintaan yang Anda pilih berubah.",
     "pushPromptLater": "Nanti saja",
     "pushPromptGotIt": "Mengerti",
     "pushDisableBtn": "Nonaktifkan",

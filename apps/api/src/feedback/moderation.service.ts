@@ -57,6 +57,7 @@ import { loadTimeline } from "./posts.service.js";
 import { CommentsService } from "./comments.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import { enqueueWebhookEvent } from "../webhooks/outbox.js";
+import { emailEnabled } from "../email/outbox.js";
 import { PushService } from "../push/push.service.js";
 
 @Injectable()
@@ -504,7 +505,7 @@ export class ModerationService {
       isAdmin: true,
       inConversation: isAuthor || Boolean(ownComment[0]),
       muted: Boolean(muteRow[0]),
-      commentEmailsOn: viewerUser[0]?.commentEmails ?? true,
+      commentEmailsOn: emailEnabled() && (viewerUser[0]?.commentEmails ?? true),
       canEdit: true,
       canDelete: true,
     };

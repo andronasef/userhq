@@ -37,6 +37,7 @@ import { prefixTsQuery } from "./search.js";
 import { encodeBoardCursor, decodeBoardCursor } from "./cursor.js";
 import { CommentsService } from "./comments.service.js";
 import { enqueueWebhookEvent } from "../webhooks/outbox.js";
+import { emailEnabled } from "../email/outbox.js";
 import { parseUserAgent } from "./device-info.js";
 import { PushService } from "../push/push.service.js";
 import { getPublicBadgesForUsers } from "../badges/badges.service.js";
@@ -703,7 +704,7 @@ export class PostsService {
         isAdmin,
         inConversation: isAuthor || Boolean(ownComment),
         muted: Boolean(muteRow),
-        commentEmailsOn: viewerUser?.commentEmails ?? true,
+        commentEmailsOn: emailEnabled() && (viewerUser?.commentEmails ?? true),
         canEdit: canManage,
         canDelete: canManage,
       };

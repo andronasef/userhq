@@ -39,7 +39,7 @@ export class EmailWorker
     @Inject(DB) private readonly db: Db,
     @Inject(ENV) private readonly env: Env,
   ) {
-    this.enabled = Boolean(this.env.SMTP_HOST);
+    this.enabled = Boolean(this.env.EMAIL_ENABLED && this.env.SMTP_HOST);
   }
 
   onApplicationBootstrap(): void {

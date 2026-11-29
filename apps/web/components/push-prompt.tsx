@@ -35,10 +35,17 @@ function snooze(): void {
 }
 
 /**
- * Tells the admin when this device isn't receiving push: shortly after opening the dashboard
- * (snoozed for a few days on "Not now"), and whenever requestPushPrompt() fires, e.g. on Follow.
+ * Admin (dashboard): asks shortly after opening the dashboard (snoozed for a few days on "Not now"),
+ * and always when requestPushPrompt() fires, e.g. on Follow.
+ * Member (portal): asks only after they vote, post or comment, respects the snooze, and never
+ * nags a browser that has blocked notifications.
  */
-export function PushPrompt(): React.JSX.Element | null {
+export function PushPrompt({
+  audience = "admin",
+}: {
+  audience?: "admin" | "member";
+}): React.JSX.Element | null {
+  const member = audience === "member";
   const { t } = useI18n();
   const [status, setStatus] = React.useState<PushStatus | null>(null);
   const [open, setOpen] = React.useState(false);
@@ -48,21 +55,22 @@ export function PushPrompt(): React.JSX.Element | null {
     try {
       const s = await getPushStatus();
       setStatus(s);
-      if ((s === "off" || s === "denied") && (force || !snoozed())) setOpen(true);
+      const ask = s === "off" || (s === "denied" && !member);
+      if (ask && (force || !snoozed())) setOpen(true);
     } catch (e) {
       console.error("Push status check failed:", e);
     }
   }, []);
 
   React.useEffect(() => {
-    const timer = window.setTimeout(() => void check(false), AUTO_DELAY_MS);
-    const onRequest = () => void check(true);
+    const timer = member ? undefined : window.setTimeout(() => void check(false), AUTO_DELAY_MS);
+    const onRequest = () => void check(!member);
     window.addEventListener(PUSH_PROMPT_EVENT, onRequest);
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener(PUSH_PROMPT_EVENT, onRequest);
     };
-  }, [check]);
+  }, [check, member]);
 
   const close = () => {
     snooze();
@@ -97,7 +105,9 @@ export function PushPrompt(): React.JSX.Element | null {
         <DialogHeader>
           <DialogTitle>{t("account.pushPromptTitle")}</DialogTitle>
           <DialogDescription>
-            {blocked ? t("account.pushBlockedAlert") : t("account.pushPromptDesc")}
+            {blocked
+              ? t("account.pushBlockedAlert")
+              : t(member ? "account.pushPromptDescMember" : "account.pushPromptDesc")}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

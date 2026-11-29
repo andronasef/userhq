@@ -994,6 +994,7 @@
     "pushEnableBtn": "تفعيل الإشعارات",
     "pushPromptTitle": "فعّل الإشعارات",
     "pushPromptDesc": "الإشعارات مش مفعّلة على الجهاز ده، فهيفوتك أي feedback أو تعليق أو تغيير حالة جديد. فعّلها عشان يوصلك التنبيه على طول.",
+    "pushPromptDescMember": "احصل على إشعار عندما يرد عليك أحد أو تتغير حالة طلب صوّتّ عليه.",
     "pushPromptLater": "مش دلوقتي",
     "pushPromptGotIt": "تمام",
     "pushDisableBtn": "تعطيل",

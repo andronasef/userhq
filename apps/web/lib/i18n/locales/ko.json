@@ -994,6 +994,7 @@
     "pushEnableBtn": "푸시 활성화",
     "pushPromptTitle": "알림 켜기",
     "pushPromptDesc": "이 기기에서 알림이 꺼져 있어 새 피드백, 댓글, 상태 변경을 놓칠 수 있습니다. 알림을 켜면 바로 받아볼 수 있습니다.",
+    "pushPromptDescMember": "누군가 답글을 달거나 투표한 요청의 상태가 바뀌면 알림을 받으세요.",
     "pushPromptLater": "나중에",
     "pushPromptGotIt": "확인",
     "pushDisableBtn": "비활성화",

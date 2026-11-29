@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { apiFetch, ApiClientError } from "@/lib/api-client";
+import { requestPushPrompt } from "@/lib/push";
 import { errorCopy } from "@/lib/api-errors";
 import { useI18n } from "@/lib/i18n/context";
 import { boardApiBase, type BoardVariant } from "@/lib/tenant";
@@ -104,6 +105,7 @@ export function CommentComposer({
       setBody("");
       onDraftChange?.("");
       onSuccess(result);
+      if (variant === "portal") requestPushPrompt();
     } catch (err) {
       if (err instanceof ApiClientError) {
         if (err.code === "comment_required") {

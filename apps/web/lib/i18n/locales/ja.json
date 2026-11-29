@@ -994,6 +994,7 @@
     "pushEnableBtn": "通知を有効化",
     "pushPromptTitle": "通知をオンにする",
     "pushPromptDesc": "このデバイスでは通知がオフになっているため、新しいフィードバック、コメント、ステータス変更を見逃してしまいます。オンにするとすぐに通知が届きます。",
+    "pushPromptDescMember": "返信があったときや、投票したリクエストのステータスが変わったときに通知を受け取れます。",
     "pushPromptLater": "今はしない",
     "pushPromptGotIt": "OK",
     "pushDisableBtn": "無効化",

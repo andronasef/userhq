@@ -8,10 +8,16 @@ export interface EnqueueCommentEmailParams {
   workspaceId: string;
 }
 
+/** Mirrors env EMAIL_ENABLED for plain-function callers that don't get the injected Env. */
+export function emailEnabled(): boolean {
+  return process.env.EMAIL_ENABLED === "true";
+}
+
 export async function enqueueCommentEmail(
   tx: Db | any,
   params: EnqueueCommentEmailParams
 ): Promise<void> {
+  if (!emailEnabled()) return;
   const { postId, commentId, actorId, workspaceId } = params;
 
   // Share-lock the product row until the caller's transaction ends: a concurrent Board disable

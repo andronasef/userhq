@@ -32,6 +32,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { apiFetch, ApiClientError } from "@/lib/api-client";
+import { requestPushPrompt } from "@/lib/push";
 import { errorCopy, FIELD_FOR_CODE } from "@/lib/api-errors";
 import { QueryProvider } from "@/lib/query-client";
 import { useI18n } from "@/lib/i18n/context";
@@ -155,6 +156,7 @@ function PostFormDialogInner({
       } else {
         router.push(postHref(ws, product, result.number, result.slug));
         toast.success(t("ui.postSubmitted"));
+        if (variant === "portal") requestPushPrompt();
       }
     },
     onError: (err: unknown) => {

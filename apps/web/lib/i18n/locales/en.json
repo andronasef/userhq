@@ -994,6 +994,7 @@
     "pushEnableBtn": "Enable push",
     "pushPromptTitle": "Turn on notifications",
     "pushPromptDesc": "Notifications are off on this device, so you'll miss new feedback, comments, and status changes. Turn them on to get alerted right away.",
+    "pushPromptDescMember": "Get a notification when someone replies to you or a request you voted on changes status.",
     "pushPromptLater": "Not now",
     "pushPromptGotIt": "Got it",
     "pushDisableBtn": "Disable",

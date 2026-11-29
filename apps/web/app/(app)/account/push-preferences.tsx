@@ -7,16 +7,25 @@ import { Alert } from "@/components/ui/alert";
 import { apiFetch } from "@/lib/api-client";
 import type { PushPreferences, FollowedProductItem } from "@userhq/types";
 import { useI18n } from "@/lib/i18n/context";
+import { ensurePushSubscription, sameKey, urlBase64ToUint8Array } from "@/lib/push";
 
-function urlBase64ToUint8Array(base64String: string): Uint8Array {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
+async function saveSubscription(sub: PushSubscription): Promise<void> {
+  const rawSub = sub.toJSON();
+  if (!rawSub.endpoint || !rawSub.keys?.p256dh || !rawSub.keys?.auth) {
+    throw new Error("Invalid push subscription received from browser.");
   }
-  return outputArray;
+
+  await apiFetch("/api/v1/push/subscriptions", {
+    method: "POST",
+    body: {
+      endpoint: rawSub.endpoint,
+      keys: {
+        p256dh: rawSub.keys.p256dh,
+        auth: rawSub.keys.auth,
+      },
+      userAgent: navigator.userAgent,
+    },
+  });
 }
 
 export function PushNotificationPreferences(): React.JSX.Element {
@@ -65,7 +74,15 @@ export function PushNotificationPreferences(): React.JSX.Element {
         const reg = await navigator.serviceWorker.getRegistration();
         if (reg) {
           const sub = await reg.pushManager.getSubscription();
-          setIsSubscribed(!!sub);
+          if (sub) {
+            // Only a subscription under the current VAPID key is live; re-POST it so a
+            // server-deleted row self-heals. A stale-key one stays "not subscribed".
+            const { publicKey } = await apiFetch<{ publicKey: string }>("/api/v1/push/vapid-public-key");
+            if (sameKey(sub.options.applicationServerKey, urlBase64ToUint8Array(publicKey))) {
+              await saveSubscription(sub);
+              setIsSubscribed(true);
+            }
+          }
         }
       } catch (e) {
         console.error("Failed to load push preferences:", e);
@@ -98,34 +115,12 @@ export function PushNotificationPreferences(): React.JSX.Element {
 
       // 3. Fetch VAPID public key
       const { publicKey } = await apiFetch<{ publicKey: string }>("/api/v1/push/vapid-public-key");
-      const appServerKey = urlBase64ToUint8Array(publicKey);
 
-      // 4. Subscribe to PushManager
-      let sub = await reg.pushManager.getSubscription();
-      if (!sub) {
-        sub = await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: appServerKey as any,
-        });
-      }
-
-      const rawSub = sub.toJSON();
-      if (!rawSub.endpoint || !rawSub.keys?.p256dh || !rawSub.keys?.auth) {
-        throw new Error("Invalid push subscription received from browser.");
-      }
+      // 4. Subscribe to PushManager (replaces a subscription made under an older VAPID key)
+      const sub = await ensurePushSubscription(reg.pushManager, publicKey);
 
       // 5. Register with backend
-      await apiFetch("/api/v1/push/subscriptions", {
-        method: "POST",
-        body: {
-          endpoint: rawSub.endpoint,
-          keys: {
-            p256dh: rawSub.keys.p256dh,
-            auth: rawSub.keys.auth,
-          },
-          userAgent: navigator.userAgent,
-        },
-      });
+      await saveSubscription(sub);
 
       setIsSubscribed(true);
       toast.success(t("account.pushEnabledSuccess"));

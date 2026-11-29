@@ -355,11 +355,11 @@ export function PushNotificationPreferences(): React.JSX.Element {
                 {followedProducts.map((p) => (
                   <div
                     key={p.productId}
-                    className="flex items-center justify-between p-3 text-sm"
+                    className="flex items-center justify-between gap-2 p-3 text-sm"
                   >
-                    <div>
-                      <span className="font-medium text-foreground">{p.productName}</span>
-                      <span className="text-xs text-muted-foreground ml-2">
+                    <div className="min-w-0">
+                      <span className="block truncate font-medium text-foreground">{p.productName}</span>
+                      <span className="block truncate text-xs text-muted-foreground">
                         {p.workspaceSlug} / {p.productSlug}
                       </span>
                     </div>

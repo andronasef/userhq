@@ -131,8 +131,15 @@ export function CommentItem({
   const replyTargetId = parentId ?? comment.id;
   const signInHref = `/login?next=${encodeURIComponent(`/${ws}/${product}/p/${postRef}#comment-${replyTargetId}`)}`;
 
+  // Replies sit in an <ol>; a top-level comment is already wrapped in the timeline's <li> (which owns its id).
+  const Root = parentId ? "li" : "div";
+
   return (
-    <li id={`comment-${comment.id}`} tabIndex={-1} className="focus:outline-none">
+    <Root
+      id={parentId ? `comment-${comment.id}` : undefined}
+      tabIndex={parentId ? -1 : undefined}
+      className="focus:outline-none"
+    >
       <AuthorLine
         author={comment.author}
         createdAt={comment.createdAt}
@@ -247,6 +254,6 @@ export function CommentItem({
           </div>
         </>
       )}
-    </li>
+    </Root>
   );
 }

@@ -35,8 +35,11 @@ export async function Header(): Promise<React.JSX.Element> {
         </div>
 
         <div className="flex items-center gap-2">
-          <LanguageSwitcher variant="ghost" />
-          <ThemeToggle />
+          {/* On phones these live in the user menu. */}
+          <div className={me.user ? "hidden sm:flex items-center gap-2" : "flex items-center gap-2"}>
+            <LanguageSwitcher variant="ghost" />
+            <ThemeToggle />
+          </div>
           {me.user ? (
             <div className="flex items-center gap-2">
               <NotificationBell />

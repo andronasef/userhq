@@ -236,7 +236,7 @@ export default async function DashboardPage({
               {products.map((product) => (
                 <div
                   key={product.slug}
-                  className="flex items-center justify-between p-4 gap-4"
+                  className="flex flex-col items-stretch gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <EntityLogo

@@ -91,7 +91,7 @@ export function BoardTable({
         <div
           role="region"
           aria-label={t("board.selectedCount", { count: selectedNumbers.size })}
-          className="flex items-center justify-between gap-4 p-3 mb-3 rounded-lg border border-border bg-muted/50"
+          className="flex flex-wrap items-center justify-between gap-2 p-3 mb-3 rounded-lg border border-border bg-muted/50"
         >
           <div className="text-sm font-medium text-foreground">
             {t("board.selectedCount", { count: selectedNumbers.size })}
@@ -136,11 +136,11 @@ export function BoardTable({
                 />
               </TH>
               <TH>{t("board.colPost")}</TH>
-              <TH>{t("board.colCategory")}</TH>
-              <TH>{t("board.colStatus")}</TH>
-              <TH className="text-right">{t("board.colVotes")}</TH>
-              <TH className="text-right">{t("board.colComments")}</TH>
-              <TH>{t("board.colCreated")}</TH>
+              <TH className="hidden sm:table-cell">{t("board.colCategory")}</TH>
+              <TH className="hidden sm:table-cell">{t("board.colStatus")}</TH>
+              <TH className="hidden sm:table-cell text-right">{t("board.colVotes")}</TH>
+              <TH className="hidden sm:table-cell text-right">{t("board.colComments")}</TH>
+              <TH className="hidden sm:table-cell">{t("board.colCreated")}</TH>
               <TH className="w-12 text-right">
                 <span className="sr-only">{t("board.colActions")}</span>
               </TH>
@@ -166,7 +166,7 @@ export function BoardTable({
                     />
                   </TD>
                   <TD>
-                    <div className="flex items-center gap-2 max-w-md">
+                    <div className="flex items-center gap-2 max-w-[calc(100vw-11rem)] sm:max-w-md">
                       <Link
                         href={`/dashboard/${encodeURIComponent(ws)}/${encodeURIComponent(product)}/board/${post.number}`}
                         className="text-sm font-semibold text-foreground hover:underline truncate"
@@ -190,23 +190,27 @@ export function BoardTable({
                         <DeviceBadge deviceInfo={post.deviceInfo} />
                       )}
                     </div>
+                    <div className="mt-1 flex items-center gap-2 text-xs tabular-nums text-muted-foreground sm:hidden">
+                      <StatusBadge name={post.status.name} color={post.status.color} />
+                      <span aria-label={t("board.colVotes")}>▲ {post.voteCount}</span>
+                    </div>
                   </TD>
-                  <TD className="text-sm text-muted-foreground">
+                  <TD className="hidden sm:table-cell text-sm text-muted-foreground">
                     {post.category?.name ?? "—"}
                   </TD>
-                  <TD>
+                  <TD className="hidden sm:table-cell">
                     <StatusBadge
                       name={post.status.name}
                       color={post.status.color}
                     />
                   </TD>
-                  <TD className="text-right tabular-nums text-sm text-foreground">
+                  <TD className="hidden sm:table-cell text-right tabular-nums text-sm text-foreground">
                     {post.voteCount}
                   </TD>
-                  <TD className="text-right tabular-nums text-sm text-foreground">
+                  <TD className="hidden sm:table-cell text-right tabular-nums text-sm text-foreground">
                     {post.commentCount}
                   </TD>
-                  <TD className="text-sm text-muted-foreground whitespace-nowrap">
+                  <TD className="hidden sm:table-cell text-sm text-muted-foreground whitespace-nowrap">
                     {formatDate(post.createdAt)}
                   </TD>
                   <TD className="text-right">

@@ -497,11 +497,11 @@ export function WorkspaceRequestsView({
                   {req.author.email && (
                     <a
                       href={`mailto:${req.author.email}`}
-                      className="inline-flex items-center gap-1 hover:underline text-muted-foreground hover:text-foreground font-mono text-[11px] transition-colors"
+                      className="inline-flex min-w-0 max-w-full items-center gap-1 hover:underline text-muted-foreground hover:text-foreground font-mono text-[11px] transition-colors"
                       title={t("workspace.emailAuthorHint", { email: req.author.email })}
                     >
                       <Mail className="size-3 shrink-0" aria-hidden="true" />
-                      <span>{req.author.email}</span>
+                      <span className="break-all">{req.author.email}</span>
                     </a>
                   )}
 

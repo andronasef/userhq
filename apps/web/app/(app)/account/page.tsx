@@ -11,6 +11,7 @@ import { AccountBackButton } from "./back-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguagePreference } from "./language-preference";
 import { getRequestLocale, getDictionary } from "@/lib/i18n/server";
+import { APP_VERSION } from "@/lib/version";
 
 export const metadata: Metadata = {
   title: "Account · UserHQ",
@@ -89,6 +90,12 @@ export default async function AccountPage({
           isPlatformOwner={account.isPlatformOwner}
           ownedWorkspaces={account.ownedWorkspaces}
         />
+
+        <div className="flex items-center gap-3 text-xs text-muted-foreground" aria-label={`UserHQ v${APP_VERSION}`}>
+          <span className="h-px flex-1 bg-border" aria-hidden="true" />
+          <span>UserHQ v{APP_VERSION}</span>
+          <span className="h-px flex-1 bg-border" aria-hidden="true" />
+        </div>
       </div>
     </div>
   );

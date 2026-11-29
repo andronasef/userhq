@@ -135,7 +135,7 @@ export function PostDetailView({
         title={post.title}
         description={`#${post.number} · Posted by ${authorName} on ${formatDate(post.createdAt)}`}
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {boardEnabled && (
               <Button
                 variant="outline"

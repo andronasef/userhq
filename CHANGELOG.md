@@ -13,10 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Installable admin dashboard PWA: web manifest, PNG app icons, and the service worker now registers on dashboard load. The manifest link is rendered in `<head>` (not the streamed body metadata, which browsers ignore), so Chrome and Edge offer Install. On iPhone, add to Home Screen to receive push notifications.
 - Dashboard asks for push notifications: a prompt appears shortly after opening the dashboard when this device isn't receiving push ("Not now" snoozes it for 3 days), and again right after following a product. If the browser has blocked notifications, it explains how to allow them.
+- App version shown next to your name in the account menu and at the bottom of Account settings.
 
 ### Fixed
 
 - Push notifications silently stopped after the server VAPID key changed: stale browser subscriptions are now replaced and the account page re-registers the device with the server. Notifications now show the UserHQ icon.
+- Dashboard on phones: dialogs scroll instead of running off-screen and their buttons no longer touch, URL fields with a prefix no longer push the page sideways, and long titles, emails, URLs, slugs and button rows wrap instead of overflowing. The board list shows status and votes under each title, and the account-page header keeps theme and language in the account menu.
+- Hydration errors on the Account page (nested back button) and post pages (nested comment list items).
 
 ## [v0.5.0] - 2026-11-15
 

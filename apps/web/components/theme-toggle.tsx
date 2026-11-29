@@ -55,7 +55,7 @@ export function ThemeToggle({
         role="radiogroup"
         aria-label={t("ui.appearance")}
         className={cn(
-          "inline-flex items-center gap-1 p-1 bg-muted/60 border border-border/80 rounded-lg text-xs font-medium text-muted-foreground",
+          "inline-flex max-w-full flex-wrap items-center gap-1 p-1 bg-muted/60 border border-border/80 rounded-lg text-xs font-medium text-muted-foreground",
           className
         )}
       >

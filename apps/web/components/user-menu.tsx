@@ -40,6 +40,7 @@ import {
 import { useTheme } from "./theme-provider";
 import { authClient } from "../lib/auth-client";
 import { clearAnalyticsIdentity } from "../lib/analytics";
+import { APP_VERSION } from "../lib/version";
 
 export interface UserMenuProps {
   user: {
@@ -183,8 +184,11 @@ export function UserMenu({
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" sideOffset={8}>
-        <DropdownMenuLabel className="truncate max-w-48">
-          {user.name}
+        <DropdownMenuLabel className="flex items-baseline gap-2 max-w-56">
+          <span className="truncate">{user.name}</span>
+          <span className="ms-auto shrink-0 text-[11px] font-normal text-muted-foreground">
+            v{APP_VERSION}
+          </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
 

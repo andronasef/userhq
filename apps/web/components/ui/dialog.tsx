@@ -43,7 +43,7 @@ export const DialogContent = React.forwardRef<
         style={{ ...portalAccent, ...style }}
         className={cn(
           "fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50",
-          "w-[calc(100%-32px)] max-w-lg bg-background border border-border rounded-lg p-6 shadow-lg",
+          "w-[calc(100%-32px)] max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto bg-background border border-border rounded-lg p-4 sm:p-6 shadow-lg",
           "flex flex-col gap-4",
           "motion-dialog",
           className,
@@ -69,7 +69,7 @@ export const DialogHeader = ({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
-    className={cn("flex flex-col gap-1.5 text-left", className)}
+    className={cn("flex flex-col gap-1.5 pr-6 text-left", className)}
     {...props}
   />
 );
@@ -81,7 +81,7 @@ export const DialogFooter = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col-reverse sm:flex-row sm:justify-end sm:gap-2 pt-2",
+      "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-2",
       className,
     )}
     {...props}

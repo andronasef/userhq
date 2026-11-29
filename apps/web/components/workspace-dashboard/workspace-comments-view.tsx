@@ -320,7 +320,7 @@ export function WorkspaceCommentsView({
               >
                 {/* Header: Post Link + Product Pill + Unread Badge */}
                 <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
                     {/* Unread indicator */}
                     {comment.isUnread && (
                       <span
@@ -350,7 +350,7 @@ export function WorkspaceCommentsView({
                     <span className="text-muted-foreground font-mono">{t("workspace.onPost")}</span>
                     <Link
                       href={dashboardPostHref(ws, comment.product.slug, comment.post.number)}
-                      className="font-semibold text-foreground hover:underline truncate max-w-xs sm:max-w-sm"
+                      className="font-semibold text-foreground hover:underline truncate min-w-0 max-w-full sm:max-w-sm"
                     >
                       {comment.post.title}
                     </Link>
@@ -407,7 +407,7 @@ export function WorkspaceCommentsView({
 
                 {/* Footer: Author Info + Actions */}
                 <div className="flex items-center justify-between gap-4 pt-1 flex-wrap text-xs text-muted-foreground">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
                     <Avatar
                       src={comment.author.image}
                       name={comment.author.name || t("ui.anonymous")}
@@ -427,11 +427,11 @@ export function WorkspaceCommentsView({
                     {comment.author.email && (
                       <a
                         href={`mailto:${comment.author.email}`}
-                        className="inline-flex items-center gap-1 hover:underline text-muted-foreground hover:text-foreground font-mono text-[11px] transition-colors"
+                        className="inline-flex min-w-0 max-w-full items-center gap-1 hover:underline text-muted-foreground hover:text-foreground font-mono text-[11px] transition-colors"
                         title={t("workspace.emailAuthorHint", { email: comment.author.email })}
                       >
                         <Mail className="size-3 shrink-0" aria-hidden="true" />
-                        <span>{comment.author.email}</span>
+                        <span className="break-all">{comment.author.email}</span>
                       </a>
                     )}
                     {comment.author.location && (comment.author.location.country || comment.author.location.city) && (

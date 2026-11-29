@@ -72,7 +72,7 @@ function StatusRow({
     <div
       ref={ref}
       className={cn(
-        "flex items-center gap-4 h-14 px-4 bg-background transition-shadow",
+        "flex items-center gap-2 sm:gap-4 h-14 px-3 sm:px-4 bg-background transition-shadow",
         isDragging && "shadow-md ring-1 ring-border z-10"
       )}
     >
@@ -98,7 +98,7 @@ function StatusRow({
         {status.name}
       </span>
 
-      <Badge variant="outline" className="shrink-0">
+      <Badge variant="outline" className="hidden shrink-0 sm:inline-flex">
         {typeLabels[status.type] ?? status.type}
       </Badge>
 

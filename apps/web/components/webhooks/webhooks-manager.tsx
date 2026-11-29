@@ -264,7 +264,7 @@ export function WorkspaceWebhooksManager({
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center gap-2 shrink-0 self-end sm:self-start">
+                  <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:self-start">
                     <Button
                       variant="outline"
                       size="sm"

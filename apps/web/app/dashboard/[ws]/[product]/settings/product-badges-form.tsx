@@ -247,10 +247,10 @@ function ProductBadgesFormInner({
               key={badge.id}
               className="rounded-lg border border-border bg-card p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
             >
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2">
+              <div className="min-w-0 space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <BadgeChip badge={badge} />
-                  <span className="text-xs font-mono text-muted-foreground">
+                  <span className="text-xs font-mono text-muted-foreground break-all">
                     {t("badges.slugPrefix")} {badge.slug}
                   </span>
                   <span className="text-xs bg-muted px-2 py-0.5 rounded text-muted-foreground">
@@ -270,7 +270,7 @@ function ProductBadgesFormInner({
                     {badge.rules.map((rule: BadgeRule) => (
                       <span
                         key={rule.id}
-                        className="inline-flex items-center gap-1 text-[11px] bg-muted/80 text-foreground px-2 py-0.5 rounded font-mono"
+                        className="inline-flex items-center gap-1 text-[11px] bg-muted/80 text-foreground px-2 py-0.5 rounded font-mono break-all"
                       >
                         ?
                         {rule.keyMatchType === "regex"
@@ -543,9 +543,9 @@ function ProductBadgesFormInner({
                     .rules?.map((r: BadgeRule) => (
                       <div
                         key={r.id}
-                        className="flex items-center justify-between p-2.5 rounded border border-border bg-muted/40 text-xs"
+                        className="flex items-center justify-between gap-2 p-2.5 rounded border border-border bg-muted/40 text-xs"
                       >
-                        <div className="space-y-0.5 font-mono">
+                        <div className="min-w-0 flex-1 space-y-0.5 font-mono break-all">
                           <div>
                             <span className="text-foreground font-semibold">
                               ?

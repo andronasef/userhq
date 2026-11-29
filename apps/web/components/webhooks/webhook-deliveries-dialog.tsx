@@ -159,17 +159,17 @@ export function WebhookDeliveriesDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col p-6">
+      <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col p-4 sm:p-6">
         <DialogHeader className="shrink-0">
           <div className="flex items-center justify-between">
-            <div>
+            <div className="min-w-0 flex-1">
               <DialogTitle className="flex items-center gap-2">
                 <span>{t("webhooks.deliveriesTitle")}</span>
                 <Badge variant="neutral" className="text-xs">
                   {total}
                 </Badge>
               </DialogTitle>
-              <DialogDescription className="font-mono text-xs truncate max-w-lg mt-0.5">
+              <DialogDescription className="font-mono text-xs truncate max-w-full mt-0.5">
                 {subscription?.url}
               </DialogDescription>
             </div>
@@ -261,12 +261,12 @@ export function WebhookDeliveriesDialog({
 
                   {isExpanded && (
                     <div className="p-3.5 pt-0 border-t border-border/50 text-xs space-y-3 bg-muted/20 rounded-b-lg">
-                      <div className="grid grid-cols-2 gap-2 text-muted-foreground pt-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-muted-foreground pt-3">
                         <div>
                           <span className="font-medium text-foreground">
                             {t("webhooks.deliveryIdLabel")}{" "}
                           </span>
-                          <span className="font-mono">{delivery.id}</span>
+                          <span className="font-mono break-all">{delivery.id}</span>
                         </div>
                         <div>
                           <span className="font-medium text-foreground">

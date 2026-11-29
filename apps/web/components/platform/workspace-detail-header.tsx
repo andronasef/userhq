@@ -60,11 +60,11 @@ export function WorkspaceDetailHeader({
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
-      <div className="flex items-center gap-4">
+      <div className="flex min-w-0 items-center gap-4">
         <EntityLogo src={logoUrl} name={name} size={40} />
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-semibold text-foreground">{name}</h1>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="text-2xl font-semibold text-foreground break-words">{name}</h1>
             {deleted && <Badge variant="danger">{t("platform.stateDeleted")}</Badge>}
             {suspended ? (
               <Badge variant="danger">{t("platform.statusSuspended")}</Badge>

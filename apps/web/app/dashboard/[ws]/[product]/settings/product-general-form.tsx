@@ -159,7 +159,7 @@ function ProductGeneralFormInner({
           error={slugError}
           helper={t("settings.productUrlHelper")}
         >
-          <div className="flex gap-2 items-center">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <SlugInput
               id="product-url"
               prefix={`${host}/${ws}/`}

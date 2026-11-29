@@ -98,8 +98,7 @@ export function AccountBackButton({
       <Button
         variant="ghost"
         size="sm"
-        asChild={Boolean(backHref)}
-        onClick={!backHref ? handleBackClick : undefined}
+        asChild
         className="-ml-3 w-fit text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5"
       >
         {backHref ? (
@@ -108,7 +107,7 @@ export function AccountBackButton({
             <span>{label}</span>
           </Link>
         ) : (
-          <button type="button">
+          <button type="button" onClick={handleBackClick}>
             <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
             <span>{label}</span>
           </button>

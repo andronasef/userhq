@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "../ui/button";
 import { apiFetch } from "../../lib/api-client";
 import { useI18n } from "../../lib/i18n/context";
+import { requestPushPrompt } from "../../lib/push";
 
 export function setProductFollow(ws: string, productSlug: string, follow: boolean): Promise<unknown> {
   return apiFetch(
@@ -29,9 +30,12 @@ export async function changeFollow(
   } catch {
     ui.setFollowing(!next);
     ui.onError(errorMsg ?? (next ? "Could not follow this product." : "Could not unfollow this product."));
+    return;
   } finally {
     ui.setPending(false);
   }
+  // Following is pointless if this device can't receive push; the prompt checks and asks.
+  if (next) requestPushPrompt();
 }
 
 interface ProductFollowToggleProps {

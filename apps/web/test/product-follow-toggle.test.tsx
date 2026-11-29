@@ -59,6 +59,18 @@ describe("changeFollow", () => {
     expect(ui.onError).not.toHaveBeenCalled();
   });
 
+  it("asks for push after a successful follow, but not after unfollow or a failure", async () => {
+    const dispatchEvent = vi.fn();
+    vi.stubGlobal("window", { dispatchEvent });
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => ok()));
+    await changeFollow("work", "app", true, hooks());
+    await changeFollow("work", "app", false, hooks());
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => notFound()));
+    await changeFollow("work", "app", true, hooks());
+    expect(dispatchEvent).toHaveBeenCalledOnce();
+    expect(dispatchEvent.mock.calls[0][0].type).toBe("userhq:push-prompt");
+  });
+
   it("rolls back and reports an error when the request rejects", async () => {
     vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => notFound()));
     const ui = hooks();

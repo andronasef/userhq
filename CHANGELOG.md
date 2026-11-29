@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Dashboard asks for push notifications: a prompt appears shortly after opening the dashboard when this device isn't receiving push ("Not now" snoozes it for 3 days), and again right after following a product. If the browser has blocked notifications, it explains how to allow them.
+
 ## [v0.5.1] - 2026-11-29
 
 ### Added

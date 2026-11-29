@@ -7,26 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { apiFetch } from "@/lib/api-client";
 import type { PushPreferences, FollowedProductItem } from "@userhq/types";
 import { useI18n } from "@/lib/i18n/context";
-import { ensurePushSubscription, sameKey, urlBase64ToUint8Array } from "@/lib/push";
-
-async function saveSubscription(sub: PushSubscription): Promise<void> {
-  const rawSub = sub.toJSON();
-  if (!rawSub.endpoint || !rawSub.keys?.p256dh || !rawSub.keys?.auth) {
-    throw new Error("Invalid push subscription received from browser.");
-  }
-
-  await apiFetch("/api/v1/push/subscriptions", {
-    method: "POST",
-    body: {
-      endpoint: rawSub.endpoint,
-      keys: {
-        p256dh: rawSub.keys.p256dh,
-        auth: rawSub.keys.auth,
-      },
-      userAgent: navigator.userAgent,
-    },
-  });
-}
+import { enablePush, sameKey, saveSubscription, urlBase64ToUint8Array } from "@/lib/push";
 
 export function PushNotificationPreferences(): React.JSX.Element {
   const { t } = useI18n();
@@ -99,28 +80,13 @@ export function PushNotificationPreferences(): React.JSX.Element {
     setError(null);
 
     try {
-      // 1. Request permission
-      const perm = await Notification.requestPermission();
+      const perm = await enablePush();
       setPermission(perm);
 
       if (perm !== "granted") {
         toast.error(t("account.pushPermissionDenied"));
-        setActionPending(false);
         return;
       }
-
-      // 2. Register service worker
-      const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
-      await navigator.serviceWorker.ready;
-
-      // 3. Fetch VAPID public key
-      const { publicKey } = await apiFetch<{ publicKey: string }>("/api/v1/push/vapid-public-key");
-
-      // 4. Subscribe to PushManager (replaces a subscription made under an older VAPID key)
-      const sub = await ensurePushSubscription(reg.pushManager, publicKey);
-
-      // 5. Register with backend
-      await saveSubscription(sub);
 
       setIsSubscribed(true);
       toast.success(t("account.pushEnabledSuccess"));

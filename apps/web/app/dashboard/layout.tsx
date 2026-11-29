@@ -1,4 +1,5 @@
 import type * as React from "react";
+import { PushPrompt } from "@/components/push-prompt";
 import { RegisterServiceWorker } from "@/components/register-service-worker";
 
 // Rendered as JSX, not `metadata`: dashboard pages use generateMetadata, so vinext
@@ -19,6 +20,7 @@ export default function DashboardLayout({
       <meta name="theme-color" content="#0F182A" />
       {children}
       <RegisterServiceWorker />
+      <PushPrompt />
     </>
   );
 }

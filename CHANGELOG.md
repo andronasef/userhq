@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Push notifications silently stopped after the server VAPID key changed: stale browser subscriptions are now replaced and the account page re-registers the device with the server. Notifications now show the UserHQ icon.
-- Dashboard on phones: dialogs scroll instead of running off-screen and their buttons no longer touch, URL fields with a prefix no longer push the page sideways, and long titles, emails, URLs, slugs and button rows wrap instead of overflowing. The board list shows status and votes under each title, and the account-page header keeps theme and language in the account menu.
+- Dashboard on phones: dialogs scroll instead of running off-screen and their buttons no longer touch, URL fields with a prefix no longer push the page sideways, and long titles, emails, URLs, slugs and button rows wrap instead of overflowing. The board list shows status and votes under each title, workspace request filters sit in a tidy two-column grid, and the account-page header keeps theme and language in the account menu.
 - Hydration errors on the Account page (nested back button) and post pages (nested comment list items).
 
 ## [v0.5.0] - 2026-11-15

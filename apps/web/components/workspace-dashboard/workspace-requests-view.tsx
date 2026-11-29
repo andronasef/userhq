@@ -261,9 +261,9 @@ export function WorkspaceRequestsView({
             )}
           </form>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+          <div className="flex items-center gap-2 sm:shrink-0">
             {/* Sort Filter */}
-            <div className="w-40">
+            <div className="flex-1 sm:w-40 sm:flex-none">
               <NativeSelect
                 value={currentSort}
                 onChange={(e) => updateFilters({ sort: e.target.value })}
@@ -289,9 +289,9 @@ export function WorkspaceRequestsView({
         </div>
 
         {/* Secondary filters row */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           {/* Product Filter */}
-          <div className="w-40">
+          <div className="min-w-0 sm:w-40">
             <NativeSelect
               value={currentProduct}
               onChange={(e) => updateFilters({ product: e.target.value || null, categoryId: null })}
@@ -307,7 +307,7 @@ export function WorkspaceRequestsView({
           </div>
 
           {/* Status Type Filter */}
-          <div className="w-36">
+          <div className="min-w-0 sm:w-36">
             <NativeSelect
               value={currentStatusType}
               onChange={(e) => updateFilters({ statusType: e.target.value || null })}
@@ -323,7 +323,7 @@ export function WorkspaceRequestsView({
           </div>
 
           {/* Category Filter (needs a product) */}
-          <div className="w-40">
+          <div className="col-span-2 min-w-0 sm:w-40">
             <NativeSelect
               value={currentCategoryId}
               onChange={(e) => updateFilters({ categoryId: e.target.value || null })}
@@ -341,7 +341,7 @@ export function WorkspaceRequestsView({
           </div>
 
           {/* Created date range (UTC) */}
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <div className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground sm:flex-row sm:items-center sm:gap-1.5">
             <span className="font-medium shrink-0">{t("workspace.dateFrom")}</span>
             <Input
               type="date"
@@ -349,10 +349,10 @@ export function WorkspaceRequestsView({
               max={currentCreatedTo || undefined}
               onChange={(e) => updateFilters({ createdFrom: e.target.value || null })}
               aria-label={t("workspace.createdFromAria")}
-              className="w-36"
+              className="w-full min-w-0 sm:w-36"
             />
           </div>
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <div className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground sm:flex-row sm:items-center sm:gap-1.5">
             <span className="font-medium shrink-0">{t("workspace.dateTo")}</span>
             <Input
               type="date"
@@ -360,7 +360,7 @@ export function WorkspaceRequestsView({
               min={currentCreatedFrom || undefined}
               onChange={(e) => updateFilters({ createdTo: e.target.value || null })}
               aria-label={t("workspace.createdToAria")}
-              className="w-36"
+              className="w-full min-w-0 sm:w-36"
             />
           </div>
         </div>

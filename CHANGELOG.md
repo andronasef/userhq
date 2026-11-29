@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Installable admin dashboard PWA: web manifest, PNG app icons, and the service worker now registers on dashboard load. On iPhone, add to Home Screen to receive push notifications.
+- Installable admin dashboard PWA: web manifest, PNG app icons, and the service worker now registers on dashboard load. The manifest link is rendered in `<head>` (not the streamed body metadata, which browsers ignore), so Chrome and Edge offer Install. On iPhone, add to Home Screen to receive push notifications.
 
 ### Fixed
 

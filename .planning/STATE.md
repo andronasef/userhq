@@ -4,10 +4,10 @@ current_phase: 07
 current_phase_name: appearance
 status: planning
 stopped_at: Phase 06 complete; starting Phase 07 Appearance (dark mode)
-last_updated: "2026-11-09T22:54:38.166Z"
+last_updated: "2026-11-29T15:26:51.026Z"
 last_activity: 2026-11-10
 last_activity_desc: Merging localization admin and user badging branches into main (261110-1ar)
-state_head: 03b83907e61a842ba73f6e47356c07ad31c20f4b
+state_head: 35c9e1afef69305395e4857b9473af220d63bd1f
 progress:
   total_phases: 7
   completed_phases: 6
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-10-01)
 Phase: 07 (appearance) — PLANNING
 Plan: 0 of TBD complete
 Status: Phase 06 verified and closed; starting Phase 07 Appearance
-Last activity: 2026-11-10 — Merging localization admin and user badging branches into main (261110-1ar)
+Last activity: 2026-11-29 - Completed quick task 261129-o1p: Fix stale web push subscription after VAPID key change; make admin dashboard an installable PWA
 
 Progress: [██████████] 100% of Phase 1-6; Phase 07 queued
 
@@ -158,6 +158,7 @@ Items acknowledged and deferred at milestone close, most recent first:
 | 261109-loc | Localization admin review and fixes; tests and vinext build verified | 2026-11-10 | 03b8390 | Reviewed | .planning/quick/261109-loc-multi-language-platform-and-entry-localization |
 
 | 261109-hy2 | Fix badging attribution security, admin contracts, product directory and regression coverage | 2026-11-10 | 16122d5 | Verified | [261109-hy2-fix-badging-code-review-findings-securit](./quick/261109-hy2-fix-badging-code-review-findings-securit/) |
+| 261129-o1p | Fix stale web push subscription after VAPID key change; make admin dashboard an installable PWA | 2026-11-29 | 35c9e1a | — | [261129-o1p-fix-stale-web-push-subscription-after-va](./quick/261129-o1p-fix-stale-web-push-subscription-after-va/) |
 
 ## Session Continuity
 

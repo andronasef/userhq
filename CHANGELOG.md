@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Installable admin dashboard PWA: web manifest, PNG app icons, and the service worker now registers on dashboard load. The manifest link is rendered in `<head>` (not the streamed body metadata, which browsers ignore), so Chrome and Edge offer Install. On iPhone, add to Home Screen to receive push notifications.
 - Dashboard asks for push notifications: a prompt appears shortly after opening the dashboard when this device isn't receiving push ("Not now" snoozes it for 3 days), and again right after following a product. If the browser has blocked notifications, it explains how to allow them.
-- App version shown next to your name in the account menu and at the bottom of Account settings.
+- App version shown at the bottom of Account settings.
 
 ### Fixed
 

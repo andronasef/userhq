@@ -411,12 +411,12 @@ Phases run in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phase 5 can start 
   6. "Translate with AI" in changelog, FAQ and roadmap editors fills admin-selected locale tabs as drafts, never touching internal roadmap fields.
   7. Users set a stored language in account settings; emails and push arrive in that language with translated content.
   8. Search matches original text and translations; tenant-isolation, key-secrecy, public-privacy and queue retry/staleness tests pass.
-**Plans:** 2/11 plans executed
+**Plans:** 3/11 plans executed
 
 Plans:
 - [x] 10-01-PLAN.md — Foundation: AI_SECRETS_KEY env, AES-GCM secrets helper, all phase schema, migration gate
 - [x] 10-02-PLAN.md — i18n catalogs: web "ai" namespace in 13 locales, API email/push message catalog
-- [ ] 10-03-PLAN.md — Tracer: German comment queued in pg-boss, translated by the provider, served in the viewer's locale
+- [x] 10-03-PLAN.md — Tracer: German comment queued in pg-boss, translated by the provider, served in the viewer's locale
 - [ ] 10-04-PLAN.md — Stored language preference; localized emails and push with translated content
 - [ ] 10-05-PLAN.md — Encrypted workspace AI provider settings API, Test connection, provider client hardening
 - [ ] 10-06-PLAN.md — Multilingual board and FAQ search over originals and translations

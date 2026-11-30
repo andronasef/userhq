@@ -2,7 +2,7 @@ import * as React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ChangelogStudio } from "../components/changelog/changelog-studio";
-import { ChangelogEditor } from "../components/changelog/changelog-editor";
+import { ChangelogEditor, shouldAutoSave } from "../components/changelog/changelog-editor";
 import { ChangelogTagDialog } from "../components/changelog/changelog-tag-dialog";
 import { ChangelogPreviewModal } from "../components/changelog/changelog-preview-modal";
 import type { AdminChangelogEntry, ChangelogTag } from "@userhq/types";
@@ -209,6 +209,15 @@ describe("Changelog Admin Studio & Authoring Components", () => {
     expect(html).toContain("Unpublish");
     expect(html).toContain("Version 2.4 - Faster Exports &amp; Analytics");
     expect(html).toContain("version-2-4-faster-exports-analytics");
+  });
+
+  it("auto-save skips an entry while a Translate with AI draft is waiting for an explicit save", () => {
+    const base = { entryId: "e1", isDirty: true, isSaving: false, aiDraftPending: false };
+    expect(shouldAutoSave(base)).toBe(true);
+    expect(shouldAutoSave({ ...base, aiDraftPending: true })).toBe(false);
+    expect(shouldAutoSave({ ...base, entryId: undefined })).toBe(false);
+    expect(shouldAutoSave({ ...base, isDirty: false })).toBe(false);
+    expect(shouldAutoSave({ ...base, isSaving: true })).toBe(false);
   });
 
   it("renders ChangelogTagDialog with current tags and color swatches", () => {

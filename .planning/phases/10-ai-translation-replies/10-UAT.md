@@ -3,7 +3,7 @@ status: complete
 phase: 10-ai-translation-replies
 source: 10-01-SUMMARY.md, 10-02-SUMMARY.md, 10-03-SUMMARY.md, 10-04-SUMMARY.md, 10-05-SUMMARY.md, 10-06-SUMMARY.md, 10-07-SUMMARY.md, 10-08-SUMMARY.md, 10-09-SUMMARY.md, 10-10-SUMMARY.md, 10-11-SUMMARY.md
 started: 2026-11-30T16:27:44Z
-updated: 2026-11-30T17:10:00Z
+updated: 2026-11-30T17:20:00Z
 ---
 
 ## Current Test
@@ -79,7 +79,7 @@ blocked: 0
 ## Gaps
 
 - truth: "Test connection succeeds against a working OpenAI-compatible provider, including reasoning models; a wrong model id is reported as such"
-  status: failed
+  status: resolved
   reason: "User reported: Test connection fails with 'The provider returned an unexpected response.' against a working reasoning model. A 404 for a wrong model id is reported as provider_unreachable."
   severity: major
   test: 2
@@ -93,9 +93,10 @@ blocked: 0
     - "Reasoning headroom on max_tokens in the shared provider client (all callers)"
     - "Map 404 to a model-not-found code with its own message"
   debug_session: ""
+  resolution: "Fixed: reasoning headroom on max_tokens in the shared client (max(visible, 1024), 16k ceiling; a flat +4096 tripped runcrate's free-tier 529 above ~3.3k), and 404 maps to provider_model_not_found (terminal in the queue). 503/529 map to provider_rate_limited. Live: Test connection ok."
 
 - truth: "Translate with AI and every provider call succeed reliably on reasoning models"
-  status: failed
+  status: resolved
   reason: "User reported: translate-entry fails intermittently with 'The provider returned an unexpected response' (about 4 of 12 calls); a multi-locale run stops after earlier locales are applied."
   severity: major
   test: 7
@@ -108,9 +109,10 @@ blocked: 0
   missing:
     - "Same fix as test 2: reasoning headroom in the shared client"
   debug_session: ""
+  resolution: "Fixed by the same shared-client headroom. Live: 12/12 translate-entry calls succeeded (was 8/12)."
 
 - truth: "A translated post reads fully in the viewer's language, including the page title and upvote label"
-  status: failed
+  status: resolved
   reason: "User reported: the page <title> and the upvote aria-label use the untranslated source title."
   severity: minor
   test: 3
@@ -118,9 +120,10 @@ blocked: 0
   artifacts: []
   missing: []
   debug_session: ""
+  resolution: "Fixed: generateMetadata title/description, og:title and the VoteButton label use post.translation when present. Live: en reader sees the English title in <title> and the aria-label."
 
 - truth: "AI and translation UI copy is grammatical in every locale"
-  status: failed
+  status: resolved
   reason: "User reported: 'العربية already have text' (en, singular) and 'Traduit de hindi/allemand' (fr, missing elision)."
   severity: cosmetic
   test: 9
@@ -128,3 +131,4 @@ blocked: 0
   artifacts: []
   missing: []
   debug_session: ""
+  resolution: "Fixed: en overwriteConfirm is now number-neutral ('Text already exists for {languages}.'); fr translatedFrom is now 'Traduit (original : {language})'."

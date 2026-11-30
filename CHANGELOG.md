@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Board search now covers translated titles and descriptions, so a post can be found in any supported language. The migration that adds this applies at boot.
 
+### Fixed
+
+- AI calls to reasoning models (DeepSeek and similar) no longer come back empty or cut off. Test connection and Translate with AI now succeed reliably on these models.
+- A wrong model name in AI settings is now reported as such, instead of as an unreachable provider. An overloaded provider (503/529) is retried later, like a rate limit.
+- A translated post's page title and upvote button label now use the reader's language.
+
 ## [v0.5.1] - 2026-11-29
 
 ### Added

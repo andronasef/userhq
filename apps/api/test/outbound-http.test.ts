@@ -4,7 +4,8 @@ import { checkServerIdentity } from "node:tls";
 import { readFileSync } from "node:fs";
 import { createServer, type AddressInfo, type Socket } from "node:net";
 import type { LookupAddress } from "node:dns";
-import { OutboundHttp, type OutboundNetwork } from "../src/common/outbound-http.js";
+import http from "node:http";
+import { OutboundHttp, systemOutboundNetwork, type OutboundNetwork } from "../src/common/outbound-http.js";
 
 describe("Public outbound HTTPS boundary", () => {
   let server: https.Server;
@@ -21,7 +22,7 @@ describe("Public outbound HTTPS boundary", () => {
         if (req.url === "/headers-stall") return;
         if (req.url === "/body-stall") { res.writeHead(200); res.write("started"); return; }
         if (req.url === "/redirect") { res.writeHead(302, { Location: "https://127.0.0.1/private" }); res.end(); return; }
-        if (req.url === "/large") { res.end(Buffer.alloc(100_000, "x")); return; }
+        if (req.url === "/large") { res.writeHead(200, { "Retry-After": "7" }); res.end(Buffer.alloc(100_000, "x")); return; }
         res.end("accepted");
       });
     });
@@ -127,6 +128,13 @@ describe("Public outbound HTTPS boundary", () => {
     expect(Buffer.byteLength(result.body)).toBe(8192);
   });
 
+  it("per-call maxBodyBytes returns a large body intact and exposes response headers", async () => {
+    const test = boundary();
+    const result = await test.client.post(url("/large"), {}, "", { maxBodyBytes: 262_144 });
+    expect(Buffer.byteLength(result.body)).toBe(100_000);
+    expect(result.headers?.["retry-after"]).toBe("7");
+  });
+
   it.each(["headers-stall", "body-stall"])("bounds a stalled %s exchange", async path => {
     const test = boundary(undefined, 150);
     await expect(test.client.post(url(`/${path}`), {}, "secret")).rejects.toThrow("Outbound delivery timed out");
@@ -160,5 +168,44 @@ describe("Public outbound HTTPS boundary", () => {
     await expect(test.client.validateTarget(url("/ok"))).rejects.toMatchObject({ code: "invalid_url" });
     expect((await test.client.validateTarget("https://[2606:4700:4700::1111]/hook")).address.address)
       .toBe("2606:4700:4700::1111");
+  });
+
+  describe("private provider URLs (allowPrivate)", () => {
+    let local: http.Server;
+    let localPort: number;
+    beforeAll(async () => {
+      local = http.createServer((_req, res) => res.end("local ok"));
+      await new Promise<void>(resolve => local.listen(0, "127.0.0.1", resolve));
+      localPort = (local.address() as AddressInfo).port;
+    });
+    afterAll(() => new Promise<void>(resolve => local.close(() => resolve())));
+
+    const real = () => new OutboundHttp({ ...systemOutboundNetwork, deadlineMs: 2000 });
+
+    it("rejects http and private targets by default", async () => {
+      await expect(real().post(`http://127.0.0.1:${localPort}/x`, {}, "")).rejects.toThrow("Outbound destination rejected");
+      await expect(real().validateTarget("https://10.0.0.5/v1")).rejects.toMatchObject({ code: "invalid_url" });
+      await expect(real().validateTarget("http://127.0.0.1/v1")).rejects.toMatchObject({ code: "invalid_url" });
+    });
+
+    it("reaches a loopback http provider when allowed", async () => {
+      const res = await real().post(`http://127.0.0.1:${localPort}/x`, {}, "", { allowPrivate: true });
+      expect(res).toMatchObject({ statusCode: 200, body: "local ok" });
+      await expect(real().validateTarget("https://10.0.0.5/v1", { allowPrivate: true })).resolves.toBeDefined();
+    });
+
+    it.each([
+      "http://169.254.169.254/latest",
+      "https://169.254.1.1/v1",
+      "http://[fe80::1]/v1",
+      "http://[fd00:ec2::254]/v1",
+      "http://[fd00:ec2:0:0:0:0:0:254]/v1",
+      "http://0.0.0.0/v1",
+      "http://[::]/v1",
+      "http://user:pw@127.0.0.1/v1",
+    ])("always rejects %s", async target => {
+      await expect(real().validateTarget(target, { allowPrivate: true })).rejects.toMatchObject({ code: "invalid_url" });
+      await expect(real().post(target, {}, "", { allowPrivate: true })).rejects.toThrow("Outbound destination rejected");
+    });
   });
 });

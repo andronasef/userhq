@@ -1,5 +1,10 @@
-import { Injectable } from "@nestjs/common";
-import { OutboundHttp } from "../common/outbound-http.js";
+import { Inject, Injectable } from "@nestjs/common";
+import { OutboundHttp, type OutboundResponse } from "../common/outbound-http.js";
+import { ENV, type Env } from "../env.js";
+
+// A 13-locale reply for a 5000-char comment is far past the webhook defaults (8 KB, 10 s).
+const MAX_RESPONSE_BYTES = 262_144;
+const DEFAULT_DEADLINE_MS = 60_000;
 
 export type AiProviderErrorCode =
   | "provider_auth_failed"
@@ -9,9 +14,21 @@ export type AiProviderErrorCode =
 
 /** The message is the code: never the key, the response body or the URL query. */
 export class AiProviderError extends Error {
-  constructor(readonly code: AiProviderErrorCode) {
+  constructor(
+    readonly code: AiProviderErrorCode,
+    /** Seconds from a 429 Retry-After header, when the provider sent one. */
+    readonly retryAfterSeconds?: number,
+  ) {
     super(code);
   }
+}
+
+/** Retry-After as delta-seconds or an HTTP-date, clamped to 0..86400; undefined when absent or unparseable. */
+export function parseRetryAfter(value: string | string[] | undefined, now = Date.now()): number | undefined {
+  const raw = (Array.isArray(value) ? value[0] : value)?.trim();
+  if (!raw) return undefined;
+  const seconds = /^\d+$/.test(raw) ? Number(raw) : (Date.parse(raw) - now) / 1000;
+  return Number.isFinite(seconds) ? Math.min(86_400, Math.max(0, Math.ceil(seconds))) : undefined;
 }
 
 export interface AiProvider {
@@ -28,6 +45,8 @@ export interface ChatRequest {
   temperature: number;
   maxTokens: number;
   json?: boolean;
+  /** Whole-call deadline; default 60 s. */
+  deadlineMs?: number;
 }
 export interface ChatResult {
   content: string;
@@ -37,28 +56,46 @@ export interface ChatResult {
 /** OpenAI-compatible chat/completions over OutboundHttp, so the SSRF pinning applies to every provider call. */
 @Injectable()
 export class AiProviderClient {
-  constructor(private readonly outbound: OutboundHttp) {}
+  constructor(
+    private readonly outbound: OutboundHttp,
+    @Inject(ENV) private readonly env: Env,
+  ) {}
 
-  async chat(provider: AiProvider, request: ChatRequest): Promise<ChatResult> {
+  /** Same SSRF check the calls themselves apply, for the settings API to reject a bad URL up front. */
+  async validateProviderUrl(raw: string): Promise<void> {
+    await this.outbound.validateTarget(raw, { allowPrivate: this.env.AI_ALLOW_PRIVATE_PROVIDER_URLS });
+  }
+
+  private async send(provider: AiProvider, request: ChatRequest, json: boolean): Promise<OutboundResponse> {
     const body = JSON.stringify({
       model: provider.model,
       messages: request.messages,
       temperature: request.temperature,
       max_tokens: request.maxTokens,
-      ...(request.json ? { response_format: { type: "json_object" } } : {}),
+      ...(json ? { response_format: { type: "json_object" } } : {}),
     });
-    let res;
     try {
-      res = await this.outbound.post(
+      return await this.outbound.post(
         `${provider.baseUrl.replace(/\/$/, "")}/chat/completions`,
         { Authorization: `Bearer ${provider.apiKey}`, "Content-Type": "application/json" },
         body,
+        {
+          maxBodyBytes: MAX_RESPONSE_BYTES,
+          deadlineMs: request.deadlineMs ?? DEFAULT_DEADLINE_MS,
+          allowPrivate: this.env.AI_ALLOW_PRIVATE_PROVIDER_URLS,
+        },
       );
     } catch {
       throw new AiProviderError("provider_unreachable");
     }
+  }
+
+  async chat(provider: AiProvider, request: ChatRequest): Promise<ChatResult> {
+    let res = await this.send(provider, request, !!request.json);
+    // Some OpenAI-compatible servers reject response_format with 400: retry once without it.
+    if (res.statusCode === 400 && request.json) res = await this.send(provider, request, false);
     if (res.statusCode === 401 || res.statusCode === 403) throw new AiProviderError("provider_auth_failed");
-    if (res.statusCode === 429) throw new AiProviderError("provider_rate_limited");
+    if (res.statusCode === 429) throw new AiProviderError("provider_rate_limited", parseRetryAfter(res.headers?.["retry-after"]));
     if (res.statusCode < 200 || res.statusCode >= 300) throw new AiProviderError("provider_unreachable");
 
     let parsed: any;

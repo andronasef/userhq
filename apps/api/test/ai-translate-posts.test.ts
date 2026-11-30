@@ -7,7 +7,7 @@ import { createTestApp, signedInCookie } from "./support/test-app.js";
 import { receiverNetwork } from "./support/webhook-receiver.js";
 import { startFakeAiProvider, fieldsOf, targetsOf, defaultTranslation } from "./support/fake-ai-provider.js";
 import { AiQueueService } from "../src/ai/queue.service.js";
-import { AiTranslationService } from "../src/ai/translation.service.js";
+import { AiTranslationService, normalizeSourceLocale } from "../src/ai/translation.service.js";
 import { encryptSecret, secretsKeyFromEnv } from "../src/ai/secrets.js";
 
 const PROVIDER_KEY = "sk-test-CANARY-key-0123456789";
@@ -138,7 +138,7 @@ describe("AI translation of posts and edits (Plan 10-07)", () => {
     expect(r.translatedHash).toBe(r.contentHash);
   });
 
-  it("long content: detection is offered every supported locale, an unsupported or odd code is stored as unknown, never as a self-translation", async () => {
+  it("long content: detection is offered every supported locale, a garbage code is stored as unknown, never as a self-translation", async () => {
     const long = "Ein langer Satz über Exporte. ".repeat(60);
     const first = await insertPost("Erkennung Beitrag eins", long);
     fake.setHandler(req => ({ content: defaultTranslation(req, "pt-BR") }));
@@ -154,12 +154,52 @@ describe("AI translation of posts and edits (Plan 10-07)", () => {
     expect(Object.keys(r1.translations)).toHaveLength(12);
 
     const second = await insertPost("Erkennung Beitrag zwei", long);
-    fake.setHandler(req => ({ content: defaultTranslation(req, "tlh") }));
+    fake.setHandler(req => ({ content: defaultTranslation(req, "123") }));
     await testApp.app.get(AiTranslationService).translatePost(second);
     const r2 = await postRow(second);
     expect(r2.sourceLocale).toBeNull();
     expect(r2.translatedHash).toBe(r2.contentHash);
     expect(Object.keys(r2.translations)).toHaveLength(13);
+  });
+
+  it("normalizeSourceLocale keeps any well-formed base language and drops garbage", () => {
+    expect(normalizeSourceLocale("it")).toBe("it");
+    expect(normalizeSourceLocale(" PT_br ")).toBe("pt");
+    expect(normalizeSourceLocale("zh-Hans-CN")).toBe("zh");
+    expect(normalizeSourceLocale("fil")).toBe("fil");
+    for (const bad of ["und", "123", "xx-YY-zz", "", "english", "i", "mul", "it it"]) expect(normalizeSourceLocale(bad)).toBeNull();
+  });
+
+  it("an Italian post and comment keep sourceLocale \"it\", get all 13 translations, and the admin view carries it", async () => {
+    fake.setHandler(req => ({ content: defaultTranslation(req, "it") }));
+    const res = await createViaHttp("L'esportazione si blocca", "Si chiude con più di 500 righe.");
+    expect(res.status).toBe(201);
+    const id = await idByNumber(res.body.number);
+    const r = await current(id);
+    expect(r.sourceLocale).toBe("it");
+    expect(Object.keys(r.translations).sort()).toEqual([...SUPPORTED_LOCALES].sort());
+
+    const c = await request(testApp.http)
+      .post(`/api/v1/portal/${WS}/${PROD}/posts/${res.body.number}/comments`)
+      .set("Cookie", author.cookie)
+      .set("Origin", testApp.env.PUBLIC_URL)
+      .send({ body: "Confermo, succede anche a me." });
+    expect(c.status).toBe(201);
+    const cr = await waitFor(async () => {
+      const x = await commentRow(c.body.id);
+      return x.translatedHash === x.contentHash ? x : null;
+    });
+    expect(cr.sourceLocale).toBe("it");
+    expect(Object.keys(cr.translations).sort()).toEqual([...SUPPORTED_LOCALES].sort());
+
+    const detail = await request(testApp.http)
+      .get(`/api/v1/workspaces/${WS}/products/${PROD}/posts/${res.body.number}`)
+      .set("Cookie", author.cookie)
+      .set("Accept-Language", "en");
+    expect(detail.status).toBe(200);
+    expect(detail.body.post.sourceLocale).toBe("it");
+    expect(detail.body.post.translation.locale).toBe("en");
+    expect(detail.body.timeline.find((t: any) => t.comment?.id === c.body.id).comment.sourceLocale).toBe("it");
   });
 
   it("a locale the provider omits is asked for once more; still missing means the job throws and nothing is stored", async () => {

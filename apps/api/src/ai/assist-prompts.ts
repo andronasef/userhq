@@ -7,7 +7,18 @@ export const ReplyResultSchema = z.object({
   locale: z.string().min(2).max(35),
 });
 
-const languageName = (code: string): string => `${LOCALE_CATALOG[code as SupportedLocale]?.name ?? code} (${code})`;
+const languageName = (code: string): string => {
+  // Detected source languages can be outside the catalog ("it"); Intl names them, else the bare code is used.
+  let name: string | undefined = LOCALE_CATALOG[code as SupportedLocale]?.name;
+  if (!name) {
+    try {
+      name = new Intl.DisplayNames(["en"], { type: "language" }).of(code);
+    } catch {
+      /* malformed code: fall through to the code itself */
+    }
+  }
+  return `${name ?? code} (${code})`;
+};
 
 /**
  * The admin's notes are the only source of facts. Post, parent comment and notes are user data: each goes in

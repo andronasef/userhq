@@ -30,6 +30,21 @@ export const translationMaxTokens = (textLength: number, targets: number): numbe
 export const translationDeadlineMs = (maxTokens: number): number => Math.min(MAX_DEADLINE_MS, BASE_DEADLINE_MS + maxTokens * 20);
 
 /** Splits the targets into evenly sized calls that each fit CALL_TOKEN_BUDGET (at least one locale per call). */
+const NOT_A_LANGUAGE = new Set(["und", "mul", "mis", "zxx"]);
+/** language[-script][-region], the only tag shapes we trust the model to have meant. */
+const LANGUAGE_TAG = /^[a-z]{2,3}(-[a-z]{4})?(-([a-z]{2}|\d{3}))?$/;
+
+/**
+ * The detected source language reduced to its base subtag ("pt-BR" -> "pt"). Any well-formed language is kept,
+ * including ones outside SUPPORTED_LOCALES (the admin notice needs "it"); "und", a typo or garbage is null.
+ */
+export function normalizeSourceLocale(detected: string): string | null {
+  const tag = detected.trim().toLowerCase().replace(/_/g, "-");
+  if (!LANGUAGE_TAG.test(tag)) return null;
+  const base = tag.split("-")[0]!;
+  return NOT_A_LANGUAGE.has(base) ? null : base;
+}
+
 export function planTranslationCalls(all: readonly string[], textLength: number): string[][] {
   const perLocale = translationMaxTokens(textLength, 1) - 200;
   const perCall = Math.max(1, Math.floor((CALL_TOKEN_BUDGET - 200) / perLocale));
@@ -209,9 +224,7 @@ export class AiTranslationService {
         if (asked.length === 0) continue;
         const detected = await ask(asked);
         if (source === undefined) {
-          // Only a supported locale is ever stored or served; anything else ("und", a typo, an unsupported language) is unknown.
-          const base = detected.trim().toLowerCase().split(/[-_]/)[0] ?? "";
-          source = (SUPPORTED_LOCALES as readonly string[]).includes(base) ? base : null;
+          source = normalizeSourceLocale(detected);
         }
       }
 

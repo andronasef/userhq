@@ -48,6 +48,17 @@ describe("TranslationScope", () => {
     expect(out).toContain("Show original");
   });
 
+  it("labels a source outside the platform locales by its language name", () => {
+    const out = html(
+      <TranslationScope sourceLocale="it" translationLocale="en">
+        <TranslatedValue original="Modalità scura" translated="Dark mode" />
+        <TranslationToggle />
+      </TranslationScope>,
+    );
+    expect(out).toContain("Translated from Italian");
+    expect(out).not.toContain("Translated automatically");
+  });
+
   it("keeps the toggle, with a generic label, when the source language is unknown", () => {
     const out = html(
       <TranslationScope sourceLocale={null} translationLocale="en">
@@ -92,6 +103,12 @@ describe("SourceLocaleNotice", () => {
       <SourceLocaleNotice sourceLocale="ja" enabledLocales={["en", "fr"]} />,
     );
     expect(out).toContain("Japanese");
+    expect(out).toContain('role="note"');
+  });
+
+  it("fires for a language outside the 13 platform locales, such as Italian", () => {
+    const out = html(<SourceLocaleNotice sourceLocale="it" enabledLocales={["en"]} />);
+    expect(out).toContain("Italian");
     expect(out).toContain('role="note"');
   });
 

@@ -7,6 +7,14 @@ import { ENV, type Env } from "../env.js";
 import { decryptSecret, encryptSecret, secretsKeyFromEnv } from "./secrets.js";
 import { AiProviderClient, AiProviderError, type AiProvider } from "./provider-client.js";
 
+const sameOrigin = (a: string, b: string): boolean => {
+  try {
+    return new URL(a).origin === new URL(b).origin;
+  } catch {
+    return false;
+  }
+};
+
 /**
  * Workspace AI provider settings. The key is encrypted with AAD = workspaceId and leaves this class only
  * through loadRuntime (in-process callers); every browser-facing method returns the mask built from last4.
@@ -56,12 +64,21 @@ export class AiProviderService {
       key = { apiKeyCiphertext: encryptSecret(secretsKey, input.apiKey, workspaceId), apiKeyLast4: input.apiKey.slice(-4) };
     } else {
       const [existing] = await this.db
-        .select({ apiKeyCiphertext: workspaceAiProviders.apiKeyCiphertext, apiKeyLast4: workspaceAiProviders.apiKeyLast4 })
+        .select({
+          baseUrl: workspaceAiProviders.baseUrl,
+          apiKeyCiphertext: workspaceAiProviders.apiKeyCiphertext,
+          apiKeyLast4: workspaceAiProviders.apiKeyLast4,
+        })
         .from(workspaceAiProviders)
         .where(eq(workspaceAiProviders.workspaceId, workspaceId))
         .limit(1);
       if (!existing) throw new ApiException("validation_failed", 400, "An API key is required.");
-      key = existing;
+      // The stored key may only go back to the host it was entered for; otherwise an admin could point the URL
+      // at their own server and read the key from the next request.
+      if (!sameOrigin(existing.baseUrl, input.baseUrl)) {
+        throw new ApiException("ai_api_key_required", 400, "Re-enter the API key when changing the provider URL.");
+      }
+      key = { apiKeyCiphertext: existing.apiKeyCiphertext, apiKeyLast4: existing.apiKeyLast4 };
     }
 
     const values = { baseUrl: input.baseUrl, model: input.model, ...key, lastTestedAt: null, updatedAt: new Date() };

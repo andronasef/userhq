@@ -1693,6 +1693,7 @@
     "errBadOutput": "提供商返回了意外的响应。",
     "errNotConfigured": "请先在设置 → AI 中配置 AI 提供商。",
     "errInvalidUrl": "不允许使用此 URL。",
+    "errKeyRequired": "更改提供商 URL 时，请重新输入 API 密钥。",
     "productTitle": "AI 功能",
     "productDesc": "仅当工作区已配置 AI 提供商时才可使用。",
     "translationToggle": "AI 翻译",

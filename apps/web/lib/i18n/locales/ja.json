@@ -1693,6 +1693,7 @@
     "errBadOutput": "プロバイダーから予期しない応答が返されました。",
     "errNotConfigured": "先に設定 → AIでAIプロバイダーを設定してください。",
     "errInvalidUrl": "このURLは許可されていません。",
+    "errKeyRequired": "プロバイダーのURLを変更するときは、APIキーを再入力してください。",
     "productTitle": "AI機能",
     "productDesc": "ワークスペースにAIプロバイダーが設定されている場合のみ動作します。",
     "translationToggle": "AI翻訳",

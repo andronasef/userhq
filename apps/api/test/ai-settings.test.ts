@@ -97,6 +97,22 @@ describe("Workspace AI settings API (Plan 10-05)", () => {
     expect(bad.body.code).toBe("validation_failed");
   });
 
+  it("changing the base URL origin without a new key is a 400 and keeps the old row", async () => {
+    const a = api(app, admin.cookie, ws.slug);
+    const before = await row();
+    const res = await a.put({ baseUrl: "https://example.com/v1", model: "m" });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe("ai_api_key_required");
+    const after = await row();
+    expect(after!.baseUrl).toBe(before!.baseUrl);
+    expect(after!.apiKeyCiphertext).toBe(before!.apiKeyCiphertext);
+    // A new key makes the move legitimate.
+    const moved = await a.put({ baseUrl: "https://example.com/v1", model: "m", apiKey: KEY });
+    expect(moved.status).toBe(200);
+    expect((await row())!.baseUrl).toBe("https://example.com/v1");
+    expect((await a.put({ ...valid() })).status).toBe(200); // restore for the following tests
+  });
+
   it("rejects unknown properties (strict schema)", async () => {
     const res = await api(app, admin.cookie, ws.slug).put({ ...valid(), apiKeyCiphertext: "v1:a:b:c" });
     expect(res.status).toBe(400);

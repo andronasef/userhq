@@ -1693,6 +1693,7 @@
     "errBadOutput": "The provider returned an unexpected response.",
     "errNotConfigured": "Configure an AI provider in Settings → AI first.",
     "errInvalidUrl": "This URL is not allowed.",
+    "errKeyRequired": "Enter the API key again when you change the provider URL.",
     "productTitle": "AI features",
     "productDesc": "These work only when the workspace has an AI provider configured.",
     "translationToggle": "AI translation",

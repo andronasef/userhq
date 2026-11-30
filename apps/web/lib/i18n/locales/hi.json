@@ -1693,6 +1693,7 @@
     "errBadOutput": "प्रदाता ने अनपेक्षित प्रतिक्रिया लौटाई।",
     "errNotConfigured": "पहले सेटिंग → AI में AI प्रदाता कॉन्फ़िगर करें।",
     "errInvalidUrl": "यह URL अनुमत नहीं है।",
+    "errKeyRequired": "प्रदाता का URL बदलने पर API कुंजी दोबारा दर्ज करें।",
     "productTitle": "AI सुविधाएँ",
     "productDesc": "ये तभी काम करती हैं जब वर्कस्पेस में AI प्रदाता कॉन्फ़िगर हो।",
     "translationToggle": "AI अनुवाद",

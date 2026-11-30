@@ -1693,6 +1693,7 @@
     "errBadOutput": "Le fournisseur a renvoyé une réponse inattendue.",
     "errNotConfigured": "Configurez d'abord un fournisseur d'IA dans Paramètres → IA.",
     "errInvalidUrl": "Cette URL n'est pas autorisée.",
+    "errKeyRequired": "Saisissez à nouveau la clé API lorsque vous modifiez l'URL du fournisseur.",
     "productTitle": "Fonctionnalités d'IA",
     "productDesc": "Elles ne fonctionnent que si un fournisseur d'IA est configuré pour l'espace de travail.",
     "translationToggle": "Traduction par IA",

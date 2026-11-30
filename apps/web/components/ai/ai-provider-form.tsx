@@ -26,6 +26,7 @@ const ERROR_KEYS: Record<string, DictionaryKey> = {
   ai_rate_limited: "ai.errRateLimited",
   ai_bad_output: "ai.errBadOutput",
   invalid_url: "ai.errInvalidUrl",
+  ai_api_key_required: "ai.errKeyRequired",
   ai_secrets_key_missing: "ai.secretsKeyMissing",
 };
 

@@ -1693,6 +1693,7 @@
     "errBadOutput": "Der Anbieter hat eine unerwartete Antwort geliefert.",
     "errNotConfigured": "Richten Sie zuerst unter Einstellungen → KI einen KI-Anbieter ein.",
     "errInvalidUrl": "Diese URL ist nicht erlaubt.",
+    "errKeyRequired": "Gib den API-Schlüssel erneut ein, wenn du die Anbieter-URL änderst.",
     "productTitle": "KI-Funktionen",
     "productDesc": "Diese funktionieren nur, wenn für den Workspace ein KI-Anbieter eingerichtet ist.",
     "translationToggle": "KI-Übersetzung",

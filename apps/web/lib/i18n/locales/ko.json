@@ -1693,6 +1693,7 @@
     "errBadOutput": "제공업체가 예상치 못한 응답을 반환했습니다.",
     "errNotConfigured": "먼저 설정 → AI에서 AI 제공업체를 구성하세요.",
     "errInvalidUrl": "허용되지 않는 URL입니다.",
+    "errKeyRequired": "제공업체 URL을 변경할 때는 API 키를 다시 입력하세요.",
     "productTitle": "AI 기능",
     "productDesc": "워크스페이스에 AI 제공업체가 구성된 경우에만 작동합니다.",
     "translationToggle": "AI 번역",

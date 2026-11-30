@@ -1693,6 +1693,7 @@
     "errBadOutput": "Penyedia mengembalikan respons yang tidak terduga.",
     "errNotConfigured": "Konfigurasikan penyedia AI di Pengaturan → AI terlebih dahulu.",
     "errInvalidUrl": "URL ini tidak diizinkan.",
+    "errKeyRequired": "Masukkan ulang kunci API saat Anda mengubah URL penyedia.",
     "productTitle": "Fitur AI",
     "productDesc": "Fitur ini hanya berfungsi jika workspace memiliki penyedia AI yang dikonfigurasi.",
     "translationToggle": "Terjemahan AI",

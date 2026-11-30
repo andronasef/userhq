@@ -1693,6 +1693,7 @@
     "errBadOutput": "O provedor retornou uma resposta inesperada.",
     "errNotConfigured": "Primeiro configure um provedor de IA em Configurações → IA.",
     "errInvalidUrl": "Este URL não é permitido.",
+    "errKeyRequired": "Introduza novamente a chave de API ao alterar o URL do provedor.",
     "productTitle": "Recursos de IA",
     "productDesc": "Funcionam apenas quando o workspace tem um provedor de IA configurado.",
     "translationToggle": "Tradução com IA",

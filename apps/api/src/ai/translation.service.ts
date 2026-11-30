@@ -189,8 +189,9 @@ export class AiTranslationService {
         if (asked.length === 0) continue;
         const detected = await ask(asked);
         if (source === undefined) {
-          const base = detected.trim().toLowerCase().split(/[-_]/)[0] ?? "und";
-          source = base === "und" ? null : base;
+          // Only a supported locale is ever stored or served; anything else ("und", a typo, an unsupported language) is unknown.
+          const base = detected.trim().toLowerCase().split(/[-_]/)[0] ?? "";
+          source = (SUPPORTED_LOCALES as readonly string[]).includes(base) ? base : null;
         }
       }
 

@@ -138,6 +138,30 @@ describe("AI translation of posts and edits (Plan 10-07)", () => {
     expect(r.translatedHash).toBe(r.contentHash);
   });
 
+  it("long content: detection is offered every supported locale, an unsupported or odd code is stored as unknown, never as a self-translation", async () => {
+    const long = "Ein langer Satz über Exporte. ".repeat(60);
+    const first = await insertPost("Erkennung Beitrag eins", long);
+    fake.setHandler(req => ({ content: defaultTranslation(req, "pt-BR") }));
+    await testApp.app.get(AiTranslationService).translatePost(first);
+    const mine = calls("Erkennung Beitrag eins");
+    expect(mine).toHaveLength(3);
+    const system = mine[0]!.json.messages.find((m: any) => m.role === "system").content as string;
+    // The first call only translates into 5 locales, but detection lists all of them.
+    for (const l of SUPPORTED_LOCALES) expect(system).toContain(l);
+    const r1 = await postRow(first);
+    expect(r1.sourceLocale).toBe("pt"); // pt-BR is normalised to its base and is in a later group
+    expect(Object.keys(r1.translations)).not.toContain("pt");
+    expect(Object.keys(r1.translations)).toHaveLength(12);
+
+    const second = await insertPost("Erkennung Beitrag zwei", long);
+    fake.setHandler(req => ({ content: defaultTranslation(req, "tlh") }));
+    await testApp.app.get(AiTranslationService).translatePost(second);
+    const r2 = await postRow(second);
+    expect(r2.sourceLocale).toBeNull();
+    expect(r2.translatedHash).toBe(r2.contentHash);
+    expect(Object.keys(r2.translations)).toHaveLength(13);
+  });
+
   it("a locale the provider omits is asked for once more; still missing means the job throws and nothing is stored", async () => {
     const id = await insertPost("Fehlende Sprache Beitrag", "Kurz.");
     fake.setHandler(req => {

@@ -82,6 +82,8 @@ import {
   type WebhookSubscriptionListResponse,
   AiProviderSettingsSchema,
   type AiProviderSettings,
+  AiUsageSchema,
+  type AiUsage,
   ANONYMOUS_ME,
   FollowedProductItemSchema,
   type FollowedProductItem,
@@ -681,5 +683,11 @@ export const getWorkspaceAi = cache(
       `/api/v1/workspaces/${encodeURIComponent(ws)}/ai`,
       AiProviderSettingsSchema,
     );
+  },
+);
+
+export const getWorkspaceAiUsage = cache(
+  (ws: string): Promise<ApiReadResult<AiUsage>> => {
+    return apiRead(`/api/v1/workspaces/${encodeURIComponent(ws)}/ai/usage`, AiUsageSchema);
   },
 );

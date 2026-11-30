@@ -1,10 +1,11 @@
 import * as React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getWorkspace, getWorkspaceAi } from "../../../../../lib/api-server";
+import { getWorkspace, getWorkspaceAi, getWorkspaceAiUsage } from "../../../../../lib/api-server";
 import { PageHeader } from "../../../../../components/page-header";
 import { TabNav } from "../../../../../components/tab-nav";
 import { AiProviderForm } from "../../../../../components/ai/ai-provider-form";
+import { AiUsageDashboard } from "../../../../../components/ai/ai-usage-dashboard";
 import { getRequestLocale, getDictionary } from "../../../../../lib/i18n/server";
 
 interface WorkspaceAiPageProps {
@@ -21,7 +22,11 @@ export default async function WorkspaceAiPage({
 }: WorkspaceAiPageProps): Promise<React.JSX.Element | null> {
   const { ws } = await params;
   const dict = getDictionary(await getRequestLocale());
-  const [wsResult, aiResult] = await Promise.all([getWorkspace(ws), getWorkspaceAi(ws)]);
+  const [wsResult, aiResult, usageResult] = await Promise.all([
+    getWorkspace(ws),
+    getWorkspaceAi(ws),
+    getWorkspaceAiUsage(ws),
+  ]);
 
   if (!wsResult.ok) {
     if (wsResult.status === 403 && wsResult.code === "workspace_suspended") {
@@ -45,6 +50,7 @@ export default async function WorkspaceAiPage({
         className="mb-8"
       />
       <AiProviderForm ws={ws} initial={aiResult.data} />
+      {usageResult.ok && <AiUsageDashboard usage={usageResult.data} />}
     </div>
   );
 }

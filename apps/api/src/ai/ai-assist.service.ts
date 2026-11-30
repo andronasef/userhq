@@ -14,6 +14,7 @@ import type { z } from "zod";
 import { ApiException } from "../common/api-error.filter.js";
 import { AiProviderService } from "./ai-provider.service.js";
 import { AiProviderClient, AiProviderError, type AiProvider, type ChatRequest } from "./provider-client.js";
+import { AiUsageService } from "./usage.service.js";
 import { extractJsonObject } from "./prompts.js";
 import {
   ReplyResultSchema,
@@ -34,6 +35,7 @@ export class AiAssistService {
     @Inject(DB) private readonly db: Db,
     private readonly providers: AiProviderService,
     private readonly client: AiProviderClient,
+    private readonly usage: AiUsageService,
   ) {}
 
   /** The product switch and the workspace provider must both be on, else 409 ai_not_configured. */
@@ -56,11 +58,15 @@ export class AiAssistService {
     request: ChatRequest,
     schema: S,
   ): Promise<z.output<S>> {
-    const log = (outcome: string, usage?: { promptTokens: number; completionTokens: number } | null) =>
+    const startedAt = Date.now();
+    const feature = ctx.assist === "reply" ? "reply" : "translate_entry";
+    const log = (outcome: string, usage?: { promptTokens: number; completionTokens: number } | null) => {
+      void this.usage.record({ workspaceId: ctx.workspaceId, productId: ctx.productId, feature, outcome, model: provider.model, usage, startedAt });
       this.logger.log(
         `ai ${ctx.assist} workspace=${ctx.workspaceId} product=${ctx.productId} outcome=${outcome}` +
           (usage ? ` promptTokens=${usage.promptTokens} completionTokens=${usage.completionTokens}` : ""),
       );
+    };
     let result;
     try {
       result = await this.client.chat(provider, request);

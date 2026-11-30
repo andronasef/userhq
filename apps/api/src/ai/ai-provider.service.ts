@@ -6,6 +6,7 @@ import { ApiException } from "../common/api-error.filter.js";
 import { ENV, type Env } from "../env.js";
 import { decryptSecret, encryptSecret, secretsKeyFromEnv } from "./secrets.js";
 import { AiProviderClient, AiProviderError, type AiProvider } from "./provider-client.js";
+import { AiUsageService } from "./usage.service.js";
 
 const sameOrigin = (a: string, b: string): boolean => {
   try {
@@ -25,6 +26,7 @@ export class AiProviderService {
     @Inject(DB) private readonly db: Db,
     @Inject(ENV) private readonly env: Env,
     private readonly client: AiProviderClient,
+    private readonly usage: AiUsageService,
   ) {}
 
   async getSettings(workspaceId: string): Promise<AiProviderSettings> {
@@ -102,17 +104,22 @@ export class AiProviderService {
       const saved = (await this.getSettings(workspaceId)).baseUrl !== null;
       return { ok: false, code: saved ? "ai_secrets_key_invalid" : "ai_not_configured", lastTestedAt: null };
     }
+    const startedAt = Date.now();
+    const record = (outcome: string, usage?: { promptTokens: number; completionTokens: number } | null) =>
+      this.usage.record({ workspaceId, feature: "test", outcome, model: provider.model, usage, startedAt });
     try {
-      await this.client.chat(provider, {
+      const res = await this.client.chat(provider, {
         messages: [{ role: "user", content: "ping" }],
         temperature: 0,
         maxTokens: 16,
         json: false,
         deadlineMs: 15_000,
       });
+      await record("ok", res.usage);
     } catch (e) {
-      if (e instanceof AiProviderError) return { ok: false, code: e.code, lastTestedAt: (await this.getSettings(workspaceId)).lastTestedAt };
-      throw e;
+      if (!(e instanceof AiProviderError)) throw e;
+      await record(e.code);
+      return { ok: false, code: e.code, lastTestedAt: (await this.getSettings(workspaceId)).lastTestedAt };
     }
     const lastTestedAt = new Date();
     await this.db.update(workspaceAiProviders).set({ lastTestedAt }).where(eq(workspaceAiProviders.workspaceId, workspaceId));

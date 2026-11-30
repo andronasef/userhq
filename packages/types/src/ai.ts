@@ -117,3 +117,35 @@ export type AiEntryTranslateResult = z.infer<typeof AiEntryTranslateResultSchema
 /** What the provider returns for an entry: one translated string per string sent, same count and order. */
 export const EntryTextsResultSchema = z.object({ texts: z.array(z.string()) });
 export type EntryTextsResult = z.infer<typeof EntryTextsResultSchema>;
+
+/** Usage dashboard (Settings → AI): one event per AI operation; no content, only outcome, tokens and timing. */
+export const AI_USAGE_FEATURES = ["translate_post", "translate_comment", "reply", "translate_entry", "test"] as const;
+export type AiUsageFeature = (typeof AI_USAGE_FEATURES)[number];
+export const AI_USAGE_DAYS = 30;
+
+const usageCounts = {
+  requests: z.number().int(),
+  failed: z.number().int(),
+  promptTokens: z.number().int(),
+  completionTokens: z.number().int(),
+};
+export const AiUsageSchema = z.object({
+  totals: z.object(usageCounts),
+  /** One entry per day (UTC, oldest first) for the last AI_USAGE_DAYS days, zero-filled. */
+  daily: z.array(z.object({ date: z.string(), ...usageCounts })),
+  byFeature: z.array(z.object({ feature: z.enum(AI_USAGE_FEATURES), ...usageCounts })),
+  recent: z.array(
+    z.object({
+      id: z.uuid(),
+      createdAt: z.iso.datetime(),
+      feature: z.enum(AI_USAGE_FEATURES),
+      outcome: z.string(),
+      model: z.string(),
+      productName: z.string().nullable(),
+      promptTokens: z.number().int(),
+      completionTokens: z.number().int(),
+      durationMs: z.number().int(),
+    }),
+  ),
+});
+export type AiUsage = z.infer<typeof AiUsageSchema>;

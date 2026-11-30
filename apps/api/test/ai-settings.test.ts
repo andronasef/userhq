@@ -37,6 +37,7 @@ describe("Workspace AI settings API (Plan 10-05)", () => {
       put: (body: unknown) => run(request(testApp.http).put(url).send(body as object)),
       del: () => run(request(testApp.http).delete(url)),
       test: () => run(request(testApp.http).post(`${url}/test`)),
+      usage: () => run(request(testApp.http).get(`${url}/usage`)),
     };
   }
   const valid = () => ({ baseUrl: fake.baseUrl, model: "gpt-4o-mini", apiKey: KEY });
@@ -151,6 +152,28 @@ describe("Workspace AI settings API (Plan 10-05)", () => {
     fake.setHandler(() => ({ status: 401, json: { error: `no ${KEY}` } }));
     const bad = await a.test();
     expect(bad.body).toMatchObject({ ok: false, code: "provider_auth_failed" });
+  });
+
+  it("usage: each test connection is one event with its outcome and tokens, and no content", async () => {
+    const user = await signedInCookie(app.test, { name: "Usage", emailVerified: true });
+    const w = await workspace(app, user.userId, `ws-ai-usage-${Date.now()}`);
+    const a = api(app, user.cookie, w.slug);
+    expect((await a.usage()).body).toMatchObject({ totals: { requests: 0, failed: 0 }, recent: [] });
+    await a.put(valid());
+    fake.setHandler(() => ({ content: "pong" }));
+    await a.test();
+    fake.setHandler(() => ({ status: 401, json: {} }));
+    await a.test();
+
+    const res = await a.usage();
+    expect(res.status).toBe(200);
+    expect(res.body.totals).toMatchObject({ requests: 2, failed: 1 });
+    expect(res.body.daily).toHaveLength(30);
+    expect(res.body.daily.at(-1)).toMatchObject({ requests: 2, failed: 1 });
+    expect(res.body.byFeature).toEqual([expect.objectContaining({ feature: "test", requests: 2, failed: 1 })]);
+    expect(res.body.recent.map((r: { outcome: string }) => r.outcome)).toEqual(["provider_auth_failed", "ok"]);
+    expect(res.body.recent[0]).toMatchObject({ feature: "test", model: "gpt-4o-mini", productName: null });
+    expect(JSON.stringify(res.body)).not.toMatch(/pong|sk-test/);
   });
 
   it("Test connection is throttled to 10 per minute per user", async () => {

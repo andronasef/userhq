@@ -362,6 +362,9 @@ const CROSS_TENANT_ROUTES: Record<
   "DELETE /workspaces/:ws/ai": (s) => ({
     url: `/api/v1/workspaces/${s.b.slug}/ai`,
   }),
+  "GET /workspaces/:ws/ai/usage": (s) => ({
+    url: `/api/v1/workspaces/${s.b.slug}/ai/usage`,
+  }),
   "POST /workspaces/:ws/ai/test": (s) => ({
     url: `/api/v1/workspaces/${s.b.slug}/ai/test`,
   }),

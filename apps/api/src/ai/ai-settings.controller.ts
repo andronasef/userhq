@@ -14,6 +14,8 @@ import {
 import { Throttle } from "@nestjs/throttler";
 import {
   AiProviderSettingsSchema,
+  AiUsageSchema,
+  type AiUsage,
   AiTestConnectionResultSchema,
   UpdateAiProviderInputSchema,
   type AiProviderSettings,
@@ -24,18 +26,28 @@ import { TenantGuard, type Tenant } from "../tenancy/tenant.guard.js";
 import { CurrentTenant } from "../tenancy/current-tenant.decorator.js";
 import { UserThrottlerGuard } from "../feedback/throttle.js";
 import { AiProviderService } from "./ai-provider.service.js";
+import { AiUsageService } from "./usage.service.js";
 
 // Deliberately no @RequireScopes anywhere: unscoped handlers are session-only, so no API key can read or replace the AI key.
 @Controller("workspaces/:ws/ai")
 @UseGuards(TenantGuard)
 @UseInterceptors(StandardSchemaSerializerInterceptor)
 export class AiSettingsController {
-  constructor(private readonly ai: AiProviderService) {}
+  constructor(
+    private readonly ai: AiProviderService,
+    private readonly usage: AiUsageService,
+  ) {}
 
   @Get()
   @SerializeOptions({ schema: AiProviderSettingsSchema })
   get(@CurrentTenant() tenant: Tenant): Promise<AiProviderSettings> {
     return this.ai.getSettings(tenant.workspaceId);
+  }
+
+  @Get("usage")
+  @SerializeOptions({ schema: AiUsageSchema })
+  getUsage(@CurrentTenant() tenant: Tenant): Promise<AiUsage> {
+    return this.usage.summary(tenant.workspaceId);
   }
 
   @Put()

@@ -5,6 +5,7 @@ import { SUPPORTED_LOCALES } from "@userhq/types";
 import { ENV, type Env } from "../env.js";
 import { decryptSecret, secretsKeyFromEnv } from "./secrets.js";
 import { AiProviderClient, AiProviderError } from "./provider-client.js";
+import { AiUsageService } from "./usage.service.js";
 import {
   PostTranslationResultSchema,
   TranslationResultSchema,
@@ -60,6 +61,7 @@ export function planTranslationCalls(all: readonly string[], textLength: number)
 
 interface Loaded {
   workspaceId: string;
+  productId: string;
   hash: string;
   translatedHash: string | null;
   fields: Entry;
@@ -78,6 +80,7 @@ export class AiTranslationService {
     @Inject(DB) private readonly db: Db,
     @Inject(ENV) private readonly env: Env,
     private readonly client: AiProviderClient,
+    private readonly usage: AiUsageService,
   ) {}
 
   translateComment(id: string): Promise<void> {
@@ -98,6 +101,7 @@ export class AiTranslationService {
           translatedHash: comments.translatedHash,
           deletedAt: comments.deletedAt,
           workspaceId: products.workspaceId,
+          productId: products.id,
           enabled: products.aiTranslationEnabled,
           baseUrl: workspaceAiProviders.baseUrl,
           model: workspaceAiProviders.model,
@@ -130,6 +134,7 @@ export class AiTranslationService {
         deletedAt: posts.deletedAt,
         mergedIntoId: posts.mergedIntoId,
         workspaceId: products.workspaceId,
+        productId: products.id,
         enabled: products.aiTranslationEnabled,
         baseUrl: workspaceAiProviders.baseUrl,
         model: workspaceAiProviders.model,
@@ -172,6 +177,17 @@ export class AiTranslationService {
     }
 
     const usage: Usage = { promptTokens: 0, completionTokens: 0 };
+    const startedAt = Date.now();
+    const record = (outcome: string) =>
+      this.usage.record({
+        workspaceId: row.workspaceId,
+        productId: row.productId,
+        feature: kind === "post" ? "translate_post" : "translate_comment",
+        outcome,
+        model: row.model,
+        usage,
+        startedAt,
+      });
     try {
       const provider = {
         baseUrl: row.baseUrl,
@@ -240,8 +256,10 @@ export class AiTranslationService {
       for (const l of expected) translations[l] = got[l]!;
       await row.write({ sourceLocale: source ?? null, translations, translatedHash: row.hash });
       this.log(kind, id, row.workspaceId, "translated", usage);
+      await record("ok");
     } catch (err) {
       this.log(kind, id, row.workspaceId, err instanceof AiProviderError ? err.code : "failed");
+      await record(err instanceof AiProviderError ? err.code : "failed");
       throw err instanceof AiProviderError ? err : new Error("translation failed");
     }
   }

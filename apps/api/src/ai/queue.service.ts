@@ -9,6 +9,7 @@ import { eq, sql } from "drizzle-orm";
 import { PgBoss } from "pg-boss";
 import { DB, type Db, comments, posts, products, workspaceAiProviders } from "@userhq/db";
 import { ENV, type Env } from "../env.js";
+import { AiUsageService } from "./usage.service.js";
 import { AiTranslationService } from "./translation.service.js";
 import { AiProviderError } from "./provider-client.js";
 
@@ -58,6 +59,7 @@ export class AiQueueService implements OnApplicationBootstrap, OnApplicationShut
     @Inject(DB) private readonly db: Db,
     @Inject(ENV) private readonly env: Env,
     private readonly translation: AiTranslationService,
+    private readonly usage: AiUsageService,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -97,6 +99,7 @@ export class AiQueueService implements OnApplicationBootstrap, OnApplicationShut
     if (!(await boss.getQueue(AI_SWEEP_QUEUE))) await boss.createQueue(AI_SWEEP_QUEUE, { policy: "singleton" });
     await boss.schedule(AI_SWEEP_QUEUE, SWEEP_CRON, null, { tz: "UTC" });
     await boss.work(AI_SWEEP_QUEUE, async () => {
+      await this.usage.prune();
       await this.sweep();
     });
     this.boss = boss;

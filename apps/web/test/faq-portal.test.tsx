@@ -7,7 +7,7 @@ import { FaqNotFoundPrompt } from "../components/faq/faq-not-found-prompt";
 import { FaqAccordionItem } from "../components/faq/faq-accordion-item";
 import { PublicRoadmapBoard } from "../components/roadmap/public-roadmap-board";
 import { LinkedRoadmapBanner } from "../components/post/linked-roadmap-banner";
-import { FaqPortal, extractTextFromRichText } from "../components/faq/faq-portal";
+import { FaqPortal, extractTextFromRichText, matchesFaqQuery } from "../components/faq/faq-portal";
 import type { PublicFaqCategory, RichTextDoc } from "@userhq/types";
 
 describe("FAQ Portal Components & Client Logic", () => {
@@ -274,4 +274,17 @@ describe("FAQ Portal Components & Client Logic", () => {
     });
   });
 
+  describe("matchesFaqQuery", () => {
+    const base = { id: "q", question: "How do I reset my password?", answer: sampleAnswer };
+    it("uses searchText when present", () => {
+      const q = { ...base, searchText: "how do i reset\nwie setze ich mein passwort zurück" };
+      expect(matchesFaqQuery(q, "passwort")).toBe(true);
+      expect(matchesFaqQuery(q, "billing")).toBe(false);
+    });
+    it("falls back to question and answer text without searchText", () => {
+      expect(matchesFaqQuery(base, "reset")).toBe(true);
+      expect(matchesFaqQuery(base, "security")).toBe(true);
+      expect(matchesFaqQuery(base, "passwort")).toBe(false);
+    });
+  });
 });

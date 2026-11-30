@@ -136,6 +136,53 @@ describe("Public Portal FAQ API (Plan 05-02 Task 2)", () => {
     expect(res.body.categories[1].questions[0].question).toBe("Do you offer refunds?");
   });
 
+  describe("searchText (10-06, D-18)", () => {
+    const doc = (text: string) => ({
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text }] }],
+    });
+
+    const seed = async (
+      question: string,
+      answer: unknown,
+      translations: Record<string, { question?: string; answer?: unknown }>,
+    ) => {
+      const [cat] = await testApp.db
+        .insert(schema.faqCategories)
+        .values({ productId: prodId, name: `Search ${question}`, rank: generateKeyBetween(null, null) })
+        .returning();
+      const [q] = await testApp.db
+        .insert(schema.faqQuestions)
+        .values({ productId: prodId, categoryId: cat.id, question, answer, rank: generateKeyBetween(null, null), translations })
+        .returning();
+      const res = await request(testApp.http)
+        .get(`/api/v1/portal/${wsSlug}/${prodSlug}/faq`)
+        .set("Accept-Language", "en");
+      expect(res.status).toBe(200);
+      return res.body.categories
+        .flatMap((c: any) => c.questions)
+        .find((x: any) => x.id === q.id);
+    };
+
+    it("holds the original and every stored translation, lower-cased", async () => {
+      const q = await seed("How do I reset my password?", doc("Open Settings."), {
+        de: { question: "Wie setze ich mein Passwort zurück?", answer: doc("Öffne die Einstellungen.") },
+        ja: { question: "パスワードをリセットするには？" },
+      });
+      expect(q.question).toBe("How do I reset my password?");
+      expect(q.answer).toEqual(doc("Open Settings."));
+      for (const needle of ["reset", "passwort", "einstellungen", "パスワード", "open settings."]) {
+        expect(q.searchText).toContain(needle);
+      }
+      expect(q.searchText).toBe(q.searchText.toLowerCase());
+    });
+
+    it("equals the lower-cased question and answer when untranslated", async () => {
+      const q = await seed("Plain Question", doc("Plain Answer"), {});
+      expect(q.searchText).toBe("plain question\nplain answer");
+    });
+  });
+
   it("returns 404 for non-existent workspace or product", async () => {
     const res = await request(testApp.http)
       .get(`/api/v1/portal/nonexistent-workspace/${prodSlug}/faq`);

@@ -1694,6 +1694,7 @@
     "errNotConfigured": "Richten Sie zuerst unter Einstellungen → KI einen KI-Anbieter ein.",
     "errInvalidUrl": "Diese URL ist nicht erlaubt.",
     "errKeyRequired": "Gib den API-Schlüssel erneut ein, wenn du die Anbieter-URL änderst.",
+    "errSecretsKeyInvalid": "Der gespeicherte API-Schlüssel kann nicht mehr gelesen werden. Gib ihn erneut ein und speichere.",
     "productTitle": "KI-Funktionen",
     "productDesc": "Diese funktionieren nur, wenn für den Workspace ein KI-Anbieter eingerichtet ist.",
     "translationToggle": "KI-Übersetzung",

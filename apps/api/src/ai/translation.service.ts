@@ -161,7 +161,7 @@ export class AiTranslationService {
       const provider = {
         baseUrl: row.baseUrl,
         model: row.model,
-        apiKey: decryptSecret(secretsKey, row.apiKeyCiphertext, row.workspaceId),
+        apiKey: this.openKey(secretsKey, row.apiKeyCiphertext, row.workspaceId),
       };
       const schema = kind === "post" ? PostTranslationResultSchema : TranslationResultSchema;
       const got: Record<string, Entry> = {};
@@ -230,6 +230,15 @@ export class AiTranslationService {
     } catch (err) {
       this.log(kind, id, row.workspaceId, err instanceof AiProviderError ? err.code : "failed");
       throw err instanceof AiProviderError ? err : new Error("translation failed");
+    }
+  }
+
+  /** A key that no longer opens is a terminal, named failure, not a generic retryable error. */
+  private openKey(secretsKey: Buffer, ciphertext: string, workspaceId: string): string {
+    try {
+      return decryptSecret(secretsKey, ciphertext, workspaceId);
+    } catch {
+      throw new AiProviderError("ai_secrets_key_invalid");
     }
   }
 

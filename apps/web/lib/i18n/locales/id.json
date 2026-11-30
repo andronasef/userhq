@@ -1694,6 +1694,7 @@
     "errNotConfigured": "Konfigurasikan penyedia AI di Pengaturan → AI terlebih dahulu.",
     "errInvalidUrl": "URL ini tidak diizinkan.",
     "errKeyRequired": "Masukkan ulang kunci API saat Anda mengubah URL penyedia.",
+    "errSecretsKeyInvalid": "Kunci API yang tersimpan tidak dapat dibaca lagi. Masukkan ulang lalu simpan.",
     "productTitle": "Fitur AI",
     "productDesc": "Fitur ini hanya berfungsi jika workspace memiliki penyedia AI yang dikonfigurasi.",
     "translationToggle": "Terjemahan AI",

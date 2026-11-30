@@ -247,6 +247,21 @@ describe("AI translation queue (Plan 10-07)", () => {
     expect(done.retry_count).toBe(0);
   });
 
+  it("a stored key that no longer decrypts completes the job without retrying and logs only the code", async () => {
+    const a = await seed("ws-q-badkey");
+    await testApp.db
+      .update(schema.workspaceAiProviders)
+      .set({ apiKeyCiphertext: "v1:AAAA:BBBB:CCCC" })
+      .where(eq(schema.workspaceAiProviders.workspaceId, a.wsId));
+    const warn = vi.spyOn(Logger.prototype, "warn").mockImplementation(() => {});
+    const before = fake.requests.length;
+    const id = await insertComment(a);
+    await expect(queue.handle({ kind: "comment", id })).resolves.toBeUndefined();
+    expect(warn.mock.calls.map(c => String(c[0])).some(l => l.includes("ai_secrets_key_invalid"))).toBe(true);
+    expect(fake.requests.length).toBe(before);
+    expect(await jobs(id)).toHaveLength(0);
+  });
+
   it("a product with AI translation off, or a workspace without a provider, gets no jobs and no provider calls (D-12)", async () => {
     const off = await seed("ws-q-off", { enabled: false });
     const none = await seed("ws-q-none", { provider: false });

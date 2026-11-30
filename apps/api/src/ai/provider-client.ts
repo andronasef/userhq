@@ -10,7 +10,9 @@ export type AiProviderErrorCode =
   | "provider_auth_failed"
   | "provider_rate_limited"
   | "provider_unreachable"
-  | "provider_bad_output";
+  | "provider_bad_output"
+  /** The stored key no longer decrypts (AI_SECRETS_KEY rotated, or the row is corrupt). Not retryable. */
+  | "ai_secrets_key_invalid";
 
 /** The message is the code: never the key, the response body or the URL query. */
 export class AiProviderError extends Error {

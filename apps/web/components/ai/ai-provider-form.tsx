@@ -28,6 +28,7 @@ const ERROR_KEYS: Record<string, DictionaryKey> = {
   invalid_url: "ai.errInvalidUrl",
   ai_api_key_required: "ai.errKeyRequired",
   ai_secrets_key_missing: "ai.secretsKeyMissing",
+  ai_secrets_key_invalid: "ai.errSecretsKeyInvalid",
 };
 
 /** Maps a server error code to an ai.* copy key. Raw server messages are never shown. */

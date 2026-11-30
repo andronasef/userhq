@@ -121,6 +121,16 @@ describe("Workspace AI settings API (Plan 10-05)", () => {
     expect(decryptSecret(secretsKeyFromEnv(app.env)!, (await row())!.apiKeyCiphertext, ws.id)).toBe(KEY);
   });
 
+  it("a stored key that no longer decrypts is reported as ai_secrets_key_invalid, not as unconfigured", async () => {
+    const a = api(app, admin.cookie, ws.slug);
+    await a.put(valid());
+    await app.db.update(schema.workspaceAiProviders).set({ apiKeyCiphertext: "v1:AAAA:BBBB:CCCC" }).where(eq(schema.workspaceAiProviders.workspaceId, ws.id));
+    expect((await a.test()).body).toMatchObject({ ok: false, code: "ai_secrets_key_invalid" });
+    expect((await a.put(valid())).status).toBe(200); // entering the key again repairs it
+    fake.setHandler(() => ({ content: "pong" }));
+    expect((await a.test()).body).toMatchObject({ ok: true });
+  });
+
   it("rejects unknown properties (strict schema)", async () => {
     const res = await api(app, admin.cookie, ws.slug).put({ ...valid(), apiKeyCiphertext: "v1:a:b:c" });
     expect(res.status).toBe(400);

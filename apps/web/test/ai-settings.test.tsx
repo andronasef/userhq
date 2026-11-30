@@ -77,6 +77,8 @@ describe("AiProviderForm", () => {
 
   it("maps provider error codes to ai keys", () => {
     expect(aiErrorMessageKey("provider_auth_failed")).toBe("ai.errAuth");
+    expect(aiErrorMessageKey("ai_api_key_required")).toBe("ai.errKeyRequired");
+    expect(aiErrorMessageKey("ai_secrets_key_invalid")).toBe("ai.errSecretsKeyInvalid");
     expect(aiErrorMessageKey("provider_rate_limited")).toBe("ai.errRateLimited");
     expect(aiErrorMessageKey("provider_unreachable")).toBe("ai.errUnreachable");
     expect(aiErrorMessageKey("provider_bad_output")).toBe("ai.errBadOutput");

@@ -1694,6 +1694,7 @@
     "errNotConfigured": "Mag-configure muna ng AI provider sa Mga Setting → AI.",
     "errInvalidUrl": "Hindi pinapayagan ang URL na ito.",
     "errKeyRequired": "Ilagay muli ang API key kapag binago mo ang URL ng provider.",
+    "errSecretsKeyInvalid": "Hindi na mabasa ang naka-save na API key. Ilagay itong muli at i-save.",
     "productTitle": "Mga feature ng AI",
     "productDesc": "Gumagana lang ang mga ito kapag may naka-configure na AI provider ang workspace.",
     "translationToggle": "AI translation",

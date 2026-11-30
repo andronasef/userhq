@@ -1694,6 +1694,7 @@
     "errNotConfigured": "先に設定 → AIでAIプロバイダーを設定してください。",
     "errInvalidUrl": "このURLは許可されていません。",
     "errKeyRequired": "プロバイダーのURLを変更するときは、APIキーを再入力してください。",
+    "errSecretsKeyInvalid": "保存済みのAPIキーを読み取れなくなりました。APIキーを再入力して保存してください。",
     "productTitle": "AI機能",
     "productDesc": "ワークスペースにAIプロバイダーが設定されている場合のみ動作します。",
     "translationToggle": "AI翻訳",

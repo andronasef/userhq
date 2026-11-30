@@ -29,6 +29,7 @@ export type UpdateAiProviderInput = z.infer<typeof UpdateAiProviderInputSchema>;
 export const AI_ERROR_CODES = [
   "ai_not_configured",
   "ai_secrets_key_missing",
+  "ai_secrets_key_invalid",
   "ai_provider_error",
   "ai_rate_limited",
   "ai_bad_output",

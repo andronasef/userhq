@@ -97,8 +97,10 @@ export class AiProviderService {
   async testConnection(workspaceId: string): Promise<AiTestConnectionResult> {
     const provider = await this.loadRuntime(workspaceId);
     if (!provider) {
-      const code = secretsKeyFromEnv(this.env) ? "ai_not_configured" : "ai_secrets_key_missing";
-      return { ok: false, code, lastTestedAt: null };
+      if (!secretsKeyFromEnv(this.env)) return { ok: false, code: "ai_secrets_key_missing", lastTestedAt: null };
+      // A saved row that will not open is not "not configured": the key has to be entered again.
+      const saved = (await this.getSettings(workspaceId)).baseUrl !== null;
+      return { ok: false, code: saved ? "ai_secrets_key_invalid" : "ai_not_configured", lastTestedAt: null };
     }
     try {
       await this.client.chat(provider, {

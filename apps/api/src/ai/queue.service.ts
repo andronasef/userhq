@@ -170,8 +170,8 @@ export class AiQueueService implements OnApplicationBootstrap, OnApplicationShut
       else await this.translation.translateComment(data.id);
     } catch (err) {
       if (err instanceof AiProviderError) {
-        if (err.code === "provider_auth_failed") {
-          // A bad key will not fix itself on retry; the sweep re-queues once it is replaced.
+        if (err.code === "provider_auth_failed" || err.code === "ai_secrets_key_invalid") {
+          // A bad or unreadable key will not fix itself on retry; the sweep re-queues once it is replaced.
           this.logger.warn(JSON.stringify({ kind: data.kind, id: data.id, workspaceId: target.workspaceId, code: err.code }));
           return;
         }

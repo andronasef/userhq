@@ -1694,6 +1694,7 @@
     "errNotConfigured": "Primero configure un proveedor de IA en Ajustes → IA.",
     "errInvalidUrl": "Esta URL no está permitida.",
     "errKeyRequired": "Vuelve a introducir la clave de API cuando cambies la URL del proveedor.",
+    "errSecretsKeyInvalid": "Ya no se puede leer la clave de API guardada. Vuelve a introducirla y guarda.",
     "productTitle": "Funciones de IA",
     "productDesc": "Solo funcionan cuando el espacio de trabajo tiene un proveedor de IA configurado.",
     "translationToggle": "Traducción con IA",

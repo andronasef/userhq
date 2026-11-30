@@ -70,6 +70,7 @@ Declared values (all multiples of 4, mapped to the Tailwind utilities the codeba
 Exceptions:
 - Use the existing control heights as they are: Button `sm` 32px and `default` 36px, plus 28px (`h-7`) for the Translate with AI trigger so it fits the `text-xs` header row of EntryLocaleTabs.
 - The inline TranslationToggle button has a 24px minimum target (`min-h-6`), which meets WCAG 2.2 AA target size. It is inline text inside a meta line, not a primary control.
+- The product AI switch cards copy the existing features-form card, `min-h-11` (44px) included. 44px is a multiple of 4, and copying the card keeps the two forms identical.
 - Existing components keep their internal half-steps (for example `gap-1.5` in EntryLocaleTabs). New code in this phase uses only the values in the table.
 
 ---
@@ -132,7 +133,7 @@ The accent is **not** used for: the Write with AI trigger (ghost), the Translate
      - **Base URL**: `ai.baseUrl`; `Input type="url"`; placeholder `https://api.openai.com/v1`; `dir="ltr"`.
      - **Model**: `ai.model`; `Input`; no placeholder; `dir="ltr"`.
      - **API key**: `ai.apiKey`; `Input type="password" autoComplete="off"`; `dir="ltr"`. It always starts empty and **never** carries a `value` from the server. When configured, the helper is `ai.apiKeyKeep` with `{mask}` = `apiKeyMask`. When not configured, there is no helper.
-  4. Privacy line, always rendered: `p.flex.items-start.gap-2.text-sm.text-muted-foreground` with `ShieldCheck` (`size-4 mt-0.5 shrink-0`, `aria-hidden`) followed by `ai.privacyNotice`.
+  4. Privacy line, always rendered: `p.flex.items-center.gap-2.text-sm.text-muted-foreground` with `ShieldCheck` (`size-4 shrink-0`, `aria-hidden`) followed by `ai.privacyNotice`.
   5. Action row `div.flex.flex-wrap.items-center.gap-2`:
      - **Save provider**: Button `default`. Disabled when `!secretsKeyConfigured`, while saving, when Base URL or Model is empty, or when the provider is not configured and the API key is empty.
      - **Test connection**: Button `outline` with `PlugZap size-4`. Only when configured.
@@ -175,7 +176,7 @@ The accent is **not** used for: the Write with AI trigger (ghost), the Translate
 - **Scope:** one `TranslationScope` per post or comment. Its toggle swaps that item's title **and** description (or its body) together, and nothing else. State is per item, starts on the translation, and is not persisted.
 - **Swap behavior:** an instant text swap with no animation and no layout shift beyond the new text's natural height. Focus stays on the toggle button.
 - **Text direction:** every element that renders user content (title text, description paragraph, comment body container) gets `dir="auto"`, so an Arabic translation renders RTL inside an LTR page and the reverse.
-- **SourceLocaleNotice (admin only, AIT-07):** `p.flex.items-start.gap-1.text-xs.text-muted-foreground`, `role="note"`, with `Info size-3.5 mt-0.5` and `ai.sourceOutsideLocales` (`{language}` from `languageName`). It is placed immediately after the TranslationToggle when present, otherwise in the same slot. It is never shown to non-admins, because `viewer.enabledLocales` is null for them.
+- **SourceLocaleNotice (admin only, AIT-07):** `p.flex.items-center.gap-1.text-xs.text-muted-foreground`, `role="note"`, with `Info size-3.5 shrink-0` and `ai.sourceOutsideLocales` (`{language}` from `languageName`). It is placed immediately after the TranslationToggle when present, otherwise in the same slot. It is never shown to non-admins, because `viewer.enabledLocales` is null for them.
 - **Never translated:** edit textareas (they always start from the original), `generateMetadata`, canonical URLs, slugs, `VoteButton` titles, `title`/`aria-label` attributes, and merge payloads.
 
 ### S4. Write with AI in the reply composer (plan 10-11)

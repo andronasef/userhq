@@ -21,7 +21,7 @@ export const UpdateAiProviderInputSchema = z
   .object({
     baseUrl: z.url().max(500),
     model: z.string().min(1).max(200),
-    apiKey: z.string().min(1).max(500).optional(), // omitted = keep the existing key
+    apiKey: z.string().trim().min(1).max(500).optional(), // omitted = keep the existing key
   })
   .strict();
 export type UpdateAiProviderInput = z.infer<typeof UpdateAiProviderInputSchema>;

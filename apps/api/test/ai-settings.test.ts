@@ -113,6 +113,14 @@ describe("Workspace AI settings API (Plan 10-05)", () => {
     expect((await a.put({ ...valid() })).status).toBe(200); // restore for the following tests
   });
 
+  it("trims whitespace around the API key before encrypting and masking it", async () => {
+    const a = api(app, admin.cookie, ws.slug);
+    const res = await a.put({ ...valid(), apiKey: `  ${KEY}\n` });
+    expect(res.status).toBe(200);
+    expect(res.body.apiKeyMask).toBe("…1234");
+    expect(decryptSecret(secretsKeyFromEnv(app.env)!, (await row())!.apiKeyCiphertext, ws.id)).toBe(KEY);
+  });
+
   it("rejects unknown properties (strict schema)", async () => {
     const res = await api(app, admin.cookie, ws.slug).put({ ...valid(), apiKeyCiphertext: "v1:a:b:c" });
     expect(res.status).toBe(400);

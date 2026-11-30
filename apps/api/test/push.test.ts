@@ -1516,3 +1516,108 @@ describe("Admin-only tenant-guarded product follow (D-11)", () => {
     );
   });
 });
+
+describe("Push notifications in the recipient's language (Plan 10-04, D-17)", () => {
+  let testApp: Awaited<ReturnType<typeof createTestApp>>;
+  let pushService: PushService;
+  let actor: Awaited<ReturnType<typeof signedInCookie>>;
+  let recipient: Awaited<ReturnType<typeof signedInCookie>>;
+  let wsId: string;
+  const wsSlug = "ws-push-i18n";
+  let prod: { id: string; slug: string };
+  let post: { id: string; number: number };
+
+  const statusPush = async () => {
+    await testApp.db.delete(schema.pushDeliveries).where(eq(schema.pushDeliveries.userId, recipient.userId));
+    await testApp.db.transaction((tx) =>
+      pushService.enqueueStatusChangePush(tx, {
+        workspaceId: wsId,
+        productId: prod.id,
+        postId: post.id,
+        actorId: actor.userId,
+        postTitle: "Original title",
+        newStatusName: "Done",
+        productSlug: prod.slug,
+        workspaceSlug: wsSlug,
+        postNumber: post.number,
+      }),
+    );
+    const [row] = await testApp.db
+      .select()
+      .from(schema.pushDeliveries)
+      .where(eq(schema.pushDeliveries.userId, recipient.userId));
+    return row;
+  };
+  const setPreviews = (includePreviews: boolean) =>
+    testApp.db
+      .insert(schema.pushPreferences)
+      .values({ userId: recipient.userId, includePreviews })
+      .onConflictDoUpdate({ target: schema.pushPreferences.userId, set: { includePreviews } });
+
+  beforeAll(async () => {
+    testApp = await createTestApp();
+    pushService = testApp.app.get(PushService);
+    actor = await signedInCookie(testApp.test, { name: "I18n Actor", email: "i18n-actor@push.test", emailVerified: true });
+    recipient = await signedInCookie(testApp.test, { name: "I18n Recipient", email: "i18n-recipient@push.test", emailVerified: true });
+    await testApp.db.update(schema.user).set({ locale: "de" }).where(eq(schema.user.id, recipient.userId));
+    const [ws] = await testApp.db.insert(schema.workspaces).values({ name: "I18n WS", slug: wsSlug }).returning();
+    wsId = ws.id;
+    await testApp.db.insert(schema.workspaceMembers).values({ workspaceId: wsId, userId: actor.userId, role: "owner" });
+    const [p] = await testApp.db
+      .insert(schema.products)
+      .values({ workspaceId: wsId, name: "i18n-prod", slug: "i18n-prod" })
+      .returning();
+    prod = p;
+    const [st] = await testApp.db
+      .insert(schema.statuses)
+      .values({ productId: p.id, name: "Open", color: "#123456", type: "review", position: 0, isDefault: true })
+      .returning();
+    const [po] = await testApp.db
+      .insert(schema.posts)
+      .values({
+        productId: p.id,
+        number: 1,
+        title: "Original title",
+        description: "d",
+        statusId: st.id,
+        authorId: recipient.userId,
+        sourceLocale: "en",
+        translations: { de: { title: "Übersetzter Titel", description: null } },
+      })
+      .returning();
+    post = po;
+    const ecdh = createECDH("prime256v1");
+    await testApp.db.insert(schema.pushSubscriptions).values({
+      userId: recipient.userId,
+      endpoint: "https://i18n.example.test/push",
+      p256dh: ecdh.generateKeys().toString("base64url"),
+      auth: randomBytes(16).toString("base64url"),
+    });
+  });
+  afterAll(async () => {
+    await testApp?.close();
+  });
+
+  it("uses German fixed text when previews are off", async () => {
+    await setPreviews(false);
+    const row = await statusPush();
+    expect(row.title).toBe("Feedback-Status aktualisiert");
+    expect(row.title).not.toContain("Original title");
+  });
+
+  it("uses the current German post-title translation when previews are on, the original when stale", async () => {
+    await setPreviews(true);
+    await testApp.db
+      .update(schema.posts)
+      .set({ translatedHash: sql`${schema.posts.contentHash}` })
+      .where(eq(schema.posts.id, post.id));
+    const current = await statusPush();
+    expect(current.title).toContain("Übersetzter Titel");
+    expect(current.title).not.toContain("Original title");
+
+    await testApp.db.update(schema.posts).set({ translatedHash: "stale-hash" }).where(eq(schema.posts.id, post.id));
+    const stale = await statusPush();
+    expect(stale.title).toContain("Original title");
+    expect(stale.title).not.toContain("Übersetzter Titel");
+  });
+});

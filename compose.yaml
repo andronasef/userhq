@@ -48,6 +48,10 @@ services:
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM:-}
       SMTP_REQUIRE_TLS: ${SMTP_REQUIRE_TLS:-true}
+      EMAIL_ENABLED: ${EMAIL_ENABLED:-}
+      # AI features report "not configured" without it. Generate once: openssl rand -base64 32
+      AI_SECRETS_KEY: ${AI_SECRETS_KEY:-}
+      AI_ALLOW_PRIVATE_PROVIDER_URLS: ${AI_ALLOW_PRIVATE_PROVIDER_URLS:-}
       # Not `:?` so `docker compose build` works without them; the API refuses to boot in production if unset.
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}

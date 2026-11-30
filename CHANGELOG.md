@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Docker deployments now pass `AI_SECRETS_KEY`, `AI_ALLOW_PRIVATE_PROVIDER_URLS` and `EMAIL_ENABLED` to the API container. Before, AI settings said the server had no `AI_SECRETS_KEY` even when it was set, and comment emails could not be turned on.
+
 ## [v0.6.0] - 2026-11-30
 
 ### Added

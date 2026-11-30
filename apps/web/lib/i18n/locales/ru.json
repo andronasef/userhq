@@ -1701,6 +1701,7 @@
     "repliesToggle": "Ответы с помощью ИИ",
     "repliesToggleDesc": "Показывать «Написать с помощью ИИ» в редакторе ответов администратора.",
     "translatedFrom": "Переведено с языка: {language}",
+    "translatedAutomatically": "Переведено автоматически",
     "showOriginal": "Показать оригинал",
     "showTranslation": "Показать перевод",
     "sourceOutsideLocales": "Написано на языке «{language}», который не входит в число включённых языков этого продукта.",

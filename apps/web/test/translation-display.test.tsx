@@ -48,6 +48,19 @@ describe("TranslationScope", () => {
     expect(out).toContain("Show original");
   });
 
+  it("keeps the toggle, with a generic label, when the source language is unknown", () => {
+    const out = html(
+      <TranslationScope sourceLocale={null} translationLocale="en">
+        <TranslatedValue original="Dunkelmodus" translated="Dark mode" />
+        <TranslationToggle />
+      </TranslationScope>,
+    );
+    expect(out).toContain("Dark mode");
+    expect(out).toContain("Translated automatically");
+    expect(out).not.toContain("Translated from");
+    expect(out).toContain("Show original");
+  });
+
   it("shows the original and no toggle without a translation, and outside any scope", () => {
     const out = scoped(null);
     expect(out).toContain("Dunkelmodus");

@@ -1701,6 +1701,7 @@
     "repliesToggle": "الردود بالذكاء الاصطناعي",
     "repliesToggleDesc": "إظهار «الكتابة بالذكاء الاصطناعي» في محرر ردود المشرفين.",
     "translatedFrom": "مترجم من {language}",
+    "translatedAutomatically": "تُرجم تلقائيًا",
     "showOriginal": "عرض النص الأصلي",
     "showTranslation": "عرض الترجمة",
     "sourceOutsideLocales": "مكتوب بلغة {language}، وهي ليست من اللغات المفعّلة لهذا المنتج.",

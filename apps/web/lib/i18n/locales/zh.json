@@ -1701,6 +1701,7 @@
     "repliesToggle": "AI 回复",
     "repliesToggleDesc": "在管理员回复编辑器中显示“用 AI 撰写”。",
     "translatedFrom": "翻译自{language}",
+    "translatedAutomatically": "已自动翻译",
     "showOriginal": "显示原文",
     "showTranslation": "显示译文",
     "sourceOutsideLocales": "以{language}撰写，该语言不在此产品已启用的语言之列。",

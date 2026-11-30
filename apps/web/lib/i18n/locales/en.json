@@ -1701,6 +1701,7 @@
     "repliesToggle": "AI replies",
     "repliesToggleDesc": "Show Write with AI in the admin reply composer.",
     "translatedFrom": "Translated from {language}",
+    "translatedAutomatically": "Translated automatically",
     "showOriginal": "Show original",
     "showTranslation": "Show translation",
     "sourceOutsideLocales": "Written in {language}, which is not one of this product's enabled languages.",

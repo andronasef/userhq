@@ -1701,6 +1701,7 @@
     "repliesToggle": "AI 답글",
     "repliesToggleDesc": "관리자 답글 작성기에 AI로 작성을 표시합니다.",
     "translatedFrom": "{language}에서 번역됨",
+    "translatedAutomatically": "자동 번역됨",
     "showOriginal": "원문 보기",
     "showTranslation": "번역 보기",
     "sourceOutsideLocales": "{language}(으)로 작성되었으며, 이 제품에서 사용하도록 설정된 언어가 아닙니다.",

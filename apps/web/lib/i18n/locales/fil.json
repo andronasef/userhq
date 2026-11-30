@@ -1701,6 +1701,7 @@
     "repliesToggle": "Mga sagot ng AI",
     "repliesToggleDesc": "Ipakita ang Isulat gamit ang AI sa reply composer ng admin.",
     "translatedFrom": "Isinalin mula sa {language}",
+    "translatedAutomatically": "Awtomatikong isinalin",
     "showOriginal": "Ipakita ang orihinal",
     "showTranslation": "Ipakita ang salin",
     "sourceOutsideLocales": "Isinulat sa {language}, na hindi isa sa mga naka-enable na wika ng produktong ito.",

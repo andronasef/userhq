@@ -82,7 +82,7 @@ export function TranslationToggle({
 }): React.JSX.Element | null {
   const { t, locale } = useI18n();
   const scope = React.useContext(TranslationContext);
-  if (!scope?.hasTranslation || !scope.sourceLocale) return null;
+  if (!scope?.hasTranslation) return null;
   return (
     <div
       className={cn(
@@ -92,9 +92,11 @@ export function TranslationToggle({
     >
       <Languages className="size-3.5" aria-hidden="true" />
       <span>
-        {t("ai.translatedFrom", {
-          language: languageName(scope.sourceLocale, locale),
-        })}
+        {scope.sourceLocale
+          ? t("ai.translatedFrom", {
+              language: languageName(scope.sourceLocale, locale),
+            })
+          : t("ai.translatedAutomatically")}
       </span>
       <span aria-hidden="true">·</span>
       <button

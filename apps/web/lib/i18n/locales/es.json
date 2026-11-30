@@ -1701,6 +1701,7 @@
     "repliesToggle": "Respuestas con IA",
     "repliesToggleDesc": "Mostrar «Escribir con IA» en el editor de respuestas del administrador.",
     "translatedFrom": "Traducido del {language}",
+    "translatedAutomatically": "Traducido automáticamente",
     "showOriginal": "Mostrar original",
     "showTranslation": "Mostrar traducción",
     "sourceOutsideLocales": "Escrito en {language}, que no es uno de los idiomas habilitados de este producto.",

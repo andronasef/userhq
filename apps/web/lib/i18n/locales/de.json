@@ -1701,6 +1701,7 @@
     "repliesToggle": "KI-Antworten",
     "repliesToggleDesc": "„Mit KI schreiben“ im Antwortfeld für Admins anzeigen.",
     "translatedFrom": "Übersetzt aus {language}",
+    "translatedAutomatically": "Automatisch übersetzt",
     "showOriginal": "Original anzeigen",
     "showTranslation": "Übersetzung anzeigen",
     "sourceOutsideLocales": "Geschrieben auf {language}, einer Sprache, die für dieses Produkt nicht aktiviert ist.",

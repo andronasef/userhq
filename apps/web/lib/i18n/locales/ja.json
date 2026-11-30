@@ -1701,6 +1701,7 @@
     "repliesToggle": "AI返信",
     "repliesToggleDesc": "管理者の返信エディターに「AIで作成」を表示します。",
     "translatedFrom": "{language}から翻訳",
+    "translatedAutomatically": "自動翻訳されました",
     "showOriginal": "原文を表示",
     "showTranslation": "翻訳を表示",
     "sourceOutsideLocales": "{language}で書かれています。この言語はこのプロダクトで有効な言語ではありません。",

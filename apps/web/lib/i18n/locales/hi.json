@@ -1701,6 +1701,7 @@
     "repliesToggle": "AI जवाब",
     "repliesToggleDesc": "एडमिन के जवाब संपादक में AI से लिखें दिखाएँ।",
     "translatedFrom": "{language} से अनुवादित",
+    "translatedAutomatically": "स्वचालित रूप से अनुवादित",
     "showOriginal": "मूल दिखाएँ",
     "showTranslation": "अनुवाद दिखाएँ",
     "sourceOutsideLocales": "{language} में लिखा गया, जो इस उत्पाद की चालू भाषाओं में से नहीं है।",

@@ -1701,6 +1701,7 @@
     "repliesToggle": "Balasan AI",
     "repliesToggleDesc": "Tampilkan Tulis dengan AI di editor balasan admin.",
     "translatedFrom": "Diterjemahkan dari {language}",
+    "translatedAutomatically": "Diterjemahkan secara otomatis",
     "showOriginal": "Tampilkan asli",
     "showTranslation": "Tampilkan terjemahan",
     "sourceOutsideLocales": "Ditulis dalam {language}, yang bukan salah satu bahasa yang diaktifkan untuk produk ini.",

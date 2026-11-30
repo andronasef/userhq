@@ -20,11 +20,13 @@ import type {
   AdminChangelogEntry,
   ChangelogTag,
   RichTextDoc,
+  ChangelogTranslation,
   ProductLocalesConfig,
   SupportedLocale,
 } from "@userhq/types";
 import { DEFAULT_LOCALE, isRtl } from "@userhq/types";
 import { EntryLocaleTabs } from "../entry-locale-tabs";
+import { TranslateWithAi } from "../ai/translate-with-ai";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { ConfirmDialog } from "../ui/confirm-dialog";
@@ -606,6 +608,27 @@ export function ChangelogEditor({
         defaultLocale={defaultLocale}
         enabledLocales={enabledLocales}
         translationsStatus={translationsStatus}
+        action={
+          <TranslateWithAi
+            ws={ws}
+            product={product}
+            kind="changelog"
+            sourceLocale={defaultLocale}
+            targets={enabledLocales.filter((l) => l !== defaultLocale)}
+            filled={enabledLocales.filter(
+              (l) => l !== defaultLocale && translationsStatus[l],
+            )}
+            disabled={!title.trim()}
+            getFields={() => ({ title, summary: summary || null, content })}
+            onDraft={(loc, fields) => {
+              setIsDirty(true);
+              setTranslations((prev) => ({
+                ...prev,
+                [loc]: { ...prev[loc], ...(fields as ChangelogTranslation) },
+              }));
+            }}
+          />
+        }
       />
 
       {/* Metadata Configuration Section */}

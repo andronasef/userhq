@@ -33,6 +33,7 @@ import { Alert } from "../ui/alert";
 import { ConfirmDialog } from "../ui/confirm-dialog";
 import { PostLinkCombobox } from "./post-link-combobox";
 import { EntryLocaleTabs } from "../entry-locale-tabs";
+import { TranslateWithAi } from "../ai/translate-with-ai";
 import { useI18n } from "../../lib/i18n/context";
 import { apiFetch } from "../../lib/api-client";
 import { errorCopy } from "../../lib/api-errors";
@@ -453,6 +454,35 @@ export function RoadmapItemModal({
                     defaultLocale={defaultLocale}
                     enabledLocales={enabledLocales}
                     translationsStatus={translationsStatus}
+                    action={
+                      <TranslateWithAi
+                        ws={ws}
+                        product={product}
+                        kind="roadmap"
+                        sourceLocale={defaultLocale}
+                        targets={enabledLocales.filter(
+                          (l) => l !== defaultLocale,
+                        )}
+                        filled={enabledLocales.filter(
+                          (l) => l !== defaultLocale && translationsStatus[l],
+                        )}
+                        disabled={!publicTitle.trim()}
+                        // Public text only: the private planning fields are never read here (D-15).
+                        getFields={() => ({
+                          publicTitle: publicTitle || null,
+                          publicDescription: publicDescription || null,
+                        })}
+                        onDraft={(loc, fields) =>
+                          setTranslations((prev) => ({
+                            ...prev,
+                            [loc]: {
+                              ...prev[loc],
+                              ...(fields as RoadmapTranslation),
+                            },
+                          }))
+                        }
+                      />
+                    }
                   />
 
                   <Field

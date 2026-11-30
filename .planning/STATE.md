@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 10
 current_phase_name: AI Translation & Replies
 status: executing
-stopped_at: Completed 10-07-PLAN.md
-last_updated: "2026-11-30T11:24:31.569Z"
+stopped_at: Completed 10-08-PLAN.md
+last_updated: "2026-11-30T11:30:46.217Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 10 execution started
-state_head: 6195e98c785537f21b1d4234497d6509c04a8d22
+state_head: be273e7589996668724c9e365a811ca5cdd87d5f
 progress:
   total_phases: 7
   completed_phases: 6
   total_plans: 69
-  completed_plans: 65
+  completed_plans: 66
   percent: 86
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-10-01)
 ## Current Position
 
 Phase: 10 (AI Translation & Replies) — EXECUTING
-Plan: 8 of 11
+Plan: 9 of 11
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 10 execution started
 
@@ -112,6 +112,7 @@ Progress: [█████████░] 86% of Phase 1-6; Phase 07 queued
 | Phase 10 P05 | 25min | 2 tasks | 12 files |
 | Phase 10 P06 | 15min | 2 tasks | 9 files |
 | Phase 10 P07 | ~25min | 2 tasks | 7 files |
+| Phase 10 P08 | 20 min | 2 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -138,6 +139,8 @@ Recent decisions affecting current work:
 - [Phase 10]: Existing ai-translate queues are refreshed with updateQueue on boot because createQueue never changes retry settings
 - [Phase 10]: sweep() returns selected ids and the queue handler is public handle(), so retry/429/gate behavior is testable without waiting on pg-boss timers
 - [Phase 10]: max_tokens per translation call gets a 40-per-target plus 200 overhead so tiny inputs are not truncated mid-JSON
+- [Phase 10]: 10-08: AI provider key input is uncontrolled (ref) so the key never appears in React state or markup
+- [Phase 10]: 10-08: Product ai PATCH input is a strict partial of {translation, replies}; non-boolean values return 400
 
 ### Pending Todos
 
@@ -181,6 +184,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T11:24:31.083Z
-Stopped at: Completed 10-07-PLAN.md
+Last session: 2026-11-30T11:30:46.085Z
+Stopped at: Completed 10-08-PLAN.md
 Resume file: None

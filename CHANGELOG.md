@@ -7,10 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
-
-- Docker deployments now pass `AI_SECRETS_KEY`, `AI_ALLOW_PRIVATE_PROVIDER_URLS` and `EMAIL_ENABLED` to the API container. Before, AI settings said the server had no `AI_SECRETS_KEY` even when it was set, and comment emails could not be turned on.
-
 ## [v0.6.0] - 2026-11-30
 
 ### Added
@@ -32,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - AI calls to reasoning models (DeepSeek and similar) no longer come back empty or cut off. Test connection and Translate with AI now succeed reliably on these models.
 - A wrong model name in AI settings is now reported as such, instead of as an unreachable provider. An overloaded provider (503/529) is retried later, like a rate limit.
 - A translated post's page title and upvote button label now use the reader's language.
+- Docker deployments now pass `AI_SECRETS_KEY`, `AI_ALLOW_PRIVATE_PROVIDER_URLS` and `EMAIL_ENABLED` to the API container. Before, AI settings said the server had no `AI_SECRETS_KEY` even when it was set, and comment emails could not be turned on.
 
 ## [v0.5.1] - 2026-11-29
 

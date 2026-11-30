@@ -411,7 +411,7 @@ Phases run in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phase 5 can start 
   6. "Translate with AI" in changelog, FAQ and roadmap editors fills admin-selected locale tabs as drafts, never touching internal roadmap fields.
   7. Users set a stored language in account settings; emails and push arrive in that language with translated content.
   8. Search matches original text and translations; tenant-isolation, key-secrecy, public-privacy and queue retry/staleness tests pass.
-**Plans:** 10/11 plans executed
+**Plans:** 11/11 plans executed
 
 Plans:
 - [x] 10-01-PLAN.md — Foundation: AI_SECRETS_KEY env, AES-GCM secrets helper, all phase schema, migration gate
@@ -424,4 +424,4 @@ Plans:
 - [x] 10-08-PLAN.md — AI settings page and product AI switches in the dashboard
 - [x] 10-09-PLAN.md — Write with AI and Translate with AI endpoints (strict, public-field-only)
 - [x] 10-10-PLAN.md — Translated read path and "Translated from X · Show original" UI, source-language notice
-- [ ] 10-11-PLAN.md — Write with AI composer, Translate with AI editor buttons, CHANGELOG
+- [x] 10-11-PLAN.md — Write with AI composer, Translate with AI editor buttons, CHANGELOG

@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 current_phase: 10
 current_phase_name: AI Translation & Replies
-status: executing
-stopped_at: Completed 10-10-PLAN.md
-last_updated: "2026-11-30T11:48:48.094Z"
+status: verifying
+stopped_at: Completed 10-11-PLAN.md
+last_updated: "2026-11-30T11:55:22.605Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 10 execution started
-state_head: 8bef2539f8438ab1dc1318790aa7f3b9e45b379e
+state_head: daf1e8d32ba72ecf52da10bcded5694c188f018f
 progress:
   total_phases: 7
   completed_phases: 6
   total_plans: 69
-  completed_plans: 68
+  completed_plans: 69
   percent: 86
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-10-01)
 
 Phase: 10 (AI Translation & Replies) — EXECUTING
 Plan: 11 of 11
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-30 — Phase 10 execution started
 
 Progress: [█████████░] 86% of Phase 1-6; Phase 07 queued
@@ -115,6 +115,7 @@ Progress: [█████████░] 86% of Phase 1-6; Phase 07 queued
 | Phase 10 P08 | 20 min | 2 tasks | 13 files |
 | Phase 10 P09 | 20min | 2 tasks | 10 files |
 | Phase 10 P10 | 12min | 3 tasks | 21 files |
+| Phase 10 P11 | 7 min | 3 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -146,6 +147,8 @@ Recent decisions affecting current work:
 - [Phase 10]: 10-09: entry translation is gated by the AI translation switch, not the replies switch; roadmap translate input is strict public-fields-only and the assist service reads no roadmap table
 - [Phase 10]: 10-09: reply draft locale is the known post/parent source locale, else the model-reported one; entry result is a kind-discriminated union to avoid key stripping
 - [Phase 10]: 10-10: stored user language sits between the locale cookie and Accept-Language on both the API and web resolvers; Better Auth carries user.locale on the session user
+- [Phase 10]: 10-11: Write with AI uses the dashboard admin route from both the portal and dashboard composers; it only fills the composer and never posts
+- [Phase 10]: 10-11: Translate with AI request bodies are built from an explicit per-kind key list (roadmap: publicTitle and publicDescription only); filled tabs need overwrite confirmation
 
 ### Pending Todos
 
@@ -189,6 +192,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T11:48:47.949Z
-Stopped at: Completed 10-10-PLAN.md
+Last session: 2026-11-30T11:55:22.454Z
+Stopped at: Completed 10-11-PLAN.md
 Resume file: None

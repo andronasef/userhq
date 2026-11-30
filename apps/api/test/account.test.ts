@@ -132,6 +132,7 @@ describe("Account Settings & Preferences (Plan 03-14)", () => {
       name: "Account Alice",
       image: null,
       commentEmails: true,
+      emailEnabled: true,
       isPlatformOwner: false,
       ownedWorkspaces: [
         {
@@ -147,6 +148,7 @@ describe("Account Settings & Preferences (Plan 03-14)", () => {
     expect(getRes.body.email).toBeUndefined();
     expect(Object.keys(getRes.body).sort()).toEqual([
       "commentEmails",
+      "emailEnabled",
       "image",
       "isPlatformOwner",
       "name",

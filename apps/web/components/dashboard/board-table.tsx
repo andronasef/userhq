@@ -15,6 +15,7 @@ import { formatDate } from "@/lib/format";
 import { postHref } from "@/lib/tenant";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/context";
+import { TranslationScope, TranslatedValue, TranslationToggle } from "@/components/post/translation";
 
 export interface BoardTableProps {
   ws: string;
@@ -166,13 +167,15 @@ export function BoardTable({
                     />
                   </TD>
                   <TD>
+                    <TranslationScope sourceLocale={post.sourceLocale} translationLocale={post.translation?.locale ?? null}>
                     <div className="flex items-center gap-2 max-w-[calc(100vw-11rem)] sm:max-w-md">
                       <Link
                         href={`/dashboard/${encodeURIComponent(ws)}/${encodeURIComponent(product)}/board/${post.number}`}
+                        dir="auto"
                         className="text-sm font-semibold text-foreground hover:underline truncate"
                         title={post.title}
                       >
-                        {post.title}
+                        <TranslatedValue original={post.title} translated={post.translation?.title} />
                       </Link>
                       {boardEnabled && (
                         <a
@@ -190,6 +193,8 @@ export function BoardTable({
                         <DeviceBadge deviceInfo={post.deviceInfo} />
                       )}
                     </div>
+                    <TranslationToggle />
+                    </TranslationScope>
                     <div className="mt-1 flex items-center gap-2 text-xs tabular-nums text-muted-foreground sm:hidden">
                       <StatusBadge name={post.status.name} color={post.status.color} />
                       <span aria-label={t("board.colVotes")}>▲ {post.voteCount}</span>
@@ -235,6 +240,8 @@ export function BoardTable({
                           isAdmin: false,
                           deleted: false,
                         },
+                        sourceLocale: post.sourceLocale,
+                        translation: null,
                       }}
                       statuses={statuses}
                       categories={categories}
@@ -249,6 +256,8 @@ export function BoardTable({
                         commentEmailsOn: false,
                         canEdit: true,
                         canDelete: true,
+                        aiReplies: false,
+                        enabledLocales: null,
                       }}
                       variant="dashboard"
                       triggerIconOnly={true}

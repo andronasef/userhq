@@ -1,0 +1,146 @@
+import * as React from "react";
+import { describe, it, expect, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ back: vi.fn(), push: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+import {
+  TranslationScope,
+  TranslatedValue,
+  TranslationToggle,
+  SourceLocaleNotice,
+  languageName,
+} from "../components/post/translation";
+import { PostRow } from "../components/board/post-row";
+import type { PublicPostRow } from "@userhq/types";
+
+const html = (node: React.ReactElement) => renderToStaticMarkup(node);
+
+describe("languageName", () => {
+  it("names a language in the display language and passes an unknown code through", () => {
+    expect(languageName("de", "en")).toBe("German");
+    expect(languageName("ja", "de")).toBe("Japanisch");
+    expect(languageName("not a code!", "en")).toBe("not a code!");
+  });
+});
+
+describe("TranslationScope", () => {
+  const scoped = (translationLocale: string | null) =>
+    html(
+      <TranslationScope sourceLocale="de" translationLocale={translationLocale}>
+        <TranslatedValue original="Dunkelmodus" translated="Dark mode" />
+        <TranslationToggle />
+      </TranslationScope>,
+    );
+
+  it("shows the translation with the toggle while a current translation exists", () => {
+    const out = scoped("en");
+    expect(out).toContain("Dark mode");
+    expect(out).not.toContain("Dunkelmodus");
+    expect(out).toContain("Translated from German");
+    expect(out).toContain("Show original");
+  });
+
+  it("shows the original and no toggle without a translation, and outside any scope", () => {
+    const out = scoped(null);
+    expect(out).toContain("Dunkelmodus");
+    expect(out).not.toContain("Translated from");
+    expect(
+      html(<TranslatedValue original="Dunkelmodus" translated="Dark mode" />),
+    ).toBe("Dunkelmodus");
+  });
+
+  it("renders plain translations as text, never as markup", () => {
+    const out = html(
+      <TranslationScope sourceLocale="de" translationLocale="en">
+        <TranslatedValue
+          plain
+          original="x"
+          translated="<img src=x onerror=alert(1)> see https://example.com"
+        />
+      </TranslationScope>,
+    );
+    expect(out).not.toContain("<img");
+    expect(out).toContain("&lt;img");
+    expect(out).toContain('rel="nofollow noopener noreferrer"');
+  });
+});
+
+describe("SourceLocaleNotice", () => {
+  it("names the language when it is outside the enabled locales", () => {
+    const out = html(
+      <SourceLocaleNotice sourceLocale="ja" enabledLocales={["en", "fr"]} />,
+    );
+    expect(out).toContain("Japanese");
+    expect(out).toContain('role="note"');
+  });
+
+  it("renders nothing for an enabled, missing or hidden (non-admin) case", () => {
+    expect(
+      html(<SourceLocaleNotice sourceLocale="en" enabledLocales={["en"]} />),
+    ).toBe("");
+    expect(
+      html(<SourceLocaleNotice sourceLocale={null} enabledLocales={["en"]} />),
+    ).toBe("");
+    expect(
+      html(<SourceLocaleNotice sourceLocale="ja" enabledLocales={null} />),
+    ).toBe("");
+  });
+});
+
+describe("PostRow", () => {
+  const base: PublicPostRow = {
+    number: 4,
+    slug: "dunkelmodus",
+    title: "Dunkelmodus",
+    description: "Bitte hinzufügen",
+    voteCount: 2,
+    voted: false,
+    commentCount: 0,
+    createdAt: "2026-01-01T00:00:00.000Z",
+    status: {
+      id: "00000000-0000-4000-8000-000000000001",
+      name: "Review",
+      color: "#2563EB",
+      type: "review",
+    },
+    category: null,
+    sourceLocale: "de",
+    translation: null,
+  };
+
+  it("renders the translated title and description with the toggle", () => {
+    const out = html(
+      <PostRow
+        ws="w"
+        product="p"
+        post={{
+          ...base,
+          translation: {
+            locale: "en",
+            title: "Dark mode",
+            description: "Please add",
+          },
+        }}
+      />,
+    );
+    expect(out).toContain("Dark mode");
+    expect(out).toContain("Please add");
+    expect(out).not.toContain("Bitte hinzufügen");
+    expect(out).toContain("Show original");
+    // slug and vote label keep the original title
+    expect(out).toContain("/4-dunkelmodus");
+    expect(out).toContain("Upvote Dunkelmodus");
+  });
+
+  it("renders the originals without a toggle when there is no translation", () => {
+    const out = html(<PostRow ws="w" product="p" post={base} />);
+    expect(out).toContain("Dunkelmodus");
+    expect(out).toContain("Bitte hinzufügen");
+    expect(out).not.toContain("Show original");
+  });
+});

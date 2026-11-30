@@ -55,6 +55,7 @@ export default async function WorkspaceSettingsPage({
           { label: dict.settings.tabGeneral, href: `/dashboard/${ws}/settings` },
           { label: dict.settings.tabApiKeys, href: `/dashboard/${ws}/settings/api-keys` },
           { label: dict.settings.tabWebhooks, href: `/dashboard/${ws}/settings/webhooks` },
+          { label: dict.settings.tabAi, href: `/dashboard/${ws}/settings/ai` },
         ]}
         activeHref={`/dashboard/${ws}/settings`}
         className="mb-8"

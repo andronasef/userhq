@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Your language is stored on your account and follows you to new devices. Comment emails and push notifications now arrive in that language, using the translated post title and comment text when a current translation exists.
+
 ## [v0.5.1] - 2026-11-29
 
 ### Added

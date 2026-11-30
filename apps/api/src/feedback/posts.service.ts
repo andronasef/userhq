@@ -35,7 +35,7 @@ import {
 import { ApiException } from "../common/api-error.filter.js";
 import { isWorkspaceAdmin, isFeedbackAdmin } from "./membership.js";
 import { type Actor, keySource } from "../auth/principal.js";
-import { prefixTsQuery } from "./search.js";
+import { prefixTsQuery, postSearchMatch, postSearchRank } from "./search.js";
 import { encodeBoardCursor, decodeBoardCursor } from "./cursor.js";
 import { CommentsService } from "./comments.service.js";
 import { enqueueWebhookEvent } from "../webhooks/outbox.js";
@@ -454,7 +454,7 @@ export class PostsService {
 
     const tsQuery = query?.q ? prefixTsQuery(query.q) : null;
     const searchWhere = tsQuery
-      ? sql`${posts.search} @@ to_tsquery('english', ${tsQuery})`
+      ? postSearchMatch(query!.q!, tsQuery)
       : undefined;
 
     const effectiveSort = query?.sort ?? (tsQuery ? "match" : "top");
@@ -463,7 +463,7 @@ export class PostsService {
         ? [desc(posts.createdAt), desc(posts.id)]
         : effectiveSort === "match" && tsQuery
           ? [
-              sql`ts_rank(${posts.search}, to_tsquery('english', ${tsQuery})) DESC`,
+              sql`${postSearchRank(tsQuery)} DESC`,
               desc(posts.voteCount),
               desc(posts.id),
             ]

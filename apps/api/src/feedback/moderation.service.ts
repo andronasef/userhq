@@ -51,7 +51,7 @@ import {
   adminKeySource,
   keySource,
 } from "../auth/principal.js";
-import { prefixTsQuery } from "./search.js";
+import { prefixTsQuery, postSearchMatch, postSearchRank } from "./search.js";
 import { encodeBoardCursor, decodeBoardCursor } from "./cursor.js";
 import { loadTimeline } from "./posts.service.js";
 import { CommentsService } from "./comments.service.js";
@@ -285,7 +285,7 @@ export class ModerationService {
 
     const tsQuery = query?.q ? prefixTsQuery(query.q) : null;
     const searchWhere = tsQuery
-      ? sql`${posts.search} @@ to_tsquery('english', ${tsQuery})`
+      ? postSearchMatch(query!.q!, tsQuery)
       : undefined;
 
     const effectiveSort = query?.sort ?? (tsQuery ? "match" : "new");
@@ -294,7 +294,7 @@ export class ModerationService {
         ? [desc(posts.voteCount), desc(posts.createdAt), desc(posts.id)]
         : effectiveSort === "match" && tsQuery
           ? [
-              sql`ts_rank(${posts.search}, to_tsquery('english', ${tsQuery})) DESC`,
+              sql`${postSearchRank(tsQuery)} DESC`,
               desc(posts.voteCount),
               desc(posts.id),
             ]

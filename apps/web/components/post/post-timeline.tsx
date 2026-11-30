@@ -21,6 +21,8 @@ export interface PostTimelineProps {
   viewerIsAdmin?: boolean;
   /** Admin only: forwarded to comments for the source-language notice (AIT-07). */
   enabledLocales?: string[] | null;
+  /** Admin only (viewer.aiReplies): shows Write with AI in the composers. */
+  aiReplies?: boolean;
 }
 
 export function DeletedStub(): React.JSX.Element {
@@ -45,6 +47,7 @@ export function PostTimeline({
   signedIn,
   viewerIsAdmin = false,
   enabledLocales = null,
+  aiReplies = false,
 }: PostTimelineProps): React.JSX.Element {
   const { t } = useI18n();
   const router = useRouter();
@@ -253,6 +256,8 @@ export function PostTimeline({
                       onSuccess={(reply) => handleReplySuccess(topLevelId, reply)}
                       onCancel={() => setActiveReplyParentId(null)}
                       discardLabel={t("ui.discardReply")}
+                      aiReplies={aiReplies}
+                      replyLocale={isStub ? null : item.comment.sourceLocale}
                     />
                   </div>
                 )}
@@ -270,6 +275,7 @@ export function PostTimeline({
             variant={variant}
             postNumber={postNumber}
             onSuccess={handleCommentSuccess}
+            aiReplies={aiReplies}
           />
         </div>
       ) : (

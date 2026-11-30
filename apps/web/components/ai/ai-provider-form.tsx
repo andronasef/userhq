@@ -23,6 +23,8 @@ const ERROR_KEYS: Record<string, DictionaryKey> = {
   provider_unreachable: "ai.errUnreachable",
   provider_bad_output: "ai.errBadOutput",
   ai_not_configured: "ai.errNotConfigured",
+  ai_rate_limited: "ai.errRateLimited",
+  ai_bad_output: "ai.errBadOutput",
   invalid_url: "ai.errInvalidUrl",
   ai_secrets_key_missing: "ai.secretsKeyMissing",
 };

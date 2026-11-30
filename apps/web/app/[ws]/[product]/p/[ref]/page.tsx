@@ -231,6 +231,7 @@ export default async function PostPage({
           signedIn={viewer.signedIn}
           viewerIsAdmin={viewer.isAdmin}
           enabledLocales={viewer.enabledLocales}
+          aiReplies={viewer.aiReplies}
         />
       </section>
     </div>

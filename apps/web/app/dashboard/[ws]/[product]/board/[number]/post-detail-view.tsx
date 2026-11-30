@@ -256,6 +256,7 @@ export function PostDetailView({
           signedIn={viewer.signedIn}
           viewerIsAdmin={viewer.isAdmin}
           enabledLocales={viewer.enabledLocales}
+          aiReplies={viewer.aiReplies}
         />
       </section>
 

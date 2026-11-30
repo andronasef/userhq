@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 10
 current_phase_name: AI Translation & Replies
 status: executing
-stopped_at: Completed 10-09-PLAN.md
-last_updated: "2026-11-30T11:38:55.701Z"
+stopped_at: Completed 10-10-PLAN.md
+last_updated: "2026-11-30T11:48:48.094Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 10 execution started
-state_head: 8eed79af9c772886ae79ff9525c9216fb079c145
+state_head: 8bef2539f8438ab1dc1318790aa7f3b9e45b379e
 progress:
   total_phases: 7
   completed_phases: 6
   total_plans: 69
-  completed_plans: 67
+  completed_plans: 68
   percent: 86
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-10-01)
 ## Current Position
 
 Phase: 10 (AI Translation & Replies) — EXECUTING
-Plan: 10 of 11
+Plan: 11 of 11
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 10 execution started
 
@@ -114,6 +114,7 @@ Progress: [█████████░] 86% of Phase 1-6; Phase 07 queued
 | Phase 10 P07 | ~25min | 2 tasks | 7 files |
 | Phase 10 P08 | 20 min | 2 tasks | 13 files |
 | Phase 10 P09 | 20min | 2 tasks | 10 files |
+| Phase 10 P10 | 12min | 3 tasks | 21 files |
 
 ## Accumulated Context
 
@@ -144,6 +145,7 @@ Recent decisions affecting current work:
 - [Phase 10]: 10-08: Product ai PATCH input is a strict partial of {translation, replies}; non-boolean values return 400
 - [Phase 10]: 10-09: entry translation is gated by the AI translation switch, not the replies switch; roadmap translate input is strict public-fields-only and the assist service reads no roadmap table
 - [Phase 10]: 10-09: reply draft locale is the known post/parent source locale, else the model-reported one; entry result is a kind-discriminated union to avoid key stripping
+- [Phase 10]: 10-10: stored user language sits between the locale cookie and Accept-Language on both the API and web resolvers; Better Auth carries user.locale on the session user
 
 ### Pending Todos
 
@@ -187,6 +189,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T11:38:55.561Z
-Stopped at: Completed 10-09-PLAN.md
+Last session: 2026-11-30T11:48:47.949Z
+Stopped at: Completed 10-10-PLAN.md
 Resume file: None

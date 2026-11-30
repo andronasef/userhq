@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useAnalyticsRouter as useRouter } from "@/lib/analytics-navigation";
+import { apiFetch } from "@/lib/api-client";
 import {
   type SupportedLocale,
   DEFAULT_LOCALE,
@@ -44,8 +45,33 @@ export interface LocaleScope {
 
 const I18nContext = React.createContext<I18nContextValue | null>(null);
 
+/** The account's stored language applies on mount only for a signed-in user with no locale cookie on this device (D-16). */
+export function storedLocaleOnMount(opts: {
+  signedIn?: boolean;
+  storedLocale?: SupportedLocale | null;
+  cookieLang?: string;
+}): SupportedLocale | null {
+  return opts.signedIn && opts.storedLocale && !opts.cookieLang ? opts.storedLocale : null;
+}
+
+/** Store a language change on the account. Fire-and-forget: always resolves, never throws. */
+export async function persistLocale(
+  locale: SupportedLocale,
+  opts: { signedIn?: boolean; storedLocale?: SupportedLocale | null },
+): Promise<void> {
+  if (!opts.signedIn || locale === opts.storedLocale) return;
+  try {
+    await apiFetch("/api/v1/account/preferences", { method: "PATCH", body: { locale } });
+  } catch {
+    // The cookie already holds the choice; the account catches up on the next change.
+  }
+}
+
 export interface I18nProviderProps {
   initialLocale?: SupportedLocale | string;
+  /** Language stored on the signed-in user's account. */
+  storedLocale?: SupportedLocale | null;
+  signedIn?: boolean;
   allowedLocales?: SupportedLocale[];
   children: React.ReactNode;
 }
@@ -53,6 +79,8 @@ export interface I18nProviderProps {
 export function I18nProvider({
   initialLocale = DEFAULT_LOCALE,
   allowedLocales,
+  storedLocale = null,
+  signedIn = false,
   children,
 }: I18nProviderProps): React.JSX.Element {
   const [preferred, setLocaleState] = React.useState<SupportedLocale>(() =>
@@ -98,6 +126,15 @@ export function I18nProvider({
         return;
       }
 
+      // New device: take the language stored on the account
+      const stored = storedLocaleOnMount({ signedIn, storedLocale, cookieLang: cookieMatch?.[1] });
+      if (stored) {
+        setLocaleState(stored);
+        document.cookie = `${LOCALE_COOKIE_NAME}=${stored}; path=/; max-age=31536000; samesite=lax`;
+        if (stored !== normalizeLocale(initialLocale)) router.refresh();
+        return;
+      }
+
       // Check browser navigator languages
       if (navigator.languages && navigator.languages.length > 0) {
         for (const navLang of navigator.languages) {
@@ -126,8 +163,9 @@ export function I18nProvider({
         document.documentElement.lang = normalized;
         document.documentElement.dir = isRtl(normalized) ? "rtl" : "ltr";
       }
+      void persistLocale(normalized, { signedIn, storedLocale });
     },
-    [],
+    [signedIn, storedLocale],
   );
 
   React.useEffect(() => {

@@ -105,6 +105,11 @@ export async function apiServer(
   if (cookie) {
     forwardHeaders.set("cookie", cookie);
   }
+  // The API resolves the viewer's language from this for visitors without a locale cookie.
+  const acceptLanguage = incomingHeaders.get("accept-language");
+  if (acceptLanguage) {
+    forwardHeaders.set("accept-language", acceptLanguage);
+  }
 
   if (init?.headers) {
     const customHeaders = new Headers(init.headers);

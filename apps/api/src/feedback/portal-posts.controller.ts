@@ -37,6 +37,7 @@ import { ApiException } from "../common/api-error.filter.js";
 import { PortalGuard } from "../portal/portal.guard.js";
 import { PortalFeature } from "../portal/product-features.js";
 import { PostsService } from "./posts.service.js";
+import { resolveViewerLocale } from "../ai/viewer-locale.js";
 
 import { Throttle } from "@nestjs/throttler";
 import { UserThrottlerGuard } from "./throttle.js";
@@ -59,7 +60,7 @@ export class PortalPostsController {
   ): Promise<PublicBoardPage> {
     const portal = req.portal;
     const viewerId = req.user?.id ?? null;
-    return this.postsService.listBoard(portal, viewerId, query);
+    return this.postsService.listBoard(portal, viewerId, query, resolveViewerLocale(req));
   }
 
   @Get("posts/:number")
@@ -76,10 +77,13 @@ export class PortalPostsController {
 
     const portal = req.portal;
     const viewerId = req.user?.id ?? null;
-    return this.postsService.getPostPage(portal, viewerId, parseResult.data, {
-      kind: "public",
-      features: portal.features,
-    });
+    return this.postsService.getPostPage(
+      portal,
+      viewerId,
+      parseResult.data,
+      { kind: "public", features: portal.features },
+      resolveViewerLocale(req),
+    );
   }
 
   @Post("posts")
@@ -109,6 +113,8 @@ export class PortalPostsController {
   }
 
   @Patch("posts/:number")
+  @UseGuards(UserThrottlerGuard)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @SerializeOptions({ schema: PostCreatedSchema })
   async updatePost(
     @Req() req: any,

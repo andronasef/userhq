@@ -27,6 +27,7 @@ import { enqueueWebhookEvent } from "../webhooks/outbox.js";
 import { parseUserAgent } from "./device-info.js";
 import { PushService } from "../push/push.service.js";
 import { getPublicBadgesForUsers } from "../badges/badges.service.js";
+import { AiQueueService } from "../ai/queue.service.js";
 
 export interface CommentRowWithAuthor {
   id: string;
@@ -45,6 +46,9 @@ export interface CommentRowWithAuthor {
   authorName: string | null;
   authorImage: string | null;
   authorDeletedAt: Date | null;
+  sourceLocale?: string | null;
+  /** Current translation in the viewer's locale, already selected by loadTimeline; null when none or stale. */
+  translation?: PublicComment["translation"];
 }
 
 @Injectable()
@@ -52,6 +56,7 @@ export class CommentsService {
   constructor(
     @Inject(DB) private readonly db: Db,
     @Optional() private readonly pushService?: PushService,
+    @Optional() private readonly aiQueue?: AiQueueService,
   ) {}
 
   async createComment(
@@ -64,7 +69,7 @@ export class CommentsService {
   ): Promise<PublicComment> {
     const deviceInfo = parseUserAgent(userAgent);
 
-    return this.db.transaction(async (tx) => {
+    const created = await this.db.transaction(async (tx) => {
       const [p] = await tx
         .select({
           id: posts.id,
@@ -252,8 +257,13 @@ export class CommentsService {
         canDelete: true,
         deviceInfo: isAdmin ? (newComment.deviceInfo ?? null) : null,
         source: actorSource(currentUser),
+        sourceLocale: null,
+        translation: null,
       };
     });
+    // After commit, never inside the transaction: the job must not run before the row exists.
+    await this.aiQueue?.enqueue("comment", created.id);
+    return created;
   }
 
   async updateComment(
@@ -333,6 +343,9 @@ export class CommentsService {
       }
     }
 
+    // The edit made any stored translation stale; re-translate.
+    await this.aiQueue?.enqueue("comment", updated.id);
+
     const [authorUser] = await this.db
       .select({ name: user.name, image: user.image, deletedAt: user.deletedAt })
       .from(user)
@@ -374,6 +387,8 @@ export class CommentsService {
       canDelete: true,
       deviceInfo: isAdmin ? (updated.deviceInfo ?? null) : null,
       source: keySource(updated.createdByApiKeyId, keyRow?.name),
+      sourceLocale: null,
+      translation: null,
     };
   }
 
@@ -495,6 +510,8 @@ export class CommentsService {
         canDelete: canManage && !row.deletedAt,
         deviceInfo: viewer.isAdmin ? (row.deviceInfo ?? null) : null,
         source: keySource(row.createdByApiKeyId, row.apiKeyName),
+        sourceLocale: row.sourceLocale ?? null,
+        translation: row.translation ?? null,
       };
     };
 

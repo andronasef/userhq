@@ -50,6 +50,7 @@ import { TenantGuard, type Tenant } from "../tenancy/tenant.guard.js";
 import { CurrentTenant } from "../tenancy/current-tenant.decorator.js";
 import { CurrentUser } from "../auth/decorators.js";
 import { ApiException } from "../common/api-error.filter.js";
+import { resolveViewerLocale } from "../ai/viewer-locale.js";
 import { ModerationService } from "./moderation.service.js";
 import { RequireScopes } from "../api-keys/api-key.decorator.js";
 
@@ -145,6 +146,7 @@ export class AdminPostsController {
   @RequireScopes("requests:read")
   @SerializeOptions({ schema: AdminBoardListResponseSchema })
   async listPosts(
+    @Req() req: any,
     @CurrentTenant() tenant: Tenant,
     @Query({ schema: AdminBoardQuerySchema }) query: AdminBoardQuery
   ): Promise<AdminBoardListResponse> {
@@ -156,7 +158,8 @@ export class AdminPostsController {
     }
     return this.moderationService.listAdminPosts(
       { workspaceId: tenant.workspaceId, productId: tenant.productId! },
-      query
+      query,
+      resolveViewerLocale(req)
     );
   }
 
@@ -204,6 +207,7 @@ export class AdminPostsController {
   @RequireScopes("requests:read")
   @SerializeOptions({ schema: AdminPostDetailSchema })
   async getPost(
+    @Req() req: any,
     @CurrentTenant() tenant: Tenant,
     @CurrentUser() user: any,
     @Param("number") number: string
@@ -220,7 +224,8 @@ export class AdminPostsController {
     return this.moderationService.getAdminPost(
       { workspaceId: tenant.workspaceId, productId: tenant.productId! },
       user,
-      parsedNumber.data
+      parsedNumber.data,
+      resolveViewerLocale(req)
     );
   }
 

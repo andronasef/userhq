@@ -80,6 +80,8 @@ import {
   type ApiKeyListResponse,
   webhookSubscriptionListResponseSchema,
   type WebhookSubscriptionListResponse,
+  AiProviderSettingsSchema,
+  type AiProviderSettings,
   ANONYMOUS_ME,
   FollowedProductItemSchema,
   type FollowedProductItem,
@@ -104,6 +106,11 @@ export async function apiServer(
   const forwardHeaders = new Headers();
   if (cookie) {
     forwardHeaders.set("cookie", cookie);
+  }
+  // The API resolves the viewer's language from this for visitors without a locale cookie.
+  const acceptLanguage = incomingHeaders.get("accept-language");
+  if (acceptLanguage) {
+    forwardHeaders.set("accept-language", acceptLanguage);
   }
 
   if (init?.headers) {
@@ -664,6 +671,15 @@ export const getWorkspaceWebhooks = cache(
     return apiRead(
       `/api/v1/workspaces/${encodeURIComponent(ws)}/webhooks`,
       webhookSubscriptionListResponseSchema,
+    );
+  },
+);
+
+export const getWorkspaceAi = cache(
+  (ws: string): Promise<ApiReadResult<AiProviderSettings>> => {
+    return apiRead(
+      `/api/v1/workspaces/${encodeURIComponent(ws)}/ai`,
+      AiProviderSettingsSchema,
     );
   },
 );

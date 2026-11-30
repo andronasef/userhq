@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 07
-current_phase_name: appearance
-status: planning
-stopped_at: Phase 06 complete; starting Phase 07 Appearance (dark mode)
-last_updated: "2026-11-29T15:26:51.026Z"
-last_activity: 2026-11-10
-last_activity_desc: Merging localization admin and user badging branches into main (261110-1ar)
-state_head: 35c9e1afef69305395e4857b9473af220d63bd1f
+current_phase: 10
+current_phase_name: AI Translation & Replies
+status: human_needed
+stopped_at: Completed 10-11-PLAN.md
+last_updated: "2026-11-30T11:55:22.605Z"
+last_activity: 2026-11-30
+last_activity_desc: Phase 10 executed, reviewed, secured and verified (human UAT pending)
+state_head: daf1e8d32ba72ecf52da10bcded5694c188f018f
 progress:
   total_phases: 7
   completed_phases: 6
-  total_plans: 58
-  completed_plans: 58
-  percent: 100
+  total_plans: 69
+  completed_plans: 69
+  percent: 86
 ---
 
 # Project State
@@ -23,16 +23,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-01)
 
 **Core value:** An admin can see what their users actually want, ranked by demand, and close the loop publicly — feedback in, roadmap out, changelog shipped.
-**Current focus:** Phase 07 — Appearance (Light, Dark, System preferences across portal and dashboard)
+**Current focus:** Phase 10 — AI Translation & Replies
 
 ## Current Position
 
-Phase: 07 (appearance) — PLANNING
-Plan: 0 of TBD complete
-Status: Phase 06 verified and closed; starting Phase 07 Appearance
-Last activity: 2026-11-29 - Completed quick task 261129-o1p: Fix stale web push subscription after VAPID key change; make admin dashboard an installable PWA
+Phase: 10 (AI Translation & Replies) — VERIFIED, awaiting human UAT
+Plan: 11 of 11
+Status: 11/11 plans done; code review fixed; security SECURED (43/43); verification 12/12 with human UAT pending
+Last activity: 2026-11-30 — Phase 10 verified; next: /gsd-verify-work 10 (live provider + browser UAT)
 
-Progress: [██████████] 100% of Phase 1-6; Phase 07 queued
+Progress: [█████████░] 86% of Phase 1-6; Phase 07 queued
 
 ## Performance Metrics
 
@@ -105,6 +105,17 @@ Progress: [██████████] 100% of Phase 1-6; Phase 07 queued
 | Phase 05 P03 | 8 min | 2 tasks | 8 files |
 | Phase 05 P04 | 12 min | 2 tasks | 13 files |
 | Phase 05 P05 | 8 min | 2 tasks | 15 files |
+| Phase 10 P01 | 35min | 3 tasks | 20 files |
+| Phase 10 P02 | 12min | 2 tasks | 15 files |
+| Phase 10 P03 | 25 min | 2 tasks | 15 files |
+| Phase 10 P04 | 25min | 3 tasks | 15 files |
+| Phase 10 P05 | 25min | 2 tasks | 12 files |
+| Phase 10 P06 | 15min | 2 tasks | 9 files |
+| Phase 10 P07 | ~25min | 2 tasks | 7 files |
+| Phase 10 P08 | 20 min | 2 tasks | 13 files |
+| Phase 10 P09 | 20min | 2 tasks | 10 files |
+| Phase 10 P10 | 12min | 3 tasks | 21 files |
+| Phase 10 P11 | 7 min | 3 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -119,6 +130,25 @@ Recent decisions affecting current work:
 - [Auth]: Better Auth inside NestJS with origin check, CSRF defense, and session persistence.
 - [Uploads]: 2 MB max, magic byte validation, WebP conversion, persistent Docker volume.
 - [Phase 05]: Tiptap rich-text AST persisted in `jsonb` with zero dangerouslySetInnerHTML; protocol allowlisting on links and images; LexoRank fractional ordering for FAQ categories and questions; connected timeline UI with inline "Read more" accordion; instant 0ms client-side search with ReDoS-safe regex highlighting.
+- [Phase 10]: AI_SECRETS_KEY optional (base64, exactly 32 bytes); AES-256-GCM v1 envelope with workspaceId AAD
+- [Phase 10]: Migration 0028 hand-reordered: posts.search drop/add after posts.translations, posts_search_gin appended
+- [Phase 10]: 10-02: email/push catalog keys are label-only; plan 04 composes 'label: url' so English stays byte-identical
+- [Phase 10]: 10-03: ai-translate queue uses stately policy with id-only payloads, enqueued after commit; comment edits re-enqueue; viewer locale for UGC is not filtered by enabledLocales
+- [Phase 10]: Email URLs/slugs keep original title; only displayed title and comment text use current translations (10-04)
+- [Phase 10]: English email keeps bare <html>; lang/dir only for non-English locales (10-04)
+- [Phase 10]: 10-05: saving AI provider settings resets lastTestedAt; configured requires both a row and AI_SECRETS_KEY
+- [Phase 10]: 10-05: OutboundResponse.headers only populated for calls passing OutboundPostOptions, so webhook responses stay unchanged
+- [Phase 10]: Multilingual search: numnode guard keeps stop-word-only queries empty; CJK handled by escaped ILIKE fallback (no new migration)
+- [Phase 10]: Existing ai-translate queues are refreshed with updateQueue on boot because createQueue never changes retry settings
+- [Phase 10]: sweep() returns selected ids and the queue handler is public handle(), so retry/429/gate behavior is testable without waiting on pg-boss timers
+- [Phase 10]: max_tokens per translation call gets a 40-per-target plus 200 overhead so tiny inputs are not truncated mid-JSON
+- [Phase 10]: 10-08: AI provider key input is uncontrolled (ref) so the key never appears in React state or markup
+- [Phase 10]: 10-08: Product ai PATCH input is a strict partial of {translation, replies}; non-boolean values return 400
+- [Phase 10]: 10-09: entry translation is gated by the AI translation switch, not the replies switch; roadmap translate input is strict public-fields-only and the assist service reads no roadmap table
+- [Phase 10]: 10-09: reply draft locale is the known post/parent source locale, else the model-reported one; entry result is a kind-discriminated union to avoid key stripping
+- [Phase 10]: 10-10: stored user language sits between the locale cookie and Accept-Language on both the API and web resolvers; Better Auth carries user.locale on the session user
+- [Phase 10]: 10-11: Write with AI uses the dashboard admin route from both the portal and dashboard composers; it only fills the composer and never posts
+- [Phase 10]: 10-11: Translate with AI request bodies are built from an explicit per-kind key list (roadmap: publicTitle and publicDescription only); filled tabs need overwrite confirmation
 
 ### Pending Todos
 
@@ -162,6 +192,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-05T08:29:55.996Z
-Stopped at: Phase 6 plan 06-04; cross-tenant route coverage fix and remaining module gates
-Resume file: .planning/phases/06-product-feature-controls/06-PLAN-CHECK.md
+Last session: 2026-11-30T11:55:22.454Z
+Stopped at: Completed 10-11-PLAN.md
+Resume file: None

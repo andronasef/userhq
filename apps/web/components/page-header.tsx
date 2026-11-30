@@ -1,7 +1,7 @@
 import * as React from "react";
 
 export interface PageHeaderProps {
-  title: string;
+  title: React.ReactNode;
   description?: string;
   action?: React.ReactNode;
 }

@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Posts and comments show in your own language on the portal and in the dashboard, with a "Translated from {language} · Show original" toggle. The original stays until a current translation exists, and an edited post shows the original again until it is re-translated. Admins see a notice when something is written in a language the product has not enabled, including languages the portal itself is not translated into. Your stored account language now also decides which translation you read when you have no language cookie.
+- Your language is stored on your account and follows you to new devices. Comment emails and push notifications now arrive in that language, using the translated post title and comment text when a current translation exists.
+- AI provider settings per workspace (Settings -> AI): any OpenAI-compatible endpoint, with the API key encrypted at rest (needs `AI_SECRETS_KEY`), a Test connection button, and per-product switches for AI translation and AI replies. Post, comment, changelog, FAQ and public roadmap text is sent to the provider; internal roadmap fields never are.
+- Posts and comments are translated into every supported language in the background. A 12-hour sweep backfills older content and re-translates edited content.
+- Write with AI in the admin reply composer, on the dashboard and the portal: type rough notes in any language and get a reply in the language of the post or comment you are answering. The draft lands in the composer for review and is never posted automatically.
+- Translate with AI in the changelog, FAQ and roadmap editors: pick target languages and get drafts in those tabs, saved only through the normal Save. Tabs that already have text are left alone unless you select them and confirm. Only public roadmap text is sent.
+- Board and FAQ search matches any language, including stored translations.
+
+### Changed
+
+- Board search now covers translated titles and descriptions, so a post can be found in any supported language. The migration that adds this applies at boot.
+
+### Fixed
+
+- AI calls to reasoning models (DeepSeek and similar) no longer come back empty or cut off. Test connection and Translate with AI now succeed reliably on these models.
+- A wrong model name in AI settings is now reported as such, instead of as an unreachable provider. An overloaded provider (503/529) is retried later, like a rate limit.
+- A translated post's page title and upvote button label now use the reader's language.
+
 ## [v0.5.1] - 2026-11-29
 
 ### Added

@@ -20,11 +20,13 @@ import type {
   AdminChangelogEntry,
   ChangelogTag,
   RichTextDoc,
+  ChangelogTranslation,
   ProductLocalesConfig,
   SupportedLocale,
 } from "@userhq/types";
 import { DEFAULT_LOCALE, isRtl } from "@userhq/types";
 import { EntryLocaleTabs } from "../entry-locale-tabs";
+import { TranslateWithAi } from "../ai/translate-with-ai";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { ConfirmDialog } from "../ui/confirm-dialog";
@@ -68,6 +70,19 @@ function toDatetimeLocal(isoString?: string | null): string {
   } catch {
     return "";
   }
+}
+
+/**
+ * Auto-save runs only for a dirty, idle, existing entry, and never while an AI translation draft is waiting
+ * for an explicit Save or Publish: machine output must not reach a live entry unreviewed (D-15).
+ */
+export function shouldAutoSave(state: {
+  entryId: string | null | undefined;
+  isDirty: boolean;
+  isSaving: boolean;
+  aiDraftPending: boolean;
+}): boolean {
+  return Boolean(state.entryId) && state.isDirty && !state.isSaving && !state.aiDraftPending;
 }
 
 export function ChangelogEditor({
@@ -126,6 +141,7 @@ export function ChangelogEditor({
   const scheduled = isPublished && isScheduled(savedPublishedAt);
 
   const [isDirty, setIsDirty] = React.useState(false);
+  const [aiDraftPending, setAiDraftPending] = React.useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = React.useState<
     "saved" | "unsaved" | "saving" | "failed"
   >("saved");
@@ -235,6 +251,7 @@ export function ChangelogEditor({
     if (!entryId || !isDirty || isSaving) return;
 
     setAutoSaveStatus("unsaved");
+    if (!shouldAutoSave({ entryId, isDirty, isSaving, aiDraftPending })) return;
     const timer = setTimeout(async () => {
       setAutoSaveStatus("saving");
       try {
@@ -266,6 +283,7 @@ export function ChangelogEditor({
     entryId,
     isDirty,
     isSaving,
+    aiDraftPending,
     ws,
     product,
     title,
@@ -311,6 +329,7 @@ export function ChangelogEditor({
         );
         setSlug(updated.slug);
         setIsDirty(false);
+        setAiDraftPending(false);
         toast.success(t("changelog.draftSaved"));
       } else {
         const created = await apiFetch<AdminChangelogEntry>(
@@ -331,6 +350,7 @@ export function ChangelogEditor({
         setEntryId(created.id);
         setSlug(created.slug);
         setIsDirty(false);
+        setAiDraftPending(false);
         toast.success(t("changelog.draftSaved"));
         window.history.replaceState(
           null,
@@ -385,6 +405,7 @@ export function ChangelogEditor({
         setIsPublished(true);
         setSavedPublishedAt(pubDate);
         setIsDirty(false);
+        setAiDraftPending(false);
         toast.success(publishedToast(pubDate, false));
         router.push(`/dashboard/${ws}/${product}/changelog`);
         return;
@@ -419,6 +440,7 @@ export function ChangelogEditor({
       setIsPublished(true);
       setSavedPublishedAt(pubDate);
       setIsDirty(false);
+      setAiDraftPending(false);
       setAutoSaveStatus("saved");
       toast.success(publishedToast(pubDate, isPublished));
       router.push(`/dashboard/${ws}/${product}/changelog`);
@@ -606,6 +628,28 @@ export function ChangelogEditor({
         defaultLocale={defaultLocale}
         enabledLocales={enabledLocales}
         translationsStatus={translationsStatus}
+        action={
+          <TranslateWithAi
+            ws={ws}
+            product={product}
+            kind="changelog"
+            sourceLocale={defaultLocale}
+            targets={enabledLocales.filter((l) => l !== defaultLocale)}
+            filled={enabledLocales.filter(
+              (l) => l !== defaultLocale && translationsStatus[l],
+            )}
+            disabled={!title.trim()}
+            getFields={() => ({ title, summary: summary || null, content })}
+            onDraft={(loc, fields) => {
+              setIsDirty(true);
+              setAiDraftPending(true); // auto-save waits for an explicit Save or Publish
+              setTranslations((prev) => ({
+                ...prev,
+                [loc]: { ...prev[loc], ...(fields as ChangelogTranslation) },
+              }));
+            }}
+          />
+        }
       />
 
       {/* Metadata Configuration Section */}

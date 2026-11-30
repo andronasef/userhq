@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SupportedLocaleSchema } from "./i18n.js";
 
 export const UnsubscribeStateSchema = z.object({
   scope: z.enum(["all", "post"]),
@@ -33,6 +34,8 @@ export const AccountSchema = z.object({
   name: z.string(),
   image: z.string().nullable(),
   commentEmails: z.boolean(),
+  /** Stored UI/notification language; null until first resolved. */
+  locale: SupportedLocaleSchema.nullable(),
   /** False while the platform has comment emails switched off. */
   emailEnabled: z.boolean(),
   isPlatformOwner: z.boolean(),
@@ -40,9 +43,14 @@ export const AccountSchema = z.object({
 });
 export type Account = z.infer<typeof AccountSchema>;
 
-export const UpdatePreferencesInputSchema = z.object({
-  commentEmails: z.boolean(),
-});
+export const UpdatePreferencesInputSchema = z
+  .strictObject({
+    commentEmails: z.boolean().optional(),
+    locale: SupportedLocaleSchema.optional(),
+  })
+  .refine((v) => v.commentEmails !== undefined || v.locale !== undefined, {
+    message: "Provide commentEmails or locale.",
+  });
 export type UpdatePreferencesInput = z.infer<
   typeof UpdatePreferencesInputSchema
 >;

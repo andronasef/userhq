@@ -121,6 +121,8 @@ export const PublicFaqQuestionSchema = z.object({
   sourceLocale: SupportedLocaleSchema.optional(),
   resolvedLocale: SupportedLocaleSchema.optional(),
   isFallback: z.boolean().optional(),
+  /** Lower-cased question + answer text of the original and every stored translation (D-18). */
+  searchText: z.string().optional(),
 });
 export type PublicFaqQuestion = z.infer<typeof PublicFaqQuestionSchema>;
 

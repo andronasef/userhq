@@ -73,6 +73,8 @@ export class PortalCommentsController {
   }
 
   @Patch("comments/:id")
+  @UseGuards(UserThrottlerGuard)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @SerializeOptions({ schema: PublicCommentSchema })
   async updateComment(
     @Req() req: any,

@@ -12,6 +12,7 @@ export const user = pgTable("user", {
   bannedAt: timestamp("banned_at", { withTimezone: true }),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
   commentEmails: boolean("comment_emails").default(true).notNull(),
+  locale: text("locale"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()

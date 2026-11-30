@@ -6,7 +6,12 @@ import { useAnalyticsRouter as useRouter } from "@/lib/analytics-navigation";
 import { Reply, LoaderCircle } from "lucide-react";
 import type { PublicComment } from "@userhq/types";
 import { AuthorLine } from "@/components/post/author-line";
-import { PlainText } from "@/components/plain-text";
+import {
+  TranslationScope,
+  TranslatedValue,
+  TranslationToggle,
+  SourceLocaleNotice,
+} from "@/components/post/translation";
 import { CommentActionsMenu } from "@/components/post/comment-actions-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -26,6 +31,8 @@ export interface CommentItemProps {
   parentId?: string;
   signedIn: boolean;
   viewerIsAdmin: boolean;
+  /** Admin only: the product's enabled locales, for the source-language notice (AIT-07). */
+  enabledLocales?: string[] | null;
   onReply?: () => void;
   onUpdate?: (updated: PublicComment) => void;
   onDelete?: (id: string) => void;
@@ -40,6 +47,7 @@ export function CommentItem({
   parentId,
   signedIn,
   viewerIsAdmin,
+  enabledLocales,
   onReply,
   onUpdate,
   onDelete,
@@ -212,9 +220,23 @@ export function CommentItem({
         </div>
       ) : (
         <>
-          <div className="mt-2 pl-12 text-sm text-foreground">
-            <PlainText text={comment.body} />
-          </div>
+          <TranslationScope
+            sourceLocale={comment.sourceLocale}
+            translationLocale={comment.translation?.locale ?? null}
+          >
+            <div className="mt-2 pl-12 text-sm text-foreground">
+              <TranslatedValue
+                plain
+                original={comment.body}
+                translated={comment.translation?.body}
+              />
+              <TranslationToggle />
+              <SourceLocaleNotice
+                sourceLocale={comment.sourceLocale}
+                enabledLocales={enabledLocales}
+              />
+            </div>
+          </TranslationScope>
           <div className="mt-2 pl-12 flex items-center gap-2">
             {signedIn ? (
               <Button

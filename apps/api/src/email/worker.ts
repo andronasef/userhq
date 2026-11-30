@@ -19,10 +19,11 @@ import {
   postMutes,
   user,
 } from "@userhq/db";
-import { postSlug } from "@userhq/types";
+import { postSlug, isSupportedLocale, DEFAULT_LOCALE } from "@userhq/types";
 import { ENV, type Env } from "../env.js";
 import { createSmtpTransport } from "./transport.js";
 import { signToken } from "./tokens.js";
+import { msg } from "../i18n/messages.js";
 import { renderCommentEmail, type EmailPostSection } from "./render.js";
 
 const BACKOFF_MINUTES = [5, 30, 120, 360]; // 5m, 30m, 2h, 6h
@@ -108,6 +109,7 @@ export class EmailWorker
           commentEmails: user.commentEmails,
           deletedAt: user.deletedAt,
           bannedAt: user.bannedAt,
+          locale: user.locale,
         })
         .from(user)
         .where(eq(user.id, batch.user_id))
@@ -149,6 +151,8 @@ export class EmailWorker
         continue;
       }
 
+      const locale = isSupportedLocale(recipient.locale) ? recipient.locale : DEFAULT_LOCALE;
+
       // 3. Load items joined to non-deleted comments, following current post (not deleted, not merged),
       // and checking post is not muted by recipient
       const items = await this.db
@@ -163,6 +167,9 @@ export class EmailWorker
           postId: posts.id,
           postNumber: posts.number,
           postTitle: posts.title,
+          // Current translations in the recipient's language only; null when stale, missing or same as source.
+          translatedBody: sql<string | null>`CASE WHEN ${comments.translatedHash} = ${comments.contentHash} AND ${comments.sourceLocale} IS DISTINCT FROM ${locale}::text THEN ${comments.translations} -> ${locale}::text ->> 'body' END`,
+          translatedTitle: sql<string | null>`CASE WHEN ${posts.translatedHash} = ${posts.contentHash} AND ${posts.sourceLocale} IS DISTINCT FROM ${locale}::text THEN ${posts.translations} -> ${locale}::text ->> 'title' END`,
           productName: products.name,
           productSlug: products.slug,
         })
@@ -211,6 +218,7 @@ export class EmailWorker
           postId: string;
           postNumber: number;
           postTitle: string;
+          displayTitle: string;
           productName: string;
           productSlug: string;
           newestCreatedAt: Date;
@@ -225,6 +233,7 @@ export class EmailWorker
             postId: item.postId,
             postNumber: item.postNumber,
             postTitle: item.postTitle,
+            displayTitle: item.translatedTitle ?? item.postTitle,
             productName: item.productName,
             productSlug: item.productSlug,
             newestCreatedAt: item.commentCreatedAt,
@@ -266,17 +275,17 @@ export class EmailWorker
 
         return {
           productName: g.productName,
-          postTitle: g.postTitle,
+          postTitle: g.displayTitle,
           postUrl: notificationDestination(postUrl, "email", "new_comment"),
           muteUrl,
           moreCount,
           comments: last3Comments.map((c) => ({
             authorName:
               c.authorDeletedAt !== null
-                ? "Deleted user"
-                : (c.authorName ?? "Anonymous"),
+                ? msg(locale, "authorDeleted")
+                : (c.authorName ?? msg(locale, "authorAnonymous")),
             isAdmin: c.commentIsAdmin,
-            body: c.commentBody,
+            body: c.translatedBody ?? c.commentBody,
           })),
         };
       });
@@ -285,6 +294,7 @@ export class EmailWorker
         workspaceName: ws.name,
         sections,
         unsubscribeUrl,
+        locale,
       });
 
       const transport = createSmtpTransport({

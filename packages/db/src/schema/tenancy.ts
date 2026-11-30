@@ -64,6 +64,9 @@ export const products = pgTable(
     roadmapEnabled: boolean("roadmap_enabled").notNull().default(true),
     changelogEnabled: boolean("changelog_enabled").notNull().default(true),
     faqEnabled: boolean("faq_enabled").notNull().default(true),
+    // AI switches (phase 10 D-03): independent, on by default once the workspace provider is configured.
+    aiTranslationEnabled: boolean("ai_translation_enabled").notNull().default(true),
+    aiRepliesEnabled: boolean("ai_replies_enabled").notNull().default(true),
     locales: jsonb("locales")
       .$type<{ defaultLocale: string; enabledLocales: string[] }>()
       .notNull()

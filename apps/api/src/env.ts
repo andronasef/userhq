@@ -44,6 +44,16 @@ export const EnvSchema = z
         .transform((v) => v === true || v === "true")
         .default(false)
     ),
+    // Master key for provider API keys at rest (AES-256-GCM): base64 of exactly 32 bytes. Optional; AI is "not configured" without it.
+    AI_SECRETS_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
+    // Local/private AI provider URLs (e.g. Ollama) are blocked unless this is set. Link-local/metadata stay blocked.
+    AI_ALLOW_PRIVATE_PROVIDER_URLS: z.preprocess(
+      emptyToUndefined,
+      z
+        .union([z.boolean(), z.enum(["true", "false"])])
+        .transform((v) => v === true || v === "true")
+        .default(false)
+    ),
     VAPID_PUBLIC_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
     VAPID_PRIVATE_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
     VAPID_SUBJECT: z.preprocess(
@@ -57,6 +67,18 @@ export const EnvSchema = z
         code: z.ZodIssueCode.custom,
         path: ["SMTP_FROM"],
         message: "SMTP_FROM is required when SMTP_HOST is set",
+      });
+    }
+    // The issue message names the variable, never its value.
+    if (
+      data.AI_SECRETS_KEY !== undefined &&
+      (!/^[A-Za-z0-9+/]+={0,2}$/.test(data.AI_SECRETS_KEY) ||
+        Buffer.from(data.AI_SECRETS_KEY, "base64").length !== 32)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["AI_SECRETS_KEY"],
+        message: "AI_SECRETS_KEY must be base64 that decodes to exactly 32 bytes",
       });
     }
     // Throwaway keys regenerate on every restart and orphan every subscription.

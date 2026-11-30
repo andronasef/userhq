@@ -7,11 +7,13 @@ import type {
   AdminFaqQuestion,
   AdminFaqCategory,
   RichTextDoc,
+  FaqTranslation,
   ProductLocalesConfig,
   SupportedLocale,
 } from "@userhq/types";
 import { DEFAULT_LOCALE, isRtl } from "@userhq/types";
 import { EntryLocaleTabs } from "../entry-locale-tabs";
+import { TranslateWithAi } from "../ai/translate-with-ai";
 import {
   Dialog,
   DialogContent,
@@ -230,6 +232,29 @@ export function FaqQuestionDialog({
             defaultLocale={defaultLocale}
             enabledLocales={enabledLocales}
             translationsStatus={translationsStatus}
+            action={
+              <TranslateWithAi
+                ws={ws}
+                product={product}
+                kind="faq"
+                sourceLocale={defaultLocale}
+                targets={enabledLocales.filter((l) => l !== defaultLocale)}
+                filled={enabledLocales.filter(
+                  (l) => l !== defaultLocale && translationsStatus[l],
+                )}
+                disabled={!title.trim() || !hasRichTextContent(answer)}
+                getFields={() => ({
+                  question: title,
+                  answer: answer ?? { type: "doc", content: [] },
+                })}
+                onDraft={(loc, fields) =>
+                  setTranslations((prev) => ({
+                    ...prev,
+                    [loc]: { ...prev[loc], ...(fields as FaqTranslation) },
+                  }))
+                }
+              />
+            }
           />
 
           <Field

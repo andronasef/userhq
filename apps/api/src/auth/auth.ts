@@ -29,6 +29,8 @@ export function createAuth(
       additionalFields: {
         bannedAt: { type: "date", required: false, input: false },
         deletedAt: { type: "date", required: false, input: false },
+        // Stored language (D-16): lets read paths use it without another query.
+        locale: { type: "string", required: false, input: false },
       },
     },
     databaseHooks: {

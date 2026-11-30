@@ -19,6 +19,10 @@ export interface PostTimelineProps {
   initialTimeline: TimelineItem[];
   signedIn: boolean;
   viewerIsAdmin?: boolean;
+  /** Admin only: forwarded to comments for the source-language notice (AIT-07). */
+  enabledLocales?: string[] | null;
+  /** Admin only (viewer.aiReplies): shows Write with AI in the composers. */
+  aiReplies?: boolean;
 }
 
 export function DeletedStub(): React.JSX.Element {
@@ -42,6 +46,8 @@ export function PostTimeline({
   initialTimeline,
   signedIn,
   viewerIsAdmin = false,
+  enabledLocales = null,
+  aiReplies = false,
 }: PostTimelineProps): React.JSX.Element {
   const { t } = useI18n();
   const router = useRouter();
@@ -203,6 +209,7 @@ export function PostTimeline({
                     postRef={postRef}
                     signedIn={signedIn}
                     viewerIsAdmin={viewerIsAdmin}
+                    enabledLocales={enabledLocales}
                     onReply={() => setActiveReplyParentId(topLevelId)}
                     onUpdate={handleCommentUpdate}
                     onDelete={handleCommentDelete}
@@ -223,6 +230,7 @@ export function PostTimeline({
                         parentId={topLevelId}
                         signedIn={signedIn}
                         viewerIsAdmin={viewerIsAdmin}
+                        enabledLocales={enabledLocales}
                         onReply={() => setActiveReplyParentId(topLevelId)}
                         onUpdate={handleCommentUpdate}
                         onDelete={handleCommentDelete}
@@ -248,6 +256,8 @@ export function PostTimeline({
                       onSuccess={(reply) => handleReplySuccess(topLevelId, reply)}
                       onCancel={() => setActiveReplyParentId(null)}
                       discardLabel={t("ui.discardReply")}
+                      aiReplies={aiReplies}
+                      replyLocale={isStub ? null : item.comment.sourceLocale}
                     />
                   </div>
                 )}
@@ -265,6 +275,7 @@ export function PostTimeline({
             variant={variant}
             postNumber={postNumber}
             onSuccess={handleCommentSuccess}
+            aiReplies={aiReplies}
           />
         </div>
       ) : (

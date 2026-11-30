@@ -5,7 +5,7 @@ import * as React from "react";
 import { useI18n } from "../../lib/i18n/context";
 import Link from "next/link";
 import { HelpCircle } from "lucide-react";
-import type { PublicFaqCategory, RichTextDoc } from "@userhq/types";
+import type { PublicFaqCategory, PublicFaqQuestion, RichTextDoc } from "@userhq/types";
 import { EmptyState } from "../empty-state";
 import { Button } from "../ui/button";
 import { FaqSearchBar } from "./faq-search-bar";
@@ -37,6 +37,19 @@ export function extractTextFromRichText(
   };
   traverse(doc);
   return text.trim();
+}
+
+export function matchesFaqQuery(
+  question: PublicFaqQuestion,
+  trimmedQuery: string,
+): boolean {
+  if (typeof question.searchText === "string") {
+    return question.searchText.includes(trimmedQuery);
+  }
+  return (
+    question.question.toLowerCase().includes(trimmedQuery) ||
+    extractTextFromRichText(question.answer).toLowerCase().includes(trimmedQuery)
+  );
 }
 
 export function FaqPortal({
@@ -103,13 +116,9 @@ export function FaqPortal({
 
     return categories
       .map((cat) => {
-        const matchingQuestions = cat.questions.filter((q) => {
-          const inQuestion = q.question.toLowerCase().includes(trimmedQuery);
-          const inAnswer = extractTextFromRichText(q.answer)
-            .toLowerCase()
-            .includes(trimmedQuery);
-          return inQuestion || inAnswer;
-        });
+        const matchingQuestions = cat.questions.filter((q) =>
+          matchesFaqQuery(q, trimmedQuery),
+        );
 
         return {
           ...cat,

@@ -17,6 +17,7 @@ import * as webhooksSchema from "./schema/webhooks.js";
 import * as pushSchema from "./schema/push.js";
 import * as rateLimitsSchema from "./schema/rate-limits.js";
 import * as badgesSchema from "./schema/badges.js";
+import * as aiSchema from "./schema/ai.js";
 
 export const schema = {
   ...authSchema,
@@ -32,6 +33,7 @@ export const schema = {
   ...pushSchema,
   ...rateLimitsSchema,
   ...badgesSchema,
+  ...aiSchema,
 };
 
 export * from "./schema/auth.js";
@@ -47,6 +49,7 @@ export * from "./schema/webhooks.js";
 export * from "./schema/push.js";
 export * from "./schema/rate-limits.js";
 export * from "./schema/badges.js";
+export * from "./schema/ai.js";
 
 export type Db = NodePgDatabase<typeof schema>;
 export const DB: unique symbol = Symbol.for("@userhq/db");

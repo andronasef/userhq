@@ -7,6 +7,11 @@ import { VoteButton } from "./vote-button";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { useI18n } from "@/lib/i18n/context";
+import {
+  TranslationScope,
+  TranslatedValue,
+  TranslationToggle,
+} from "@/components/post/translation";
 
 export interface PostRowProps {
   ws: string;
@@ -39,34 +44,50 @@ export function PostRow({
         voted={post.voted}
         signedIn={signedIn}
       />
-      <div className="flex-1 min-w-0 flex flex-col gap-1">
-        <Link
-          href={href}
-          className="text-base font-semibold line-clamp-2 break-words hover:underline text-foreground"
-        >
-          {post.title}
-        </Link>
-        {post.description && (
-          <p className="text-sm text-muted-foreground line-clamp-2 break-words">
-            {post.description}
-          </p>
-        )}
-        <div className="mt-1 flex flex-wrap items-center gap-2">
-          <StatusBadge name={post.status.name} color={post.status.color} />
-          {post.category && (
-            <Badge variant="neutral">{post.category.name}</Badge>
-          )}
-          {post.commentCount > 0 && (
-            <span
-              className="inline-flex items-center gap-1 text-sm text-muted-foreground"
-              aria-label={commentLabel}
+      <TranslationScope
+        sourceLocale={post.sourceLocale}
+        translationLocale={post.translation?.locale ?? null}
+      >
+        <div className="flex-1 min-w-0 flex flex-col gap-1">
+          <Link
+            href={href}
+            dir="auto"
+            className="text-base font-semibold line-clamp-2 break-words hover:underline text-foreground"
+          >
+            <TranslatedValue
+              original={post.title}
+              translated={post.translation?.title}
+            />
+          </Link>
+          {post.description && (
+            <p
+              dir="auto"
+              className="text-sm text-muted-foreground line-clamp-2 break-words"
             >
-              <MessageSquare className="size-4" aria-hidden="true" />
-              <span>{post.commentCount}</span>
-            </span>
+              <TranslatedValue
+                original={post.description}
+                translated={post.translation?.description}
+              />
+            </p>
           )}
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <StatusBadge name={post.status.name} color={post.status.color} />
+            {post.category && (
+              <Badge variant="neutral">{post.category.name}</Badge>
+            )}
+            {post.commentCount > 0 && (
+              <span
+                className="inline-flex items-center gap-1 text-sm text-muted-foreground"
+                aria-label={commentLabel}
+              >
+                <MessageSquare className="size-4" aria-hidden="true" />
+                <span>{post.commentCount}</span>
+              </span>
+            )}
+          </div>
+          <TranslationToggle />
         </div>
-      </div>
+      </TranslationScope>
     </li>
   );
 }

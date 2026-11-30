@@ -264,3 +264,43 @@ describe("Email Render and Tokens (Plan 03-10 Task 3)", () => {
     });
   });
 });
+
+describe("renderCommentEmail localization (Plan 10-04, D-17)", () => {
+  const input = {
+    workspaceName: "Acme",
+    unsubscribeUrl: "https://app.test/unsubscribe/t",
+    sections: [
+      {
+        productName: "Prod",
+        postTitle: "A post",
+        postUrl: "https://app.test/p/1",
+        muteUrl: "https://app.test/m/1",
+        moreCount: 2,
+        comments: [{ authorName: "Ann", isAdmin: true, body: "Hello" }],
+      },
+    ],
+  };
+
+  it("renders German chrome for locale de", () => {
+    const de = renderCommentEmail({ ...input, locale: "de" });
+    expect(de.subject).toBe("Neue Kommentare zu „A post“");
+    expect(de.text).not.toContain("Mute this post");
+    expect(de.html).toContain('<html lang="de">');
+  });
+
+  it("keeps English output unchanged for no locale, en and unsupported locales", () => {
+    const base = renderCommentEmail(input);
+    expect(renderCommentEmail({ ...input, locale: "en" })).toEqual(base);
+    expect(renderCommentEmail({ ...input, locale: "xx" })).toEqual(base);
+    expect(base.subject).toBe('New comments on "A post"');
+    expect(base.text).toContain("Mute this post: https://app.test/m/1");
+    expect(base.text).toContain("Ann · Admin:");
+    expect(base.text).toContain("+2 more comments");
+    expect(base.html).toMatch(/<html>\n<head>/);
+  });
+
+  it("marks Arabic emails right-to-left", () => {
+    const ar = renderCommentEmail({ ...input, locale: "ar" });
+    expect(ar.html).toContain('<html lang="ar" dir="rtl">');
+  });
+});

@@ -20,6 +20,7 @@ import { getVapidKeys } from "./push.config.js";
 import { OutboundHttp } from "../common/outbound-http.js";
 import { ApiException } from "../common/api-error.filter.js";
 import { postSlug } from "@userhq/types";
+import { msg, pickCurrentTranslation } from "../i18n/messages.js";
 import type {
   RegisterPushSubscriptionInput,
   PushSubscriptionResponse,
@@ -31,6 +32,13 @@ import type {
 } from "@userhq/types";
 
 type DbOrTx = Db | any;
+
+type PostTranslationRow = {
+  sourceLocale: string | null;
+  contentHash: string;
+  translatedHash: string | null;
+  translations: Record<string, { title: string; description: string | null }>;
+};
 
 @Injectable()
 export class PushService {
@@ -276,6 +284,36 @@ export class PushService {
     return { success: true };
   }
 
+  /** Stored language per recipient (D-17); missing or unset users get English through msg(). */
+  private async localesFor(tx: DbOrTx, userIds: string[]): Promise<Map<string, string | null>> {
+    if (userIds.length === 0) return new Map();
+    const rows: { id: string; locale: string | null }[] = await tx
+      .select({ id: user.id, locale: user.locale })
+      .from(user)
+      .where(inArray(user.id, userIds));
+    return new Map(rows.map((r) => [r.id, r.locale]));
+  }
+
+  private async postTranslationRow(tx: DbOrTx, postId: string): Promise<PostTranslationRow | null> {
+    const [row] = await tx
+      .select({
+        sourceLocale: posts.sourceLocale,
+        contentHash: posts.contentHash,
+        translatedHash: posts.translatedHash,
+        translations: posts.translations,
+      })
+      .from(posts)
+      .where(eq(posts.id, postId))
+      .limit(1);
+    return row ?? null;
+  }
+
+  /** Post title in the recipient's language when a current translation exists, else the original (D-17). */
+  private titleFor(row: PostTranslationRow | null, locale: string | null, original: string): string {
+    if (!row || !locale) return original;
+    return pickCurrentTranslation(row, locale)?.title ?? original;
+  }
+
   async enqueueTestPush(userId: string): Promise<PushTestResponse> {
     const subs = await this.db
       .select()
@@ -287,6 +325,7 @@ export class PushService {
     }
 
     const pref = await this.getPreferences(userId);
+    const locale = (await this.localesFor(this.db, [userId])).get(userId);
 
     for (const sub of subs) {
       await this.db.insert(pushDeliveries).values({
@@ -294,11 +333,11 @@ export class PushService {
         userId,
         eventType: "test",
         title: pref.includePreviews
-          ? "UserHQ Push Test"
-          : "UserHQ Notification",
+          ? msg(locale, "pushTestTitlePreview")
+          : msg(locale, "pushTestTitle"),
         body: pref.includePreviews
-          ? "This is a verified test push notification from UserHQ."
-          : "You have a new test notification.",
+          ? msg(locale, "pushTestBodyPreview")
+          : msg(locale, "pushTestBody"),
         url: "/",
         data: { test: true },
       });
@@ -392,8 +431,11 @@ export class PushService {
       .where(inArray(pushSubscriptions.userId, userIds));
 
     const postUrl = this.postUrl(opts);
+    const locales = await this.localesFor(tx, userIds);
+    const postRow = await this.postTranslationRow(tx, opts.postId);
 
     for (const sub of subs) {
+      const locale = locales.get(sub.userId);
       const userPref = prefMap.get(sub.userId) ?? {
         enabled: true,
         includePreviews: false,
@@ -408,12 +450,14 @@ export class PushService {
       }
 
       const title = userPref.includePreviews
-        ? `Status updated: ${opts.postTitle}`
-        : "Feedback status updated";
+        ? msg(locale, "pushStatusTitlePreview", {
+            title: this.titleFor(postRow, locale ?? null, opts.postTitle),
+          })
+        : msg(locale, "pushStatusTitle");
 
       const body = userPref.includePreviews
-        ? `Status changed to ${opts.newStatusName}`
-        : "A post you follow has an updated status.";
+        ? msg(locale, "pushStatusBodyPreview", { status: opts.newStatusName })
+        : msg(locale, "pushStatusBody");
 
       await tx.insert(pushDeliveries).values({
         subscriptionId: sub.id,
@@ -487,11 +531,12 @@ export class PushService {
       .where(eq(pushSubscriptions.userId, targetUserId));
 
     const postUrl = this.postUrl(opts);
+    const locale = (await this.localesFor(tx, [targetUserId])).get(targetUserId);
 
     for (const sub of subs) {
       const title = pref.includePreviews
-        ? `${opts.actorName} replied`
-        : "New reply";
+        ? msg(locale, "pushReplyTitlePreview", { name: opts.actorName })
+        : msg(locale, "pushReplyTitle");
 
       const snippet =
         opts.commentContent.length > 80
@@ -500,7 +545,7 @@ export class PushService {
 
       const body = pref.includePreviews
         ? snippet
-        : "There is a new reply on your feedback.";
+        : msg(locale, "pushReplyBody");
 
       await tx.insert(pushDeliveries).values({
         subscriptionId: sub.id,
@@ -566,20 +611,23 @@ export class PushService {
       .where(inArray(pushSubscriptions.userId, followerUserIds));
 
     const postUrl = this.postUrl(opts);
+    const locales = await this.localesFor(tx, followerUserIds);
 
     for (const sub of subs) {
       const pref = await this.getPreferences(sub.userId);
       if (!pref.enabled || !pref.notifyNewPosts) {
         continue;
       }
+      const locale = locales.get(sub.userId);
 
+      // A new post has no translation yet, so the title stays original.
       const title = pref.includePreviews
-        ? `New post in ${opts.productName}`
-        : "New feedback request";
+        ? msg(locale, "pushNewPostTitlePreview", { product: opts.productName })
+        : msg(locale, "pushNewPostTitle");
 
       const body = pref.includePreviews
         ? opts.postTitle
-        : "A new post was submitted to a product you follow.";
+        : msg(locale, "pushNewPostBody");
 
       await tx.insert(pushDeliveries).values({
         subscriptionId: sub.id,
@@ -645,20 +693,25 @@ export class PushService {
       .where(inArray(pushSubscriptions.userId, followerUserIds));
 
     const postUrl = this.postUrl(opts);
+    const locales = await this.localesFor(tx, followerUserIds);
+    const postRow = await this.postTranslationRow(tx, opts.postId);
 
     for (const sub of subs) {
       const pref = await this.getPreferences(sub.userId);
       if (!pref.enabled || !pref.notifyNewComments) {
         continue;
       }
+      const locale = locales.get(sub.userId);
 
       const title = pref.includePreviews
-        ? `New comment in ${opts.productName}`
-        : "New feedback comment";
+        ? msg(locale, "pushNewCommentTitlePreview", { product: opts.productName })
+        : msg(locale, "pushNewCommentTitle");
 
       const body = pref.includePreviews
-        ? `Comment on "${opts.postTitle}"`
-        : "A new comment was added to a product you follow.";
+        ? msg(locale, "pushNewCommentBodyPreview", {
+            title: this.titleFor(postRow, locale ?? null, opts.postTitle),
+          })
+        : msg(locale, "pushNewCommentBody");
 
       await tx.insert(pushDeliveries).values({
         subscriptionId: sub.id,

@@ -5,13 +5,18 @@ import { linkify } from "@/lib/linkify";
 export interface PlainTextProps {
   text: string;
   className?: string;
+  dir?: "auto" | "ltr" | "rtl";
 }
 
-export function PlainText({ text, className }: PlainTextProps): React.JSX.Element {
+export function PlainText({
+  text,
+  className,
+  dir,
+}: PlainTextProps): React.JSX.Element {
   const segments = linkify(text);
 
   return (
-    <p className={cn("whitespace-pre-wrap break-words", className)}>
+    <p dir={dir} className={cn("whitespace-pre-wrap break-words", className)}>
       {segments.map((seg, i) => {
         if (seg.kind === "link") {
           return (

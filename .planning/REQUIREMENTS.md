@@ -359,10 +359,10 @@ Phase-10 requirements, appended 2026-11-30 after a grill session with the owner.
 - [ ] **AIT-05:** A reconciliation sweep (every 12 hours) re-queues content whose translations are missing or stale (source-text hash changed). The same sweep backfills content created before the feature, throttled.
 - [ ] **AIT-06:** Portal visitors and dashboard admins see posts and comments in their current locale, with "Translated from X · Show original". The original shows until translation is ready.
 - [ ] **AIT-07:** Admins see a notice when content was written in a language outside the product's enabled locales.
-- [ ] **AIT-08:** "Write with AI" in the admin reply composer turns the admin's notes (any language or style) into a reply in the language of the comment or post being answered, with post/comment context. It fills the composer for review and never auto-posts.
-- [ ] **AIT-09:** "Translate with AI" in the changelog, FAQ and roadmap editors fills the locale tabs the admin selects from the source locale as drafts for review. It never overwrites a manual translation without the admin choosing it, and never sends internal roadmap fields.
-- [ ] **AIT-10:** Users have a stored language preference in account settings (synced with the UI locale cookie). Emails and push notifications are sent in that language, with comment/post content shown in its translation.
-- [ ] **AIT-11:** Search finds posts and FAQ content by their original text or any stored translation.
+- [x] **AIT-08:** "Write with AI" in the admin reply composer turns the admin's notes (any language or style) into a reply in the language of the comment or post being answered, with post/comment context. It fills the composer for review and never auto-posts.
+- [x] **AIT-09:** "Translate with AI" in the changelog, FAQ and roadmap editors fills the locale tabs the admin selects from the source locale as drafts for review. It never overwrites a manual translation without the admin choosing it, and never sends internal roadmap fields.
+- [x] **AIT-10:** Users have a stored language preference in account settings (synced with the UI locale cookie). Emails and push notifications are sent in that language, with comment/post content shown in its translation.
+- [x] **AIT-11:** Search finds posts and FAQ content by their original text or any stored translation.
 - [ ] **AIT-12:** Tenant isolation, key-secrecy (no key in any response or log), public-response privacy and queue retry/staleness tests cover the feature.
 
 | Requirement | Phase | Status |

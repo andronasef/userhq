@@ -35,3 +35,29 @@ describe("VAPID configuration", () => {
     expect(() => getVapidKeys({ NODE_ENV: "production" } as Env)).toThrow(/VAPID_PUBLIC_KEY.*VAPID_PRIVATE_KEY/);
   });
 });
+
+describe("AI configuration", () => {
+  const key32 = Buffer.alloc(32, 1).toString("base64");
+
+  it("accepts a 32-byte key, an absent key and an empty key", () => {
+    expect(loadEnv({ ...base, AI_SECRETS_KEY: key32 }).AI_SECRETS_KEY).toBe(key32);
+    expect(loadEnv({ ...base }).AI_SECRETS_KEY).toBeUndefined();
+    expect(loadEnv({ ...base, AI_SECRETS_KEY: "" }).AI_SECRETS_KEY).toBeUndefined();
+  });
+
+  it("rejects a key that is not 32 bytes without echoing it", () => {
+    const short = Buffer.alloc(31, 1).toString("base64");
+    expect(() => loadEnv({ ...base, AI_SECRETS_KEY: short })).toThrow(/AI_SECRETS_KEY/);
+    try {
+      loadEnv({ ...base, AI_SECRETS_KEY: short });
+    } catch (e) {
+      expect((e as Error).message).not.toContain(short);
+    }
+    expect(() => loadEnv({ ...base, AI_SECRETS_KEY: "not base64!!" })).toThrow(/AI_SECRETS_KEY/);
+  });
+
+  it("AI_ALLOW_PRIVATE_PROVIDER_URLS defaults false and parses true", () => {
+    expect(loadEnv({ ...base }).AI_ALLOW_PRIVATE_PROVIDER_URLS).toBe(false);
+    expect(loadEnv({ ...base, AI_ALLOW_PRIVATE_PROVIDER_URLS: "true" }).AI_ALLOW_PRIVATE_PROVIDER_URLS).toBe(true);
+  });
+});

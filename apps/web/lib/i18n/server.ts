@@ -9,13 +9,19 @@ import {
   type DictionaryKey,
 } from "./index";
 import type { TranslationParams } from "./context";
+import { getMe } from "../api-server";
 
 export { getDictionary, formatMessage };
 
-/** The visitor's language for this request: saved cookie, then Accept-Language. */
+/**
+ * The visitor's language for this request: saved cookie, the signed-in user's stored language (D-16), then
+ * Accept-Language. /me is only asked when there is no cookie, and is cached for the request.
+ */
 export async function getRequestLocale(): Promise<SupportedLocale> {
+  const cookieLang = (await cookies()).get(LOCALE_COOKIE_NAME)?.value;
   return resolveLocale({
-    cookieLang: (await cookies()).get(LOCALE_COOKIE_NAME)?.value,
+    cookieLang,
+    storedLang: cookieLang ? null : (await getMe()).locale,
     acceptLanguage: (await headers()).get("accept-language"),
   });
 }

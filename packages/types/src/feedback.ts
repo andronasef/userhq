@@ -4,6 +4,7 @@ import { IntegrationSourceSchema, AdminIntegrationSourceSchema } from "./api-key
 import { PublicBadgeChipSchema } from "./badges.js";
 import { slugify } from "./slugs.js";
 import { STATUS_TYPES } from "./palette.js";
+import { SupportedLocaleSchema } from "./i18n.js";
 
 export const POST_TITLE_MIN = 3;
 export const POST_TITLE_MAX = 120;
@@ -125,6 +126,14 @@ export const PostCategorySchema = z.object({
 });
 export type PostCategory = z.infer<typeof PostCategorySchema>;
 
+/** Current translation of a post in the viewer's locale; title and description stay the originals beside it. */
+export const PostTranslationViewSchema = z.object({
+  locale: SupportedLocaleSchema,
+  title: z.string(),
+  description: z.string().nullable(),
+});
+export type PostTranslationView = z.infer<typeof PostTranslationViewSchema>;
+
 export const PublicPostRowSchema = z.object({
   number: z.number().int().positive(),
   slug: z.string(),
@@ -136,6 +145,8 @@ export const PublicPostRowSchema = z.object({
   createdAt: z.string(),
   status: PostStatusSchema,
   category: PostCategorySchema.nullable(),
+  sourceLocale: z.string().nullable(),
+  translation: PostTranslationViewSchema.nullable(),
 });
 export type PublicPostRow = z.infer<typeof PublicPostRowSchema>;
 
@@ -172,6 +183,8 @@ export const AdminPostRowSchema = z.object({
   createdAt: z.string(),
   deviceInfo: DeviceInfoSchema.nullable().optional(),
   source: AdminIntegrationSourceSchema.nullable().optional(),
+  sourceLocale: z.string().nullable(),
+  translation: PostTranslationViewSchema.nullable(),
 });
 export type AdminPostRow = z.infer<typeof AdminPostRowSchema>;
 
@@ -252,6 +265,10 @@ export const PostViewerSchema = z.object({
   commentEmailsOn: z.boolean(),
   canEdit: z.boolean(),
   canDelete: z.boolean(),
+  /** Admin only: Write with AI is available (switch on and a workspace provider). */
+  aiReplies: z.boolean(),
+  /** Admin only (AIT-07 notice); null for everyone else. */
+  enabledLocales: z.array(z.string()).nullable(),
 });
 export type PostViewer = z.infer<typeof PostViewerSchema>;
 
@@ -270,6 +287,8 @@ export const PublicPostDetailSchema = z.object({
   roadmapItem: PostRoadmapItemRefSchema.nullable().optional(),
   deviceInfo: DeviceInfoSchema.nullable().optional(),
   source: IntegrationSourceSchema.nullable().optional(),
+  sourceLocale: z.string().nullable(),
+  translation: PostTranslationViewSchema.nullable(),
 });
 export type PublicPostDetail = z.infer<typeof PublicPostDetailSchema>;
 
@@ -306,6 +325,9 @@ export const PublicCommentSchema = z.object({
   canDelete: z.boolean(),
   deviceInfo: DeviceInfoSchema.nullable().optional(),
   source: IntegrationSourceSchema.nullable().optional(),
+  // AI translation: body stays the original; translation is the current one in the viewer's locale, or null.
+  sourceLocale: z.string().nullable(),
+  translation: z.object({ locale: SupportedLocaleSchema, body: z.string() }).nullable(),
 });
 export type PublicComment = z.infer<typeof PublicCommentSchema>;
 

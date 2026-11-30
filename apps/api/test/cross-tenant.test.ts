@@ -352,6 +352,32 @@ const CROSS_TENANT_ROUTES: Record<
     url: `/api/v1/workspaces/${s.b.slug}/api-keys/${s.b.apiKeyId}`,
   }),
   // Webhooks
+  "GET /workspaces/:ws/ai": (s) => ({
+    url: `/api/v1/workspaces/${s.b.slug}/ai`,
+  }),
+  "PUT /workspaces/:ws/ai": (s) => ({
+    url: `/api/v1/workspaces/${s.b.slug}/ai`,
+    body: { baseUrl: "https://api.example.test/v1", model: "m", apiKey: "sk-test-1234" },
+  }),
+  "DELETE /workspaces/:ws/ai": (s) => ({
+    url: `/api/v1/workspaces/${s.b.slug}/ai`,
+  }),
+  "POST /workspaces/:ws/ai/test": (s) => ({
+    url: `/api/v1/workspaces/${s.b.slug}/ai/test`,
+  }),
+  "POST /workspaces/:ws/products/:product/ai/reply": (s) => ({
+    url: `/api/v1/workspaces/${s.b.slug}/products/${s.b.productSlug}/ai/reply`,
+    body: { postNumber: 1, notes: "thanks, fixed in the next release" },
+  }),
+  "POST /workspaces/:ws/products/:product/ai/translate-entry": (s) => ({
+    url: `/api/v1/workspaces/${s.b.slug}/products/${s.b.productSlug}/ai/translate-entry`,
+    body: {
+      kind: "faq",
+      sourceLocale: "en",
+      targetLocale: "de",
+      fields: { question: "How do I reset my password?", answer: { type: "doc", content: [] } },
+    },
+  }),
   "GET /workspaces/:ws/webhooks": (s) => ({
     url: `/api/v1/workspaces/${s.b.slug}/webhooks`,
   }),

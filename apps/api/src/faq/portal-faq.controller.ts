@@ -21,6 +21,13 @@ import { localize } from "../portal/localize.js";
 import { PortalGuard } from "../portal/portal.guard.js";
 import { PortalFeature } from "../portal/product-features.js";
 
+function docText(node: any): string {
+  if (!node || typeof node !== "object") return "";
+  const own = typeof node.text === "string" ? node.text : "";
+  const kids = Array.isArray(node.content) ? node.content.map(docText) : [];
+  return [own, ...kids].filter(Boolean).join(" ");
+}
+
 @Controller("portal/:ws/:product/faq")
 @UseGuards(PortalGuard)
 @PortalFeature("faq")
@@ -78,6 +85,16 @@ export class PortalFaqController {
         sourceLocale: (q.sourceLocale as any) ?? undefined,
         resolvedLocale,
         isFallback,
+        searchText: [
+          q.question,
+          docText(q.answer),
+          ...Object.values((q.translations ?? {}) as Record<string, { question?: string; answer?: unknown }>).flatMap(
+            (t) => [t?.question ?? "", docText(t?.answer)],
+          ),
+        ]
+          .filter(Boolean)
+          .join("\n")
+          .toLowerCase(),
       });
       questionsByCat.set(q.categoryId, list);
     }

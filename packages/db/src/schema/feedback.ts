@@ -73,8 +73,20 @@ export const posts = pgTable(
       .notNull()
       .generatedAlwaysAs(
         (): SQL =>
-          sql`setweight(to_tsvector('english', ${posts.title}), 'A') || setweight(to_tsvector('english', coalesce(${posts.description}, '')), 'B')`
+          sql`setweight(to_tsvector('english', ${posts.title}), 'A') || setweight(to_tsvector('simple', ${posts.title}), 'A') || setweight(to_tsvector('english', coalesce(${posts.description}, '')), 'B') || setweight(to_tsvector('simple', coalesce(${posts.description}, '')), 'B') || setweight(jsonb_to_tsvector('simple', ${posts.translations}, '["string"]'), 'C')`
       ),
+    // AI translation (phase 10): original stays in title/description; translations are per-locale copies.
+    sourceLocale: text("source_locale"),
+    translations: jsonb("translations")
+      .$type<Record<string, { title: string; description: string | null }>>()
+      .notNull()
+      .default({}),
+    contentHash: text("content_hash")
+      .notNull()
+      .generatedAlwaysAs(
+        (): SQL => sql`md5(${posts.title} || E'\n' || coalesce(${posts.description}, ''))`
+      ),
+    translatedHash: text("translated_hash"),
   },
   (t) => [
     uniqueIndex("posts_product_number").on(t.productId, t.number),
@@ -152,6 +164,15 @@ export const comments = pgTable(
       device?: string | null;
     } | null>(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    sourceLocale: text("source_locale"),
+    translations: jsonb("translations")
+      .$type<Record<string, { body: string }>>()
+      .notNull()
+      .default({}),
+    contentHash: text("content_hash")
+      .notNull()
+      .generatedAlwaysAs((): SQL => sql`md5(${comments.body})`),
+    translatedHash: text("translated_hash"),
   },
   (t) => [
     unique("comments_id_post_unique").on(t.id, t.postId),

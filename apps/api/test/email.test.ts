@@ -1380,4 +1380,89 @@ describe("Email Outbox and Worker (Plan 03-10)", () => {
 
     await testApp.db.delete(schema.commentEmailBatches);
   });
+  it("renders in the recipient's language with current translations only and escapes markup (D-17)", async () => {
+    const rand = randomBytes(4).toString("hex");
+    const recipient = await signedInCookie(testApp.test, {
+      name: "French Author",
+      email: `fr-${rand}@mail.test`,
+      emailVerified: true,
+    });
+    await testApp.db
+      .update(schema.user)
+      .set({ locale: "fr" })
+      .where(eq(schema.user.id, recipient.userId));
+
+    const [defStatus] = await testApp.db
+      .select()
+      .from(schema.statuses)
+      .where(eq(schema.statuses.productId, prodId))
+      .limit(1);
+    const [{ count }] = await testApp.db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(schema.posts)
+      .where(eq(schema.posts.productId, prodId));
+    const postNum = count + 1;
+    const [post] = await testApp.db
+      .insert(schema.posts)
+      .values({
+        productId: prodId,
+        number: postNum,
+        title: `Original title ${rand}`,
+        description: "d",
+        statusId: defStatus.id,
+        authorId: recipient.userId,
+        authorIsAdmin: false,
+        sourceLocale: "en",
+        translations: { fr: { title: `Titre traduit ${rand}`, description: null } },
+      })
+      .returning();
+    await testApp.db
+      .update(schema.posts)
+      .set({ translatedHash: sql`${schema.posts.contentHash}` })
+      .where(eq(schema.posts.id, post.id));
+
+    const post1 = async (body: string) => {
+      const res = await request(testApp.http)
+        .post(`/api/v1/portal/${wsSlug}/${prodSlug}/posts/${postNum}/comments`)
+        .set("Cookie", userB.cookie)
+        .set("Origin", testApp.env.PUBLIC_URL)
+        .send({ body });
+      expect(res.status).toBe(201);
+      return res.body.id as string;
+    };
+    const currentId = await post1(`English current ${rand}`);
+    const staleId = await post1(`English stale ${rand}`);
+    await testApp.db
+      .update(schema.comments)
+      .set({
+        sourceLocale: "en",
+        translations: { fr: { body: `Corps <b>x</b> traduit ${rand}` } },
+        translatedHash: sql`${schema.comments.contentHash}`,
+      })
+      .where(eq(schema.comments.id, currentId));
+    await testApp.db
+      .update(schema.comments)
+      .set({
+        sourceLocale: "en",
+        translations: { fr: { body: `STALE-FR ${rand}` } },
+        translatedHash: "stale-hash",
+      })
+      .where(eq(schema.comments.id, staleId));
+
+    await emailWorker.runOnce(new Date(Date.now() + 25 * 3600_000));
+
+    const messages = await getMailpitMessagesFor(recipient.email);
+    expect(messages).toHaveLength(1);
+    const detail = await getMailpitMessageDetail(messages[0].ID);
+    expect(detail.Subject).toBe(`Nouveaux commentaires sur « Titre traduit ${rand} »`);
+    expect(detail.Text).toContain(`Titre traduit ${rand}`);
+    expect(detail.Text).toContain(`Corps <b>x</b> traduit ${rand}`);
+    expect(detail.HTML).toContain(`Corps &lt;b&gt;x&lt;/b&gt; traduit ${rand}`);
+    expect(detail.HTML).not.toContain("<b>x</b>");
+    // Stale translation is never sent: the original body is used instead.
+    expect(detail.Text).not.toContain("STALE-FR");
+    expect(detail.Text).toContain(`English stale ${rand}`);
+    // URLs keep the original-title slug.
+    expect(detail.Text).toContain(`/p/${postNum}-original-title-${rand}`);
+  });
 });

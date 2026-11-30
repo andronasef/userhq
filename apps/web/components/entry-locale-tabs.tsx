@@ -18,6 +18,8 @@ export interface EntryLocaleTabsProps {
   enabledLocales?: SupportedLocale[];
   translationsStatus?: Partial<Record<SupportedLocale, boolean>>;
   className?: string;
+  /** Rendered at the end of the header row, before the default-locale label. */
+  action?: React.ReactNode;
 }
 
 export function EntryLocaleTabs({
@@ -27,6 +29,7 @@ export function EntryLocaleTabs({
   enabledLocales,
   translationsStatus = {},
   className,
+  action,
 }: EntryLocaleTabsProps): React.JSX.Element | null {
   const { t } = useI18n();
   const locales = (enabledLocales && enabledLocales.length > 0)
@@ -45,9 +48,12 @@ export function EntryLocaleTabs({
           <Globe className="size-3.5" aria-hidden="true" />
           <span>{t("ui.languageVersion")}</span>
         </span>
-        <span className="text-[11px] text-muted-foreground">
-          {t("ui.defaultLabel")}: <strong className="text-foreground">{LOCALE_CATALOG[defaultLocale]?.name ?? defaultLocale}</strong>
-        </span>
+        <div className="flex items-center gap-2">
+          {action}
+          <span className="text-[11px] text-muted-foreground">
+            {t("ui.defaultLabel")}: <strong className="text-foreground">{LOCALE_CATALOG[defaultLocale]?.name ?? defaultLocale}</strong>
+          </span>
+        </div>
       </div>
 
       <div

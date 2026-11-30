@@ -2,7 +2,7 @@ import { z } from "zod";
 import { workspaceSlugSchema, productSlugSchema } from "./slugs.js";
 import { PublicUserSchema } from "./user.js";
 import { HEX_COLOR_RE, STATUS_TYPES } from "./palette.js";
-import { ProductLocalesConfigSchema, type ProductLocalesConfig } from "./i18n.js";
+import { ProductLocalesConfigSchema, SupportedLocaleSchema, type ProductLocalesConfig } from "./i18n.js";
 
 export const PRODUCT_FEATURE_KEYS = [
   "board",
@@ -151,6 +151,8 @@ export const MeResponseSchema = z.object({
   isPlatformOwner: z.boolean(),
   canCreateWorkspace: z.boolean(),
   workspaces: z.array(MeWorkspaceSchema),
+  /** The signed-in user's stored language; null for anonymous visitors. */
+  locale: SupportedLocaleSchema.nullable(),
 });
 export type MeResponse = z.infer<typeof MeResponseSchema>;
 
@@ -159,6 +161,7 @@ export const ANONYMOUS_ME: MeResponse = {
   isPlatformOwner: false,
   canCreateWorkspace: false,
   workspaces: [],
+  locale: null,
 };
 
 export const INVITE_TTL_DAYS = 7;
@@ -277,11 +280,18 @@ export const ProductSummarySchema = z.object({
 });
 export type ProductSummary = z.infer<typeof ProductSummarySchema>;
 
+export const ProductAiSwitchesSchema = z.object({
+  translation: z.boolean(),
+  replies: z.boolean(),
+});
+export type ProductAiSwitches = z.infer<typeof ProductAiSwitchesSchema>;
+
 export const ProductDetailSchema = ProductSummarySchema.extend({
   logoUploadId: z.uuid().nullable(),
   tagline: z.string().nullable(),
   websiteUrl: z.string().nullable(),
   locales: ProductLocalesConfigSchema.optional(),
+  ai: ProductAiSwitchesSchema.optional(),
 });
 export type ProductDetail = z.infer<typeof ProductDetailSchema>;
 
@@ -295,6 +305,7 @@ export const UpdateProductInputSchema = z.object({
   accentColor: HexColorSchema.optional(),
   accentTextColor: NullableHexColorSchema.optional(),
   locales: ProductLocalesConfigSchema.optional(),
+  ai: ProductAiSwitchesSchema.partial().strict().optional(),
 });
 export type UpdateProductInput = z.input<typeof UpdateProductInputSchema>;
 

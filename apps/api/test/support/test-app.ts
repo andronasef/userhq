@@ -87,6 +87,11 @@ export async function createTestApp(
       ),
     PLATFORM_OWNER_EMAIL:
       overrides?.PLATFORM_OWNER_EMAIL ?? "owner@example.test",
+    // Mirrors the vitest.config.ts env (the email suites run with email on); GET /account serializes it as a boolean.
+    EMAIL_ENABLED: process.env.EMAIL_ENABLED === "true",
+    // Test-only master key: base64 of 32 deterministic bytes (never a real secret).
+    AI_SECRETS_KEY: Buffer.alloc(32, 7).toString("base64"),
+    AI_ALLOW_PRIVATE_PROVIDER_URLS: false,
     ...overrides,
   };
 

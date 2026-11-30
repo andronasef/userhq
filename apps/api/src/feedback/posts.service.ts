@@ -25,21 +25,26 @@ import {
   type PublicPostPage,
   type PublicAuthor,
   type PostViewer,
+  type PostTranslationView,
   type TimelineItem,
   postSlug,
   BOARD_PAGE_SIZE,
+  DEFAULT_LOCALE,
   type ProductFeatures,
+  type SupportedLocale,
 } from "@userhq/types";
 import { ApiException } from "../common/api-error.filter.js";
 import { isWorkspaceAdmin, isFeedbackAdmin } from "./membership.js";
 import { type Actor, keySource } from "../auth/principal.js";
-import { prefixTsQuery } from "./search.js";
+import { prefixTsQuery, postSearchMatch, postSearchRank } from "./search.js";
 import { encodeBoardCursor, decodeBoardCursor } from "./cursor.js";
 import { CommentsService } from "./comments.service.js";
 import { enqueueWebhookEvent } from "../webhooks/outbox.js";
 import { emailEnabled } from "../email/outbox.js";
 import { parseUserAgent } from "./device-info.js";
 import { PushService } from "../push/push.service.js";
+import { AiQueueService } from "../ai/queue.service.js";
+import { AiProviderService } from "../ai/ai-provider.service.js";
 import { getPublicBadgesForUsers } from "../badges/badges.service.js";
 
 export function engagedSql(postsTable: typeof posts = posts) {
@@ -91,7 +96,9 @@ export class PostsService {
   constructor(
     @Inject(DB) private readonly db: Db,
     private readonly commentsService: CommentsService,
-    @Optional() private readonly pushService?: PushService
+    @Optional() private readonly pushService?: PushService,
+    @Optional() private readonly aiQueue?: AiQueueService,
+    @Optional() private readonly aiProvider?: AiProviderService
   ) {}
 
   async createPost(
@@ -210,6 +217,9 @@ export class PostsService {
       return newPost;
     });
 
+    // After commit, so the job cannot run before the row exists. Never throws.
+    await this.aiQueue?.enqueue("post", post.id);
+
     return {
       number: post.number,
       slug: postSlug(post.title),
@@ -228,7 +238,7 @@ export class PostsService {
       portal.workspaceId
     );
 
-    return this.db.transaction(async (tx) => {
+    const { id, ...result } = await this.db.transaction(async (tx) => {
       const [post] = await tx
         .select({
           id: posts.id,
@@ -342,10 +352,14 @@ export class PostsService {
       });
 
       return {
+        id: post.id,
         number: updated.number,
         slug: postSlug(updated.title),
       };
     });
+
+    await this.aiQueue?.enqueue("post", id);
+    return result;
   }
 
   async deletePost(
@@ -437,7 +451,8 @@ export class PostsService {
   async listBoard(
     portal: { workspaceId: string; productId: string },
     viewerId: string | null,
-    query?: BoardQuery
+    query?: BoardQuery,
+    viewerLocale: SupportedLocale = DEFAULT_LOCALE
   ): Promise<PublicBoardPage> {
     const statusWhere =
       query?.status === "all"
@@ -452,7 +467,7 @@ export class PostsService {
 
     const tsQuery = query?.q ? prefixTsQuery(query.q) : null;
     const searchWhere = tsQuery
-      ? sql`${posts.search} @@ to_tsquery('english', ${tsQuery})`
+      ? postSearchMatch(query!.q!, tsQuery)
       : undefined;
 
     const effectiveSort = query?.sort ?? (tsQuery ? "match" : "top");
@@ -461,7 +476,7 @@ export class PostsService {
         ? [desc(posts.createdAt), desc(posts.id)]
         : effectiveSort === "match" && tsQuery
           ? [
-              sql`ts_rank(${posts.search}, to_tsquery('english', ${tsQuery})) DESC`,
+              sql`${postSearchRank(tsQuery)} DESC`,
               desc(posts.voteCount),
               desc(posts.id),
             ]
@@ -476,6 +491,8 @@ export class PostsService {
         description: posts.description,
         voteCount: posts.voteCount,
         createdAt: posts.createdAt,
+        sourceLocale: posts.sourceLocale,
+        translation: currentPostTranslation(viewerLocale),
         statusId: statuses.id,
         statusName: statuses.name,
         statusColor: statuses.color,
@@ -530,6 +547,8 @@ export class PostsService {
           r.categoryId && r.categoryName
             ? { id: r.categoryId, name: r.categoryName }
             : null,
+        sourceLocale: r.sourceLocale,
+        translation: toPostTranslation(r.translation, viewerLocale),
       })),
       nextCursor,
     };
@@ -540,7 +559,8 @@ export class PostsService {
     viewerId: string | null,
     postNumber: number,
     // Required: a forgotten projection must be a compile error, never a silent admin view (AF-02).
-    projection: { kind: "admin" } | { kind: "public"; features: ProductFeatures }
+    projection: { kind: "admin" } | { kind: "public"; features: ProductFeatures },
+    viewerLocale: SupportedLocale = DEFAULT_LOCALE,
   ): Promise<PublicPostPage> {
     const includeRoadmap =
       projection.kind === "admin" || projection.features.roadmap;
@@ -558,6 +578,8 @@ export class PostsService {
         authorIsAdmin: posts.authorIsAdmin,
         mergedIntoId: posts.mergedIntoId,
         deviceInfo: posts.deviceInfo,
+        sourceLocale: posts.sourceLocale,
+        translation: currentPostTranslation(viewerLocale),
         statusId: statuses.id,
         statusName: statuses.name,
         statusColor: statuses.color,
@@ -645,6 +667,8 @@ export class PostsService {
       commentEmailsOn: false,
       canEdit: false,
       canDelete: false,
+      aiReplies: false,
+      enabledLocales: null,
     };
 
     if (viewerId) {
@@ -707,7 +731,12 @@ export class PostsService {
         commentEmailsOn: emailEnabled() && (viewerUser?.commentEmails ?? true),
         canEdit: canManage,
         canDelete: canManage,
+        aiReplies: false,
+        enabledLocales: null,
       };
+      if (isAdmin) {
+        viewer = { ...viewer, ...(await adminAiView(this.db, this.aiProvider, portal.workspaceId, portal.productId)) };
+      }
     }
 
     const timeline = await loadTimeline(
@@ -715,7 +744,8 @@ export class PostsService {
       row.id,
       { userId: viewerId, isAdmin: viewer.isAdmin },
       this.commentsService,
-      portal.productId
+      portal.productId,
+      viewerLocale,
     );
 
     return {
@@ -748,6 +778,8 @@ export class PostsService {
           : null,
         deviceInfo: viewer.isAdmin ? (row.deviceInfo ?? null) : null,
         source: keySource(row.createdByApiKeyId, row.apiKeyName),
+        sourceLocale: row.sourceLocale,
+        translation: toPostTranslation(row.translation, viewerLocale),
       },
       viewer,
       timeline,
@@ -755,12 +787,46 @@ export class PostsService {
   }
 }
 
+/**
+ * The posts.translations entry for one locale, only while current (translated_hash = content_hash, D-09) and the
+ * source language differs. Never select the whole translations column (payload x13).
+ */
+export function currentPostTranslation(locale: SupportedLocale) {
+  return sql<unknown>`CASE WHEN ${posts.translatedHash} = ${posts.contentHash} AND ${posts.sourceLocale} IS DISTINCT FROM ${locale}::text THEN ${posts.translations} -> ${locale}::text END`;
+}
+
+export function toPostTranslation(raw: unknown, locale: SupportedLocale): PostTranslationView | null {
+  if (!raw || typeof raw !== "object") return null;
+  const { title, description } = raw as { title?: unknown; description?: unknown };
+  if (typeof title !== "string" || title === "") return null;
+  return { locale, title, description: typeof description === "string" ? description : null };
+}
+
+/** Admin-only read: the product's enabled locales (AIT-07 notice) and whether Write with AI can be offered. */
+export async function adminAiView(
+  db: Db,
+  aiProvider: AiProviderService | undefined,
+  workspaceId: string,
+  productId: string
+): Promise<{ aiReplies: boolean; enabledLocales: string[] | null }> {
+  const [product] = await db
+    .select({ aiRepliesEnabled: products.aiRepliesEnabled, locales: products.locales })
+    .from(products)
+    .where(and(eq(products.id, productId), eq(products.workspaceId, workspaceId)))
+    .limit(1);
+  if (!product) return { aiReplies: false, enabledLocales: null };
+  const aiReplies =
+    product.aiRepliesEnabled && aiProvider !== undefined && (await aiProvider.getSettings(workspaceId)).configured;
+  return { aiReplies, enabledLocales: product.locales.enabledLocales };
+}
+
 export async function loadTimeline(
   db: Db,
   postId: string,
   viewer: { userId: string | null; isAdmin: boolean },
   commentsService?: CommentsService,
-  productId?: string
+  productId?: string,
+  viewerLocale: SupportedLocale = DEFAULT_LOCALE,
 ): Promise<TimelineItem[]> {
   const service = commentsService ?? new CommentsService(db);
   const commentRows = await db
@@ -781,6 +847,9 @@ export async function loadTimeline(
       authorName: user.name,
       authorImage: user.image,
       authorDeletedAt: user.deletedAt,
+      sourceLocale: comments.sourceLocale,
+      // Only the viewer's entry, and only while current; never the whole translations column (payload x13).
+      translatedBody: sql<string | null>`CASE WHEN ${comments.translatedHash} = ${comments.contentHash} AND ${comments.sourceLocale} IS DISTINCT FROM ${viewerLocale}::text THEN ${comments.translations} -> ${viewerLocale}::text ->> 'body' END`,
     })
     .from(comments)
     .leftJoin(user, eq(comments.authorId, user.id))
@@ -804,7 +873,10 @@ export async function loadTimeline(
     : undefined;
 
   const commentTimeline = service.shapeTimeline(
-    commentRows,
+    commentRows.map(({ translatedBody, ...r }) => ({
+      ...r,
+      translation: translatedBody === null ? null : { locale: viewerLocale, body: translatedBody },
+    })),
     {
       userId: viewer.userId,
       isAdmin: viewer.isAdmin,

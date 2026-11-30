@@ -52,7 +52,7 @@ export default async function RootLayout({
         className="min-h-dvh flex flex-col bg-background text-foreground font-sans antialiased"
       >
         <ThemeProvider>
-          <I18nProvider initialLocale={locale}>
+          <I18nProvider initialLocale={locale} storedLocale={me.locale} signedIn={me.user !== null}>
             <React.Suspense fallback={null}>
               <AnalyticsProvider
                 enabled={enabled}

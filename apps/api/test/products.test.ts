@@ -685,4 +685,40 @@ describe("Products API (Plan 02-08)", () => {
       expect(res.body.name).toBe("Same Slug Renamed");
     });
   });
+  describe("Product AI switches (Plan 10-08)", () => {
+    const slug = "ai-switches";
+    const url = () => `/api/v1/workspaces/${wsSlug}/products/${slug}`;
+    const patch = (body: unknown) =>
+      request(testApp.http)
+        .patch(url())
+        .set("Cookie", ownerUser.cookie)
+        .set("Origin", testApp.env.PUBLIC_URL)
+        .send(body as object);
+
+    it("defaults both switches on, and PATCH changes only the named one", async () => {
+      await request(testApp.http)
+        .post(`/api/v1/workspaces/${wsSlug}/products`)
+        .set("Cookie", ownerUser.cookie)
+        .set("Origin", testApp.env.PUBLIC_URL)
+        .send({ name: "AI Switches", slug });
+
+      const initial = await request(testApp.http).get(url()).set("Cookie", ownerUser.cookie);
+      expect(initial.status).toBe(200);
+      expect(initial.body.ai).toEqual({ translation: true, replies: true });
+
+      const off = await patch({ ai: { replies: false } });
+      expect(off.status).toBe(200);
+      expect(off.body.ai).toEqual({ translation: true, replies: false });
+      const after = await request(testApp.http).get(url()).set("Cookie", ownerUser.cookie);
+      expect(after.body.ai).toEqual({ translation: true, replies: false });
+
+      const second = await patch({ ai: { translation: false } });
+      expect(second.body.ai).toEqual({ translation: false, replies: false });
+    });
+
+    it("rejects a non-boolean switch value with 400", async () => {
+      const res = await patch({ ai: { translation: "yes" } });
+      expect(res.status).toBe(400);
+    });
+  });
 });

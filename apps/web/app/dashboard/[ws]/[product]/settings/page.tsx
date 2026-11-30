@@ -4,11 +4,13 @@ import { notFound } from "next/navigation";
 import {
   getProduct,
   getWorkspace,
+  getWorkspaceAi,
   publicHost,
 } from "../../../../../lib/api-server";
 import { PageHeader } from "../../../../../components/page-header";
 import { ProductGeneralForm } from "./product-general-form";
 import { ProductFeaturesForm } from "./product-features-form";
+import { ProductAiForm } from "./product-ai-form";
 import { ProductBrandingForm } from "./product-branding-form";
 import { ProductLocalesForm } from "./product-locales-form";
 import { ProductBadgesForm } from "./product-badges-form";
@@ -38,10 +40,11 @@ export default async function ProductSettingsPage({
   const { ws, product } = await params;
   const locale = await getRequestLocale();
   const dict = await getDictionary(locale);
-  const [productRes, wsRes, host] = await Promise.all([
+  const [productRes, wsRes, host, aiRes] = await Promise.all([
     getProduct(ws, product),
     getWorkspace(ws),
     publicHost(),
+    getWorkspaceAi(ws),
   ]);
 
   if (!productRes.ok || !wsRes.ok) {
@@ -73,6 +76,12 @@ export default async function ProductSettingsPage({
       />
 
       <ProductFeaturesForm ws={ws} product={productData} host={host} />
+
+      <ProductAiForm
+        ws={ws}
+        product={productData}
+        providerConfigured={aiRes.ok && aiRes.data.configured}
+      />
 
       <div className="border-t border-border pt-8 mt-8">
         <ProductBrandingForm ws={ws} product={productData} />

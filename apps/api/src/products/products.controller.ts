@@ -205,6 +205,8 @@ export class ProductsController {
         tagline: products.tagline,
         websiteUrl: products.websiteUrl,
         locales: products.locales,
+        aiTranslationEnabled: products.aiTranslationEnabled,
+        aiRepliesEnabled: products.aiRepliesEnabled,
       })
       .from(products)
       .leftJoin(uploads, eq(products.logoUploadId, uploads.id))
@@ -230,6 +232,10 @@ export class ProductsController {
       locales: (row.locales as any) ?? {
         defaultLocale: "en",
         enabledLocales: ["en"],
+      },
+      ai: {
+        translation: row.aiTranslationEnabled,
+        replies: row.aiRepliesEnabled,
       },
     });
   }
@@ -324,6 +330,11 @@ export class ProductsController {
       if (input.features.faq !== undefined)
         updateData.faqEnabled = input.features.faq;
     }
+
+    if (input.ai?.translation !== undefined)
+      updateData.aiTranslationEnabled = input.ai.translation;
+    if (input.ai?.replies !== undefined)
+      updateData.aiRepliesEnabled = input.ai.replies;
 
     if (input.name !== undefined) updateData.name = input.name;
     if (input.logoUploadId !== undefined)

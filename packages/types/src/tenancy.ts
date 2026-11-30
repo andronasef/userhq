@@ -280,11 +280,18 @@ export const ProductSummarySchema = z.object({
 });
 export type ProductSummary = z.infer<typeof ProductSummarySchema>;
 
+export const ProductAiSwitchesSchema = z.object({
+  translation: z.boolean(),
+  replies: z.boolean(),
+});
+export type ProductAiSwitches = z.infer<typeof ProductAiSwitchesSchema>;
+
 export const ProductDetailSchema = ProductSummarySchema.extend({
   logoUploadId: z.uuid().nullable(),
   tagline: z.string().nullable(),
   websiteUrl: z.string().nullable(),
   locales: ProductLocalesConfigSchema.optional(),
+  ai: ProductAiSwitchesSchema.optional(),
 });
 export type ProductDetail = z.infer<typeof ProductDetailSchema>;
 
@@ -298,6 +305,7 @@ export const UpdateProductInputSchema = z.object({
   accentColor: HexColorSchema.optional(),
   accentTextColor: NullableHexColorSchema.optional(),
   locales: ProductLocalesConfigSchema.optional(),
+  ai: ProductAiSwitchesSchema.partial().strict().optional(),
 });
 export type UpdateProductInput = z.input<typeof UpdateProductInputSchema>;
 

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { workspaceSlugSchema, productSlugSchema } from "./slugs.js";
 import { PublicUserSchema } from "./user.js";
 import { HEX_COLOR_RE, STATUS_TYPES } from "./palette.js";
-import { ProductLocalesConfigSchema, type ProductLocalesConfig } from "./i18n.js";
+import { ProductLocalesConfigSchema, SupportedLocaleSchema, type ProductLocalesConfig } from "./i18n.js";
 
 export const PRODUCT_FEATURE_KEYS = [
   "board",
@@ -151,6 +151,8 @@ export const MeResponseSchema = z.object({
   isPlatformOwner: z.boolean(),
   canCreateWorkspace: z.boolean(),
   workspaces: z.array(MeWorkspaceSchema),
+  /** The signed-in user's stored language; null for anonymous visitors. */
+  locale: SupportedLocaleSchema.nullable(),
 });
 export type MeResponse = z.infer<typeof MeResponseSchema>;
 
@@ -159,6 +161,7 @@ export const ANONYMOUS_ME: MeResponse = {
   isPlatformOwner: false,
   canCreateWorkspace: false,
   workspaces: [],
+  locale: null,
 };
 
 export const INVITE_TTL_DAYS = 7;

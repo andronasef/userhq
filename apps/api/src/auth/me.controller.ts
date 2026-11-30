@@ -9,11 +9,24 @@ import {
 } from "@nestjs/common";
 import { StandardSchemaSerializerInterceptor } from "@nestjs/common";
 import { and, eq, isNull } from "drizzle-orm";
-import { DB, type Db, workspaces, workspaceMembers, uploads } from "@userhq/db";
-import { MeResponseSchema, ANONYMOUS_ME, type MeResponse } from "@userhq/types";
+import {
+  DB,
+  type Db,
+  workspaces,
+  workspaceMembers,
+  uploads,
+  user as userTable,
+} from "@userhq/db";
+import {
+  MeResponseSchema,
+  ANONYMOUS_ME,
+  isSupportedLocale,
+  type MeResponse,
+} from "@userhq/types";
 import { ENV, type Env } from "../env.js";
 import { Public, CurrentUser } from "./decorators.js";
 import { isPlatformOwner } from "./platform-owner.js";
+import { resolveViewerLocale } from "../ai/viewer-locale.js";
 
 import { InvitesService } from "../invites/invites.service.js";
 import {
@@ -84,6 +97,21 @@ export class MeController {
       return ANONYMOUS_ME;
     }
 
+    // Better Auth's session user does not carry locale: read it, and fill an empty value once (D-16).
+    const [localeRow] = await this.db
+      .select({ locale: userTable.locale })
+      .from(userTable)
+      .where(eq(userTable.id, user.id))
+      .limit(1);
+    let locale = isSupportedLocale(localeRow?.locale) ? localeRow.locale : null;
+    if (!locale) {
+      locale = resolveViewerLocale(req ?? {});
+      await this.db
+        .update(userTable)
+        .set({ locale })
+        .where(and(eq(userTable.id, user.id), isNull(userTable.locale)));
+    }
+
     const owner = isPlatformOwner(user, this.env.PLATFORM_OWNER_EMAIL);
     const hasInvite = await this.invitesService.hasPendingPlatformInvite(user);
     const canCreate = owner || hasInvite;
@@ -119,6 +147,7 @@ export class MeController {
       isPlatformOwner: owner,
       canCreateWorkspace: canCreate,
       workspaces: userWorkspaces,
+      locale,
     });
   }
 }

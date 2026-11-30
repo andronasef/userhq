@@ -25,6 +25,7 @@ import {
 } from "@userhq/db";
 import {
   AccountSchema,
+  isSupportedLocale,
   type Account,
   UpdatePreferencesInputSchema,
   type UpdatePreferencesInput,
@@ -120,6 +121,7 @@ export class AccountController {
         name: userTable.name,
         image: userTable.image,
         commentEmails: userTable.commentEmails,
+        locale: userTable.locale,
       })
       .from(userTable)
       .where(eq(userTable.id, user.id))
@@ -134,6 +136,7 @@ export class AccountController {
       name: row.name,
       image: row.image ?? null,
       commentEmails: row.commentEmails,
+      locale: isSupportedLocale(row.locale) ? row.locale : null,
       emailEnabled: this.env.EMAIL_ENABLED,
       isPlatformOwner: owner,
       ownedWorkspaces: await this.ownedWorkspaces(user.id),
@@ -155,7 +158,10 @@ export class AccountController {
 
     await this.db
       .update(userTable)
-      .set({ commentEmails: input.commentEmails })
+      .set({
+        ...(input.commentEmails !== undefined && { commentEmails: input.commentEmails }),
+        ...(input.locale !== undefined && { locale: input.locale }),
+      })
       .where(eq(userTable.id, user.id));
 
     return this.getAccount(user);

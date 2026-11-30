@@ -132,6 +132,7 @@ describe("Account Settings & Preferences (Plan 03-14)", () => {
       name: "Account Alice",
       image: null,
       commentEmails: true,
+      locale: null,
       emailEnabled: true,
       isPlatformOwner: false,
       ownedWorkspaces: [
@@ -151,6 +152,7 @@ describe("Account Settings & Preferences (Plan 03-14)", () => {
       "emailEnabled",
       "image",
       "isPlatformOwner",
+      "locale",
       "name",
       "ownedWorkspaces",
     ]);
@@ -615,5 +617,90 @@ describe("Account deletion (Plan 03-15)", () => {
     const [row] = await testApp.db.select().from(user).where(eq(user.id, u.userId));
     expect(row.deletedAt).toBeNull();
     expect(row.email).toBe(u.email);
+  });
+});
+
+describe("Stored user language (Plan 10-04, D-16)", () => {
+  let testApp: Awaited<ReturnType<typeof createTestApp>>;
+
+  beforeAll(async () => {
+    testApp = await createTestApp();
+  });
+  afterAll(async () => {
+    await testApp.close();
+  });
+
+  const newUser = async (name: string) => {
+    const email = `locale-${randomBytes(4).toString("hex")}@mail.test`;
+    return {
+      ...(await signedInCookie(testApp.test, { name, email, emailVerified: true })),
+      email,
+    };
+  };
+  const storedLocale = async (userId: string) =>
+    (await testApp.db.select({ locale: user.locale }).from(user).where(eq(user.id, userId)))[0]?.locale;
+
+  it("fills an empty locale once from Accept-Language on GET /me", async () => {
+    const u = await newUser("Locale Fr");
+    expect(await storedLocale(u.userId)).toBeNull();
+    const first = await request(testApp.http)
+      .get("/api/v1/me")
+      .set("Cookie", u.cookie)
+      .set("Accept-Language", "fr-FR,fr;q=0.9");
+    expect(first.status).toBe(200);
+    expect(first.body.locale).toBe("fr");
+    expect(await storedLocale(u.userId)).toBe("fr");
+    const second = await request(testApp.http)
+      .get("/api/v1/me")
+      .set("Cookie", u.cookie)
+      .set("Accept-Language", "de");
+    expect(second.body.locale).toBe("fr");
+  });
+
+  it("prefers the userhq_locale cookie over Accept-Language", async () => {
+    const u = await newUser("Locale Ja");
+    const res = await request(testApp.http)
+      .get("/api/v1/me")
+      .set("Cookie", `${u.cookie}; userhq_locale=ja`)
+      .set("Accept-Language", "fr");
+    expect(res.body.locale).toBe("ja");
+    expect(await storedLocale(u.userId)).toBe("ja");
+  });
+
+  it("returns null for anonymous visitors and writes nothing", async () => {
+    const res = await request(testApp.http).get("/api/v1/me").set("Accept-Language", "fr");
+    expect(res.status).toBe(200);
+    expect(res.body.locale).toBeNull();
+  });
+
+  it("PATCH preferences updates locale and commentEmails independently", async () => {
+    const u = await newUser("Locale Ar");
+    const patch = (body: object) =>
+      request(testApp.http)
+        .patch("/api/v1/account/preferences")
+        .set("Cookie", u.cookie)
+        .set("Origin", testApp.env.PUBLIC_URL)
+        .send(body);
+    const a = await patch({ locale: "ar" });
+    expect(a.status).toBe(200);
+    expect(a.body.locale).toBe("ar");
+    expect(a.body.commentEmails).toBe(true);
+    const b = await patch({ commentEmails: false });
+    expect(b.status).toBe(200);
+    expect(b.body.commentEmails).toBe(false);
+    expect(b.body.locale).toBe("ar");
+  });
+
+  it("rejects an unsupported locale, an empty body and unknown properties", async () => {
+    const u = await newUser("Locale Bad");
+    for (const body of [{ locale: "xx" }, {}, { locale: "de", extra: 1 }]) {
+      const res = await request(testApp.http)
+        .patch("/api/v1/account/preferences")
+        .set("Cookie", u.cookie)
+        .set("Origin", testApp.env.PUBLIC_URL)
+        .send(body);
+      expect(res.status).toBe(400);
+    }
+    expect(await storedLocale(u.userId)).toBeNull();
   });
 });

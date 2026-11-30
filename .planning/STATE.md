@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 10
 current_phase_name: AI Translation & Replies
 status: executing
-stopped_at: Completed 10-08-PLAN.md
-last_updated: "2026-11-30T11:30:46.217Z"
+stopped_at: Completed 10-09-PLAN.md
+last_updated: "2026-11-30T11:38:55.701Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 10 execution started
-state_head: be273e7589996668724c9e365a811ca5cdd87d5f
+state_head: 8eed79af9c772886ae79ff9525c9216fb079c145
 progress:
   total_phases: 7
   completed_phases: 6
   total_plans: 69
-  completed_plans: 66
+  completed_plans: 67
   percent: 86
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-10-01)
 ## Current Position
 
 Phase: 10 (AI Translation & Replies) — EXECUTING
-Plan: 9 of 11
+Plan: 10 of 11
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 10 execution started
 
@@ -113,6 +113,7 @@ Progress: [█████████░] 86% of Phase 1-6; Phase 07 queued
 | Phase 10 P06 | 15min | 2 tasks | 9 files |
 | Phase 10 P07 | ~25min | 2 tasks | 7 files |
 | Phase 10 P08 | 20 min | 2 tasks | 13 files |
+| Phase 10 P09 | 20min | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -141,6 +142,8 @@ Recent decisions affecting current work:
 - [Phase 10]: max_tokens per translation call gets a 40-per-target plus 200 overhead so tiny inputs are not truncated mid-JSON
 - [Phase 10]: 10-08: AI provider key input is uncontrolled (ref) so the key never appears in React state or markup
 - [Phase 10]: 10-08: Product ai PATCH input is a strict partial of {translation, replies}; non-boolean values return 400
+- [Phase 10]: 10-09: entry translation is gated by the AI translation switch, not the replies switch; roadmap translate input is strict public-fields-only and the assist service reads no roadmap table
+- [Phase 10]: 10-09: reply draft locale is the known post/parent source locale, else the model-reported one; entry result is a kind-discriminated union to avoid key stripping
 
 ### Pending Todos
 
@@ -184,6 +187,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T11:30:46.085Z
-Stopped at: Completed 10-08-PLAN.md
+Last session: 2026-11-30T11:38:55.561Z
+Stopped at: Completed 10-09-PLAN.md
 Resume file: None

@@ -4,6 +4,7 @@ import { IntegrationSourceSchema, AdminIntegrationSourceSchema } from "./api-key
 import { PublicBadgeChipSchema } from "./badges.js";
 import { slugify } from "./slugs.js";
 import { STATUS_TYPES } from "./palette.js";
+import { SupportedLocaleSchema } from "./i18n.js";
 
 export const POST_TITLE_MIN = 3;
 export const POST_TITLE_MAX = 120;
@@ -306,6 +307,9 @@ export const PublicCommentSchema = z.object({
   canDelete: z.boolean(),
   deviceInfo: DeviceInfoSchema.nullable().optional(),
   source: IntegrationSourceSchema.nullable().optional(),
+  // AI translation: body stays the original; translation is the current one in the viewer's locale, or null.
+  sourceLocale: z.string().nullable(),
+  translation: z.object({ locale: SupportedLocaleSchema, body: z.string() }).nullable(),
 });
 export type PublicComment = z.infer<typeof PublicCommentSchema>;
 

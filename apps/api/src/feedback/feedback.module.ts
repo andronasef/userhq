@@ -19,9 +19,10 @@ import { PortalGuard } from "../portal/portal.guard.js";
 import { TenantGuard } from "../tenancy/tenant.guard.js";
 import { NotificationsModule } from "../notifications/notifications.module.js";
 import { PushModule } from "../push/push.module.js";
+import { AiModule } from "../ai/ai.module.js";
 
 @Module({
-  imports: [NotificationsModule, PushModule, BadgesModule],
+  imports: [NotificationsModule, PushModule, BadgesModule, AiModule],
   controllers: [
     PortalPostsController,
     PortalVotesController,

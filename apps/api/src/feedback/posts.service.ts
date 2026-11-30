@@ -28,7 +28,9 @@ import {
   type TimelineItem,
   postSlug,
   BOARD_PAGE_SIZE,
+  DEFAULT_LOCALE,
   type ProductFeatures,
+  type SupportedLocale,
 } from "@userhq/types";
 import { ApiException } from "../common/api-error.filter.js";
 import { isWorkspaceAdmin, isFeedbackAdmin } from "./membership.js";
@@ -540,7 +542,8 @@ export class PostsService {
     viewerId: string | null,
     postNumber: number,
     // Required: a forgotten projection must be a compile error, never a silent admin view (AF-02).
-    projection: { kind: "admin" } | { kind: "public"; features: ProductFeatures }
+    projection: { kind: "admin" } | { kind: "public"; features: ProductFeatures },
+    viewerLocale: SupportedLocale = DEFAULT_LOCALE,
   ): Promise<PublicPostPage> {
     const includeRoadmap =
       projection.kind === "admin" || projection.features.roadmap;
@@ -715,7 +718,8 @@ export class PostsService {
       row.id,
       { userId: viewerId, isAdmin: viewer.isAdmin },
       this.commentsService,
-      portal.productId
+      portal.productId,
+      viewerLocale,
     );
 
     return {
@@ -760,7 +764,8 @@ export async function loadTimeline(
   postId: string,
   viewer: { userId: string | null; isAdmin: boolean },
   commentsService?: CommentsService,
-  productId?: string
+  productId?: string,
+  viewerLocale: SupportedLocale = DEFAULT_LOCALE,
 ): Promise<TimelineItem[]> {
   const service = commentsService ?? new CommentsService(db);
   const commentRows = await db
@@ -781,6 +786,9 @@ export async function loadTimeline(
       authorName: user.name,
       authorImage: user.image,
       authorDeletedAt: user.deletedAt,
+      sourceLocale: comments.sourceLocale,
+      // Only the viewer's entry, and only while current; never the whole translations column (payload x13).
+      translatedBody: sql<string | null>`CASE WHEN ${comments.translatedHash} = ${comments.contentHash} AND ${comments.sourceLocale} IS DISTINCT FROM ${viewerLocale}::text THEN ${comments.translations} -> ${viewerLocale}::text ->> 'body' END`,
     })
     .from(comments)
     .leftJoin(user, eq(comments.authorId, user.id))
@@ -804,7 +812,10 @@ export async function loadTimeline(
     : undefined;
 
   const commentTimeline = service.shapeTimeline(
-    commentRows,
+    commentRows.map(({ translatedBody, ...r }) => ({
+      ...r,
+      translation: translatedBody === null ? null : { locale: viewerLocale, body: translatedBody },
+    })),
     {
       userId: viewer.userId,
       isAdmin: viewer.isAdmin,

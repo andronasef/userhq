@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Posts and comments show in your own language on the portal and in the dashboard, with a "Translated from {language} · Show original" toggle. The original stays until a current translation exists, and an edited post shows the original again until it is re-translated. Admins see a notice when something is written in a language the product has not enabled. Your stored account language now also decides which translation you read when you have no language cookie.
 - Your language is stored on your account and follows you to new devices. Comment emails and push notifications now arrive in that language, using the translated post title and comment text when a current translation exists.
 
 ## [v0.5.1] - 2026-11-29

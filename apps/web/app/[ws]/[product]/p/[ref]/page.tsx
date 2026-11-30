@@ -10,11 +10,16 @@ import { VoteButton } from "@/components/board/vote-button";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { AuthorLine } from "@/components/post/author-line";
-import { PlainText } from "@/components/plain-text";
 import { PostTimeline } from "@/components/post/post-timeline";
 import { PostActionsMenu } from "@/components/post/post-actions-menu";
 import { MuteToggle } from "@/components/post/mute-toggle";
 import { LinkedRoadmapBanner } from "@/components/post/linked-roadmap-banner";
+import {
+  TranslationScope,
+  TranslatedValue,
+  TranslationToggle,
+  SourceLocaleNotice,
+} from "@/components/post/translation";
 import { getRequestLocale, getDictionary } from "@/lib/i18n/server";
 
 interface PostPageProps {
@@ -108,6 +113,10 @@ export default async function PostPage({
   const adminView = me.workspaces.some((w) => w.slug === ws);
 
   return (
+    <TranslationScope
+      sourceLocale={post.sourceLocale}
+      translationLocale={post.translation?.locale ?? null}
+    >
     <div className="mx-auto max-w-3xl flex flex-col gap-8">
       <div>
         <Button
@@ -144,8 +153,14 @@ export default async function PostPage({
         />
         <div className="flex-1 min-w-0 flex flex-col gap-2">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-4">
-            <h1 className="text-2xl font-semibold break-words flex-1 text-foreground">
-              {post.title}
+            <h1
+              dir="auto"
+              className="text-2xl font-semibold break-words flex-1 text-foreground"
+            >
+              <TranslatedValue
+                original={post.title}
+                translated={post.translation?.title}
+              />
             </h1>
             <div className="flex items-center gap-2 shrink-0">
               {viewer.signedIn && viewer.inConversation && viewer.commentEmailsOn && (
@@ -173,6 +188,11 @@ export default async function PostPage({
             {post.category && (
               <Badge variant="neutral">{post.category.name}</Badge>
             )}
+            <TranslationToggle className="mt-0" />
+            <SourceLocaleNotice
+              sourceLocale={post.sourceLocale}
+              enabledLocales={viewer.enabledLocales}
+            />
           </div>
           <div className="mt-2">
             <AuthorLine
@@ -187,7 +207,11 @@ export default async function PostPage({
 
       {post.description && (
         <div className="text-base text-foreground">
-          <PlainText text={post.description} />
+          <TranslatedValue
+            plain
+            original={post.description}
+            translated={post.translation?.description}
+          />
         </div>
       )}
 
@@ -206,8 +230,10 @@ export default async function PostPage({
           initialTimeline={timeline}
           signedIn={viewer.signedIn}
           viewerIsAdmin={viewer.isAdmin}
+          enabledLocales={viewer.enabledLocales}
         />
       </section>
     </div>
+    </TranslationScope>
   );
 }

@@ -16,7 +16,10 @@ import {
   languageName,
 } from "../components/post/translation";
 import { PostRow } from "../components/board/post-row";
-import type { PublicPostRow } from "@userhq/types";
+import { CommentItem } from "../components/post/comment-item";
+import { PageHeader } from "../components/page-header";
+import { resolveLocale } from "../lib/i18n";
+import type { PublicComment, PublicPostRow } from "@userhq/types";
 
 const html = (node: React.ReactElement) => renderToStaticMarkup(node);
 
@@ -142,5 +145,84 @@ describe("PostRow", () => {
     expect(out).toContain("Dunkelmodus");
     expect(out).toContain("Bitte hinzufügen");
     expect(out).not.toContain("Show original");
+  });
+});
+
+describe("CommentItem", () => {
+  const comment: PublicComment = {
+    id: "00000000-0000-4000-8000-000000000002",
+    author: {
+      name: "Hans",
+      image: null,
+      isAdmin: false,
+      deleted: false,
+      badges: [],
+    },
+    body: "Danke!",
+    createdAt: "2026-01-01T00:00:00.000Z",
+    editedAt: null,
+    version: 1,
+    canEdit: false,
+    canDelete: false,
+    sourceLocale: "de",
+    translation: { locale: "en", body: "Thanks!" },
+  };
+  const render = (c: PublicComment, enabledLocales?: string[] | null) =>
+    html(
+      <CommentItem
+        comment={c}
+        ws="w"
+        product="p"
+        postNumber={1}
+        signedIn={false}
+        viewerIsAdmin={false}
+        enabledLocales={enabledLocales}
+      />,
+    );
+
+  it("shows the translated body with the toggle, the original with no translation", () => {
+    const out = render(comment);
+    expect(out).toContain("Thanks!");
+    expect(out).not.toContain("Danke!");
+    expect(out).toContain("Translated from German");
+    expect(out).toContain("Show original");
+
+    const plain = render({ ...comment, translation: null });
+    expect(plain).toContain("Danke!");
+    expect(plain).not.toContain("Translated from");
+  });
+
+  it("shows the outside-locales notice only when enabledLocales is given (admin)", () => {
+    expect(render(comment, ["en"])).toContain("Written in German");
+    expect(render(comment, ["en", "de"])).not.toContain("Written in German");
+    expect(render(comment)).not.toContain("Written in German");
+    expect(render(comment, null)).not.toContain("Written in German");
+  });
+});
+
+describe("PageHeader", () => {
+  it("renders a string title unchanged and accepts a React node", () => {
+    expect(html(<PageHeader title="Board" />)).toContain(">Board</h1>");
+    expect(html(<PageHeader title={<span dir="auto">Dark</span>} />)).toContain(
+      '<span dir="auto">Dark</span>',
+    );
+  });
+});
+
+describe("resolveLocale with a stored account language (D-16)", () => {
+  it("puts the stored language after the cookie and before Accept-Language", () => {
+    expect(resolveLocale({ storedLang: "fr", acceptLanguage: "ja" })).toBe(
+      "fr",
+    );
+    expect(
+      resolveLocale({
+        cookieLang: "ko",
+        storedLang: "fr",
+        acceptLanguage: "ja",
+      }),
+    ).toBe("ko");
+    expect(resolveLocale({ storedLang: null, acceptLanguage: "ja" })).toBe(
+      "ja",
+    );
   });
 });

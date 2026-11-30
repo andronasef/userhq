@@ -19,6 +19,8 @@ export interface PostTimelineProps {
   initialTimeline: TimelineItem[];
   signedIn: boolean;
   viewerIsAdmin?: boolean;
+  /** Admin only: forwarded to comments for the source-language notice (AIT-07). */
+  enabledLocales?: string[] | null;
 }
 
 export function DeletedStub(): React.JSX.Element {
@@ -42,6 +44,7 @@ export function PostTimeline({
   initialTimeline,
   signedIn,
   viewerIsAdmin = false,
+  enabledLocales = null,
 }: PostTimelineProps): React.JSX.Element {
   const { t } = useI18n();
   const router = useRouter();
@@ -203,6 +206,7 @@ export function PostTimeline({
                     postRef={postRef}
                     signedIn={signedIn}
                     viewerIsAdmin={viewerIsAdmin}
+                    enabledLocales={enabledLocales}
                     onReply={() => setActiveReplyParentId(topLevelId)}
                     onUpdate={handleCommentUpdate}
                     onDelete={handleCommentDelete}
@@ -223,6 +227,7 @@ export function PostTimeline({
                         parentId={topLevelId}
                         signedIn={signedIn}
                         viewerIsAdmin={viewerIsAdmin}
+                        enabledLocales={enabledLocales}
                         onReply={() => setActiveReplyParentId(topLevelId)}
                         onUpdate={handleCommentUpdate}
                         onDelete={handleCommentDelete}

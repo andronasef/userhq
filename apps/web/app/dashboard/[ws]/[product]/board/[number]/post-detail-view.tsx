@@ -18,13 +18,18 @@ import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
-import { PlainText } from "@/components/plain-text";
 import { VoterList } from "@/components/post/voter-list";
 import { PostTimeline } from "@/components/post/post-timeline";
 import { PostActionsMenu } from "@/components/post/post-actions-menu";
 import { StatusChangeDialog } from "@/components/post/status-change-dialog";
 import { LinkedRoadmapBanner } from "@/components/post/linked-roadmap-banner";
 import { DeviceBadge } from "@/components/post/device-badge";
+import {
+  TranslationScope,
+  TranslatedValue,
+  TranslationToggle,
+  SourceLocaleNotice,
+} from "@/components/post/translation";
 import { formatDate } from "@/lib/format";
 import { apiFetch } from "@/lib/api-client";
 import { useI18n } from "@/lib/i18n/context";
@@ -84,6 +89,10 @@ export function PostDetailView({
     : (post.author.name ?? "Anonymous");
 
   return (
+    <TranslationScope
+      sourceLocale={post.sourceLocale}
+      translationLocale={post.translation?.locale ?? null}
+    >
     <div className="max-w-3xl flex flex-col gap-8">
       <div>
         <Button
@@ -132,7 +141,14 @@ export function PostDetailView({
       )}
 
       <PageHeader
-        title={post.title}
+        title={
+          <span dir="auto">
+            <TranslatedValue
+              original={post.title}
+              translated={post.translation?.title}
+            />
+          </span>
+        }
         description={`#${post.number} · Posted by ${authorName} on ${formatDate(post.createdAt)}`}
         action={
           <div className="flex flex-wrap items-center gap-2">
@@ -190,11 +206,20 @@ export function PostDetailView({
         {post.deviceInfo && (
           <DeviceBadge deviceInfo={post.deviceInfo} />
         )}
+        <TranslationToggle className="mt-0" />
+        <SourceLocaleNotice
+          sourceLocale={post.sourceLocale}
+          enabledLocales={viewer.enabledLocales}
+        />
       </div>
 
       {post.description && (
         <div className="text-base text-foreground">
-          <PlainText text={post.description} />
+          <TranslatedValue
+            plain
+            original={post.description}
+            translated={post.translation?.description}
+          />
         </div>
       )}
 
@@ -230,6 +255,7 @@ export function PostDetailView({
           initialTimeline={timeline}
           signedIn={viewer.signedIn}
           viewerIsAdmin={viewer.isAdmin}
+          enabledLocales={viewer.enabledLocales}
         />
       </section>
 
@@ -244,5 +270,6 @@ export function PostDetailView({
         statuses={statuses}
       />
     </div>
+    </TranslationScope>
   );
 }

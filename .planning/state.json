@@ -21,18 +21,23 @@
     {
       "number": "4",
       "name": "Dual-Layer Roadmap & Closing the Loop",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "5",
       "name": "Changelog & FAQ",
-      "status": "pending"
+      "status": "complete"
+    },
+    {
+      "number": "6",
+      "name": "Product Feature Controls",
+      "status": "complete"
     }
   ],
   "next": {
     "command": "/gsd-progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 05 of 5 · 60% · executing"
+    "label": "Advance to the next step (verify)",
+    "reason": "Phase 7 of 7 · 86% · ready to verify"
   },
-  "updated_at": "2026-10-12T09:00:48.026Z"
+  "updated_at": "2026-11-30T11:55:20.831Z"
 }

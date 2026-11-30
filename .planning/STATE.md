@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 10
 current_phase_name: AI Translation & Replies
 status: executing
-stopped_at: Completed 10-06-PLAN.md
-last_updated: "2026-11-30T11:06:41.001Z"
+stopped_at: Completed 10-07-PLAN.md
+last_updated: "2026-11-30T11:24:31.569Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 10 execution started
-state_head: b482acd3e753caa16ded07ce107d09e4c1130457
+state_head: 6195e98c785537f21b1d4234497d6509c04a8d22
 progress:
   total_phases: 7
   completed_phases: 6
   total_plans: 69
-  completed_plans: 64
+  completed_plans: 65
   percent: 86
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-10-01)
 ## Current Position
 
 Phase: 10 (AI Translation & Replies) — EXECUTING
-Plan: 7 of 11
+Plan: 8 of 11
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 10 execution started
 
@@ -111,6 +111,7 @@ Progress: [█████████░] 86% of Phase 1-6; Phase 07 queued
 | Phase 10 P04 | 25min | 3 tasks | 15 files |
 | Phase 10 P05 | 25min | 2 tasks | 12 files |
 | Phase 10 P06 | 15min | 2 tasks | 9 files |
+| Phase 10 P07 | ~25min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -134,6 +135,9 @@ Recent decisions affecting current work:
 - [Phase 10]: 10-05: saving AI provider settings resets lastTestedAt; configured requires both a row and AI_SECRETS_KEY
 - [Phase 10]: 10-05: OutboundResponse.headers only populated for calls passing OutboundPostOptions, so webhook responses stay unchanged
 - [Phase 10]: Multilingual search: numnode guard keeps stop-word-only queries empty; CJK handled by escaped ILIKE fallback (no new migration)
+- [Phase 10]: Existing ai-translate queues are refreshed with updateQueue on boot because createQueue never changes retry settings
+- [Phase 10]: sweep() returns selected ids and the queue handler is public handle(), so retry/429/gate behavior is testable without waiting on pg-boss timers
+- [Phase 10]: max_tokens per translation call gets a 40-per-target plus 200 overhead so tiny inputs are not truncated mid-JSON
 
 ### Pending Todos
 
@@ -177,6 +181,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T11:06:40.880Z
-Stopped at: Completed 10-06-PLAN.md
+Last session: 2026-11-30T11:24:31.083Z
+Stopped at: Completed 10-07-PLAN.md
 Resume file: None

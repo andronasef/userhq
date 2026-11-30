@@ -29,7 +29,6 @@ export const translationMaxTokens = (textLength: number, targets: number): numbe
 /** Deadline that a call of `maxTokens` can plausibly meet on a mid-tier hosted or a local model. */
 export const translationDeadlineMs = (maxTokens: number): number => Math.min(MAX_DEADLINE_MS, BASE_DEADLINE_MS + maxTokens * 20);
 
-/** Splits the targets into evenly sized calls that each fit CALL_TOKEN_BUDGET (at least one locale per call). */
 const NOT_A_LANGUAGE = new Set(["und", "mul", "mis", "zxx"]);
 /** language[-script][-region], the only tag shapes we trust the model to have meant. */
 const LANGUAGE_TAG = /^[a-z]{2,3}(-[a-z]{4})?(-([a-z]{2}|\d{3}))?$/;
@@ -45,6 +44,7 @@ export function normalizeSourceLocale(detected: string): string | null {
   return NOT_A_LANGUAGE.has(base) ? null : base;
 }
 
+/** Splits the targets into evenly sized calls that each fit CALL_TOKEN_BUDGET (at least one locale per call). */
 export function planTranslationCalls(all: readonly string[], textLength: number): string[][] {
   const perLocale = translationMaxTokens(textLength, 1) - 200;
   const perCall = Math.max(1, Math.floor((CALL_TOKEN_BUDGET - 200) / perLocale));

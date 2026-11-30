@@ -184,17 +184,41 @@ describe("AI translation queue (Plan 10-07)", () => {
     expect(resent!.data).toEqual({ kind: "comment", id, rateLimitedCount: 1 });
 
     // No Retry-After: the 30 s floor applies.
-    const id2 = await insertComment(a);
+    const a2 = await seed("ws-q-429b");
+    const id2 = await insertComment(a2);
     fake.setHandler(() => ({ status: 429, json: { error: "slow down" } }));
     await queue.handle({ kind: "comment", id: id2 });
     expect(Number((await jobs(id2))[0]!.ahead)).toBeGreaterThan(28);
 
     // At the cap the error is rethrown for pg-boss's own retry, and nothing new is queued.
-    const id3 = await insertComment(a);
+    const a3 = await seed("ws-q-429c");
+    const id3 = await insertComment(a3);
     await expect(
       queue.handle({ kind: "comment", id: id3, rateLimitedCount: MAX_RATE_LIMITED_RESENDS })
     ).rejects.toMatchObject({ code: "provider_rate_limited" });
     expect(await jobs(id3)).toHaveLength(0);
+  });
+
+  it("a 429 pauses the whole workspace: its other jobs are deferred without a provider call, other workspaces are untouched", async () => {
+    const a = await seed("ws-q-pause");
+    const first = await insertComment(a);
+    const second = await insertComment(a);
+    fake.setHandler(() => ({ status: 429, headers: { "Retry-After": "120" }, json: { error: "slow down" } }));
+    await queue.handle({ kind: "comment", id: first });
+
+    const before = fake.requests.length;
+    await expect(queue.handle({ kind: "comment", id: second })).resolves.toBeUndefined();
+    expect(fake.requests.length).toBe(before);
+    const [deferred] = await jobs(second);
+    expect(deferred!.state).toBe("created");
+    expect(Number(deferred!.ahead)).toBeGreaterThan(100);
+    expect(deferred!.data).toEqual({ kind: "comment", id: second }); // not counted as a rate-limit retry
+
+    const other = await seed("ws-q-pause-other");
+    const otherId = await insertComment(other);
+    fake.setHandler(req => ({ content: defaultTranslation(req) }));
+    await queue.handle({ kind: "comment", id: otherId });
+    expect(fake.requests.length).toBe(before + 1);
   });
 
   it("another provider failure puts the job in retry with a backoff delay (pg-boss counts the retry when it re-fetches)", async () => {

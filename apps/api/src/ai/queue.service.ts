@@ -41,6 +41,11 @@ export interface TranslateJob {
 export class AiQueueService implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly logger = new Logger(AiQueueService.name);
   private boss?: PgBoss;
+  /**
+   * workspaceId -> epoch ms until which a 429 told us to leave its provider alone. In memory: with several API
+   * instances each learns it from its own first 429. (ponytail: move to a column if that proves too chatty.)
+   */
+  private readonly pausedUntil = new Map<string, number>();
 
   constructor(
     @Inject(DB) private readonly db: Db,
@@ -145,6 +150,14 @@ export class AiQueueService implements OnApplicationBootstrap, OnApplicationShut
     // D-12: a switched-off product or a removed provider makes queued jobs no-ops.
     const target = await this.lookup(data.kind, data.id);
     if (!target) return;
+    // A 429 pauses the whole workspace, not just the job that saw it. Deferring is not a rate-limit retry, so
+    // rateLimitedCount is left alone.
+    const pausedFor = (this.pausedUntil.get(target.workspaceId) ?? 0) - Date.now();
+    if (pausedFor > 0 && this.boss) {
+      await this.send(this.boss, data, target.workspaceId, Math.ceil(pausedFor / 1000));
+      return;
+    }
+    this.pausedUntil.delete(target.workspaceId);
     try {
       if (data.kind === "post") await this.translation.translatePost(data.id);
       else await this.translation.translateComment(data.id);
@@ -160,6 +173,7 @@ export class AiQueueService implements OnApplicationBootstrap, OnApplicationShut
           // Complete this job and send a delayed copy: a thrown error would retry on pg-boss's own
           // schedule and ignore Retry-After.
           const delay = Math.max(err.retryAfterSeconds ?? 0, MIN_RATE_LIMIT_DELAY_SECONDS);
+          this.pausedUntil.set(target.workspaceId, Date.now() + delay * 1000);
           await this.send(this.boss, { kind: data.kind, id: data.id, rateLimitedCount: count + 1 }, target.workspaceId, delay);
           return;
         }

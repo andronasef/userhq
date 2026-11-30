@@ -24,7 +24,7 @@ export interface FakeAiReply {
 export type FakeAiHandler = (req: FakeAiRequest) => FakeAiReply | Promise<FakeAiReply>;
 
 /** The text inside the user message's <content> tags, parsed as the fields object the prompt builder sent. */
-export function fieldsOf(req: FakeAiRequest): Record<string, string> {
+export function fieldsOf(req: FakeAiRequest): Record<string, string | null> {
   const user = req.json?.messages?.find((m: any) => m.role === "user")?.content ?? "";
   const m = /<content>\s*([\s\S]*?)\s*<\/content>/.exec(user);
   try {
@@ -34,12 +34,19 @@ export function fieldsOf(req: FakeAiRequest): Record<string, string> {
   }
 }
 
+/** The target locale codes the system prompt asked for. */
+export function targetsOf(req: FakeAiRequest): string[] {
+  const sys = req.json?.messages?.find((m: any) => m.role === "system")?.content ?? "";
+  const m = /target languages: ([^\n]*?)\./.exec(sys);
+  return m ? m[1]!.split(",").map((c: string) => c.trim()) : [...SUPPORTED_LOCALES];
+}
+
 /** Default reply: detected "de", and a deterministic "[xx] text" entry for every supported locale. */
 export function defaultTranslation(req: FakeAiRequest, sourceLocale = "de"): string {
   const fields = fieldsOf(req);
-  const translations: Record<string, Record<string, string>> = {};
-  for (const locale of SUPPORTED_LOCALES) {
-    translations[locale] = Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, `[${locale}] ${v}`]));
+  const translations: Record<string, Record<string, string | null>> = {};
+  for (const locale of targetsOf(req)) {
+    translations[locale] = Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, v === null ? null : `[${locale}] ${v}`]));
   }
   return JSON.stringify({ sourceLocale, translations });
 }

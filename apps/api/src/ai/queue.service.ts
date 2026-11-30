@@ -13,7 +13,7 @@ import { AiTranslationService } from "./translation.service.js";
 
 export const AI_TRANSLATE_QUEUE = "ai-translate";
 
-export type AiEntityKind = "comment";
+export type AiEntityKind = "comment" | "post";
 /** Job payloads carry ids only (D-02): the handler re-reads the current row, and the key never leaves the service. */
 interface TranslateJob {
   kind: AiEntityKind;
@@ -68,7 +68,10 @@ export class AiQueueService implements OnApplicationBootstrap, OnApplicationShut
       AI_TRANSLATE_QUEUE,
       { localConcurrency: 4, pollingIntervalSeconds: 1 },
       async jobs => {
-        for (const job of jobs) if (job.data.kind === "comment") await this.translation.translateComment(job.data.id);
+        for (const job of jobs) {
+          if (job.data.kind === "comment") await this.translation.translateComment(job.data.id);
+          else if (job.data.kind === "post") await this.translation.translatePost(job.data.id);
+        }
       },
     );
     this.boss = boss;
@@ -82,14 +85,24 @@ export class AiQueueService implements OnApplicationBootstrap, OnApplicationShut
     const boss = this.boss;
     if (!boss) return;
     try {
-      const [row] = await this.db
-        .select({ workspaceId: products.workspaceId, enabled: products.aiTranslationEnabled, provider: workspaceAiProviders.workspaceId })
-        .from(comments)
-        .innerJoin(posts, eq(comments.postId, posts.id))
-        .innerJoin(products, eq(posts.productId, products.id))
-        .leftJoin(workspaceAiProviders, eq(workspaceAiProviders.workspaceId, products.workspaceId))
-        .where(eq(comments.id, id))
-        .limit(1);
+      const cols = { workspaceId: products.workspaceId, enabled: products.aiTranslationEnabled, provider: workspaceAiProviders.workspaceId };
+      const [row] =
+        kind === "post"
+          ? await this.db
+              .select(cols)
+              .from(posts)
+              .innerJoin(products, eq(posts.productId, products.id))
+              .leftJoin(workspaceAiProviders, eq(workspaceAiProviders.workspaceId, products.workspaceId))
+              .where(eq(posts.id, id))
+              .limit(1)
+          : await this.db
+              .select(cols)
+              .from(comments)
+              .innerJoin(posts, eq(comments.postId, posts.id))
+              .innerJoin(products, eq(posts.productId, products.id))
+              .leftJoin(workspaceAiProviders, eq(workspaceAiProviders.workspaceId, products.workspaceId))
+              .where(eq(comments.id, id))
+              .limit(1);
       if (!row?.provider || !row.enabled) return;
       const data: TranslateJob = { kind, id };
       await boss.send(AI_TRANSLATE_QUEUE, data, { singletonKey: `${kind}:${id}`, group: { id: row.workspaceId } });

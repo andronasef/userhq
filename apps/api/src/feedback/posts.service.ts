@@ -42,6 +42,7 @@ import { enqueueWebhookEvent } from "../webhooks/outbox.js";
 import { emailEnabled } from "../email/outbox.js";
 import { parseUserAgent } from "./device-info.js";
 import { PushService } from "../push/push.service.js";
+import { AiQueueService } from "../ai/queue.service.js";
 import { getPublicBadgesForUsers } from "../badges/badges.service.js";
 
 export function engagedSql(postsTable: typeof posts = posts) {
@@ -93,7 +94,8 @@ export class PostsService {
   constructor(
     @Inject(DB) private readonly db: Db,
     private readonly commentsService: CommentsService,
-    @Optional() private readonly pushService?: PushService
+    @Optional() private readonly pushService?: PushService,
+    @Optional() private readonly aiQueue?: AiQueueService
   ) {}
 
   async createPost(
@@ -212,6 +214,9 @@ export class PostsService {
       return newPost;
     });
 
+    // After commit, so the job cannot run before the row exists. Never throws.
+    await this.aiQueue?.enqueue("post", post.id);
+
     return {
       number: post.number,
       slug: postSlug(post.title),
@@ -230,7 +235,7 @@ export class PostsService {
       portal.workspaceId
     );
 
-    return this.db.transaction(async (tx) => {
+    const { id, ...result } = await this.db.transaction(async (tx) => {
       const [post] = await tx
         .select({
           id: posts.id,
@@ -344,10 +349,14 @@ export class PostsService {
       });
 
       return {
+        id: post.id,
         number: updated.number,
         slug: postSlug(updated.title),
       };
     });
+
+    await this.aiQueue?.enqueue("post", id);
+    return result;
   }
 
   async deletePost(

@@ -8,6 +8,7 @@ import { receiverNetwork } from "./support/webhook-receiver.js";
 import { startFakeAiProvider, type FakeAiHandler, type FakeAiRequest } from "./support/fake-ai-provider.js";
 import { encryptSecret, secretsKeyFromEnv } from "../src/ai/secrets.js";
 import { extractDocTexts, rebuildDocTexts } from "../src/ai/assist-prompts.js";
+import { withReasoningHeadroom } from "../src/ai/provider-client.js";
 
 const KEY = "sk-test-CANARY-entry-abcd1234";
 const CANARY = "CANARY-INTERNAL-7f3c";
@@ -126,7 +127,7 @@ describe("Translate with AI entry endpoint (Plan 10-09)", () => {
     expect(strings).not.toContain("const x = 1;");
     expect(req.json.temperature).toBe(0.2);
     const chars = strings.reduce((n, t) => n + t.length, 0);
-    expect(req.json.max_tokens).toBe(Math.min(16000, Math.ceil((chars * 1.3) / 3) + 256));
+    expect(req.json.max_tokens).toBe(withReasoningHeadroom(Math.min(16000, Math.ceil((chars * 1.3) / 3) + 256)));
     expect(req.json.messages[0].content).toContain("German");
 
     expect(res.body.kind).toBe("changelog");

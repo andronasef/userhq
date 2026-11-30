@@ -1690,6 +1690,7 @@
     "errAuth": "Der Anbieter hat den API-Schlüssel abgelehnt.",
     "errRateLimited": "Der Anbieter begrenzt gerade die Anfragen. Versuchen Sie es gleich noch einmal.",
     "errUnreachable": "Der Anbieter ist nicht erreichbar.",
+    "errModelNotFound": "Der Anbieter hat dieses Modell nicht. Prüfe den Modellnamen.",
     "errBadOutput": "Der Anbieter hat eine unerwartete Antwort geliefert.",
     "errNotConfigured": "Richten Sie zuerst unter Einstellungen → KI einen KI-Anbieter ein.",
     "errInvalidUrl": "Diese URL ist nicht erlaubt.",

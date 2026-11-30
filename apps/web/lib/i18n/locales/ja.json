@@ -1690,6 +1690,7 @@
     "errAuth": "プロバイダーがAPIキーを拒否しました。",
     "errRateLimited": "プロバイダーがリクエストを制限しています。しばらくしてからもう一度お試しください。",
     "errUnreachable": "プロバイダーに接続できませんでした。",
+    "errModelNotFound": "プロバイダーにこのモデルがありません。モデル名を確認してください。",
     "errBadOutput": "プロバイダーから予期しない応答が返されました。",
     "errNotConfigured": "先に設定 → AIでAIプロバイダーを設定してください。",
     "errInvalidUrl": "このURLは許可されていません。",

@@ -146,7 +146,7 @@ describe("Workspace AI settings API (Plan 10-05)", () => {
     expect(new Date(ok.body.lastTestedAt).getTime()).toBeGreaterThan(Date.now() - 60_000);
     expect((await a.get()).body.lastTestedAt).toBe(ok.body.lastTestedAt);
     expect(fake.requests.at(-1)!.headers.authorization).toBe(`Bearer ${KEY}`);
-    expect(fake.requests.at(-1)!.json.max_tokens).toBe(1);
+    expect(fake.requests.at(-1)!.json.max_tokens).toBe(1040);
 
     fake.setHandler(() => ({ status: 401, json: { error: `no ${KEY}` } }));
     const bad = await a.test();

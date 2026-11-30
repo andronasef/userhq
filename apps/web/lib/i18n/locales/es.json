@@ -1690,6 +1690,7 @@
     "errAuth": "El proveedor rechazó la clave de API.",
     "errRateLimited": "El proveedor está limitando las solicitudes. Inténtelo de nuevo en unos instantes.",
     "errUnreachable": "No se pudo conectar con el proveedor.",
+    "errModelNotFound": "El proveedor no tiene este modelo. Revisa el nombre del modelo.",
     "errBadOutput": "El proveedor devolvió una respuesta inesperada.",
     "errNotConfigured": "Primero configure un proveedor de IA en Ajustes → IA.",
     "errInvalidUrl": "Esta URL no está permitida.",

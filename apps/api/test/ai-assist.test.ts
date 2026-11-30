@@ -121,7 +121,7 @@ describe("Write with AI reply endpoint (Plan 10-09)", () => {
     const req = fake.requests.at(-1)!;
     expect(system(req)).toContain("German");
     expect(req.json.temperature).toBe(0.4);
-    expect(req.json.max_tokens).toBe(1500);
+    expect(req.json.max_tokens).toBe(3000);
     const u = user(req);
     expect(u).toMatch(/<content[^>]*>[^<]*Export bricht ab[^<]*<\/content>/);
     expect(u).toContain("Stürzt bei vielen Zeilen ab");

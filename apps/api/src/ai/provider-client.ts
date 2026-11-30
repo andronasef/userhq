@@ -5,11 +5,21 @@ import { ENV, type Env } from "../env.js";
 // A 13-locale reply for a 5000-char comment is far past the webhook defaults (8 KB, 10 s).
 const MAX_RESPONSE_BYTES = 262_144;
 const DEFAULT_DEADLINE_MS = 60_000;
+/**
+ * Reasoning models (DeepSeek, o-series, Qwen thinking) count hidden reasoning tokens against max_tokens, so a budget
+ * sized for the visible answer comes back empty or cut off. Adds max(visible, 1024), never past 16k total. It is a
+ * cap, not a spend: other models stop when done. Kept modest on purpose: some free tiers 529 a large max_tokens
+ * (runcrate rejects ~3.3k+).
+ */
+export const withReasoningHeadroom = (visible: number): number =>
+  visible + Math.min(Math.max(visible, 1024), Math.max(0, 16_000 - visible));
 
 export type AiProviderErrorCode =
   | "provider_auth_failed"
   | "provider_rate_limited"
   | "provider_unreachable"
+  /** 404: the configured model (or path) does not exist on this provider. Not retryable. */
+  | "provider_model_not_found"
   | "provider_bad_output"
   /** The stored key no longer decrypts (AI_SECRETS_KEY rotated, or the row is corrupt). Not retryable. */
   | "ai_secrets_key_invalid";
@@ -73,7 +83,7 @@ export class AiProviderClient {
       model: provider.model,
       messages: request.messages,
       temperature: request.temperature,
-      max_tokens: request.maxTokens,
+      max_tokens: withReasoningHeadroom(request.maxTokens),
       ...(json ? { response_format: { type: "json_object" } } : {}),
     });
     try {
@@ -102,7 +112,9 @@ export class AiProviderClient {
       res = await this.send(provider, { ...request, deadlineMs: Math.max(1_000, left) }, false);
     }
     if (res.statusCode === 401 || res.statusCode === 403) throw new AiProviderError("provider_auth_failed");
-    if (res.statusCode === 429) throw new AiProviderError("provider_rate_limited", parseRetryAfter(res.headers?.["retry-after"]));
+    if (res.statusCode === 404) throw new AiProviderError("provider_model_not_found");
+    // 503/529 "overloaded" is capacity, not a dead host: retry later like a 429.
+    if (res.statusCode === 429 || res.statusCode === 503 || res.statusCode === 529) throw new AiProviderError("provider_rate_limited", parseRetryAfter(res.headers?.["retry-after"]));
     if (res.statusCode < 200 || res.statusCode >= 300) throw new AiProviderError("provider_unreachable");
 
     let parsed: any;

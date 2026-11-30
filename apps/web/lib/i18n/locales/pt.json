@@ -1690,6 +1690,7 @@
     "errAuth": "O provedor recusou a chave de API.",
     "errRateLimited": "O provedor está limitando as solicitações. Tente novamente em instantes.",
     "errUnreachable": "Não foi possível acessar o provedor.",
+    "errModelNotFound": "O provedor não tem este modelo. Verifique o nome do modelo.",
     "errBadOutput": "O provedor retornou uma resposta inesperada.",
     "errNotConfigured": "Primeiro configure um provedor de IA em Configurações → IA.",
     "errInvalidUrl": "Este URL não é permitido.",

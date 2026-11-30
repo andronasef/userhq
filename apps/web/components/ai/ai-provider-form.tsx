@@ -21,6 +21,7 @@ const ERROR_KEYS: Record<string, DictionaryKey> = {
   provider_auth_failed: "ai.errAuth",
   provider_rate_limited: "ai.errRateLimited",
   provider_unreachable: "ai.errUnreachable",
+  provider_model_not_found: "ai.errModelNotFound",
   provider_bad_output: "ai.errBadOutput",
   ai_not_configured: "ai.errNotConfigured",
   ai_rate_limited: "ai.errRateLimited",

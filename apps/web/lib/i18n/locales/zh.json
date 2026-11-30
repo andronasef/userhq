@@ -1690,6 +1690,7 @@
     "errAuth": "提供商拒绝了该 API 密钥。",
     "errRateLimited": "提供商正在限制请求频率。请稍后再试。",
     "errUnreachable": "无法连接到提供商。",
+    "errModelNotFound": "提供商没有此模型。请检查模型名称。",
     "errBadOutput": "提供商返回了意外的响应。",
     "errNotConfigured": "请先在设置 → AI 中配置 AI 提供商。",
     "errInvalidUrl": "不允许使用此 URL。",

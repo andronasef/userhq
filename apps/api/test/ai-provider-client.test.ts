@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { AiProviderClient, AiProviderError, parseRetryAfter } from "../src/ai/provider-client.js";
+import { AiProviderClient, AiProviderError, parseRetryAfter, withReasoningHeadroom } from "../src/ai/provider-client.js";
 import { OutboundHttp } from "../src/common/outbound-http.js";
 import type { Env } from "../src/env.js";
 import { receiverNetwork } from "./support/webhook-receiver.js";
@@ -32,6 +32,21 @@ describe("AiProviderClient hardening (Plan 10-05)", () => {
   it("maps 401 to provider_auth_failed", async () => {
     fake.setHandler(() => ({ status: 401, json: { error: { message: `bad key ${KEY}` } } }));
     expect(await failure(client.chat(provider(), request))).toMatchObject({ code: "provider_auth_failed" });
+  });
+
+  it("maps 404 to provider_model_not_found and adds reasoning headroom to max_tokens", async () => {
+    fake.requests.length = 0;
+    fake.setHandler(() => ({ status: 404, json: {} }));
+    expect(await failure(client.chat(provider(), request))).toMatchObject({ code: "provider_model_not_found" });
+    expect(fake.requests[0]!.json.max_tokens).toBe(request.maxTokens + 1024);
+    expect([16, 1500, 10_000, 20_000].map(withReasoningHeadroom)).toEqual([1040, 3000, 16_000, 20_000]);
+  });
+
+  it("maps 503 and 529 (overloaded) to provider_rate_limited", async () => {
+    for (const status of [503, 529]) {
+      fake.setHandler(() => ({ status, json: {} }));
+      expect(await failure(client.chat(provider(), request))).toMatchObject({ code: "provider_rate_limited" });
+    }
   });
 
   it("maps 429 with Retry-After seconds, and an HTTP-date converts to seconds", async () => {

@@ -36,6 +36,7 @@ export const AI_ERROR_CODES = [
   "provider_auth_failed",
   "provider_rate_limited",
   "provider_unreachable",
+  "provider_model_not_found",
   "provider_bad_output",
 ] as const;
 export type AiErrorCode = (typeof AI_ERROR_CODES)[number];

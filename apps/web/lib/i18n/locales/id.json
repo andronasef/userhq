@@ -1690,6 +1690,7 @@
     "errAuth": "Penyedia menolak kunci API.",
     "errRateLimited": "Penyedia membatasi laju permintaan. Coba lagi sebentar lagi.",
     "errUnreachable": "Penyedia tidak dapat dijangkau.",
+    "errModelNotFound": "Penyedia tidak memiliki model ini. Periksa nama model.",
     "errBadOutput": "Penyedia mengembalikan respons yang tidak terduga.",
     "errNotConfigured": "Konfigurasikan penyedia AI di Pengaturan → AI terlebih dahulu.",
     "errInvalidUrl": "URL ini tidak diizinkan.",

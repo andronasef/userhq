@@ -1690,6 +1690,7 @@
     "errAuth": "Tinanggihan ng provider ang API key.",
     "errRateLimited": "Nililimitahan ng provider ang mga request. Subukan muli sa ilang sandali.",
     "errUnreachable": "Hindi maabot ang provider.",
+    "errModelNotFound": "Walang ganitong model ang provider. Suriin ang pangalan ng model.",
     "errBadOutput": "Nagbalik ang provider ng hindi inaasahang tugon.",
     "errNotConfigured": "Mag-configure muna ng AI provider sa Mga Setting → AI.",
     "errInvalidUrl": "Hindi pinapayagan ang URL na ito.",

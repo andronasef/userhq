@@ -106,7 +106,7 @@ export class AiProviderService {
       await this.client.chat(provider, {
         messages: [{ role: "user", content: "ping" }],
         temperature: 0,
-        maxTokens: 1,
+        maxTokens: 16,
         json: false,
         deadlineMs: 15_000,
       });

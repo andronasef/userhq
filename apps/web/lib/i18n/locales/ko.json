@@ -1690,6 +1690,7 @@
     "errAuth": "제공업체가 API 키를 거부했습니다.",
     "errRateLimited": "제공업체에서 요청을 제한하고 있습니다. 잠시 후 다시 시도하세요.",
     "errUnreachable": "제공업체에 연결할 수 없습니다.",
+    "errModelNotFound": "제공업체에 이 모델이 없습니다. 모델 이름을 확인하세요.",
     "errBadOutput": "제공업체가 예상치 못한 응답을 반환했습니다.",
     "errNotConfigured": "먼저 설정 → AI에서 AI 제공업체를 구성하세요.",
     "errInvalidUrl": "허용되지 않는 URL입니다.",

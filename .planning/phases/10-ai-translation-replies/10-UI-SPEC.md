@@ -1,10 +1,11 @@
 ---
 phase: "10"
 slug: "ai-translation-replies"
-status: draft
+status: approved
 shadcn_initialized: false
 preset: none
 created: "2026-11-30"
+reviewed_at: "2026-11-30"
 ---
 
 # Phase 10 — UI Design Contract

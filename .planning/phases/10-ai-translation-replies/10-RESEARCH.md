@@ -463,12 +463,12 @@ export const UpdateAiProviderInputSchema = z.object({
 | A6 | `stately` allows one queued job while one is active for the same `singletonKey` (needed for 429 re-send and edit-during-translate) | Pitfall 2 | Re-send returns null → translation waits for sweep (12 h). Verify in queue test |
 | A8 | `AI_SECRETS_KEY` optional (feature reports not configured) rather than required in production | Pattern 4 | Deploy-time surprise either way; owner choice |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Local providers vs SSRF** — recommend env flag A1; planner should treat as owner checkpoint or default it off and document.
-2. **Key rotation of `AI_SECRETS_KEY`** — `v1:` prefix leaves room; rotation tooling out of scope. Losing the key means re-entering provider keys.
-3. **Deleted/merged posts in sweep** — exclude `deleted_at IS NOT NULL` and `merged_into_id IS NOT NULL` rows; comments with `deleted_at` excluded.
-4. **Moderation-hidden content** — translate anyway (admins see it); no public exposure since read paths already filter.
+1. **Local providers vs SSRF** — recommend env flag A1; **RESOLVED:** `AI_ALLOW_PRIVATE_PROVIDER_URLS` env flag, default false; link-local/metadata always blocked (orchestrator default, owner mandated no-questions run).
+2. **Key rotation of `AI_SECRETS_KEY`** — `v1:` prefix leaves room; rotation tooling out of scope. Losing the key means re-entering provider keys. **RESOLVED:** `AI_SECRETS_KEY` optional; absent → `ai_secrets_key_missing` on save and AI reports not configured; rotation deferred.
+3. **Deleted/merged posts in sweep** — exclude `deleted_at IS NOT NULL` and `merged_into_id IS NOT NULL` rows; comments with `deleted_at` excluded. **RESOLVED:** as stated.
+4. **Moderation-hidden content** — translate anyway (admins see it); no public exposure since read paths already filter. **RESOLVED:** as stated.
 
 ## Environment Availability
 

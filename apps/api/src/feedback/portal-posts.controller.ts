@@ -113,6 +113,8 @@ export class PortalPostsController {
   }
 
   @Patch("posts/:number")
+  @UseGuards(UserThrottlerGuard)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @SerializeOptions({ schema: PostCreatedSchema })
   async updatePost(
     @Req() req: any,

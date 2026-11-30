@@ -19,7 +19,7 @@ export function decryptSecret(key: Buffer, envelope: string, aad: string): strin
     const parts = envelope.split(":");
     if (parts.length !== 4 || parts[0] !== "v1") throw new Error(FAILED);
     const [, iv, tag, ct] = parts as [string, string, string, string];
-    const d = createDecipheriv("aes-256-gcm", key, Buffer.from(iv, "base64"));
+    const d = createDecipheriv("aes-256-gcm", key, Buffer.from(iv, "base64"), { authTagLength: 16 });
     d.setAAD(Buffer.from(aad));
     d.setAuthTag(Buffer.from(tag, "base64"));
     return Buffer.concat([d.update(Buffer.from(ct, "base64")), d.final()]).toString("utf8");

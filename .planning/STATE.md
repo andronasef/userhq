@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 10
 current_phase_name: AI Translation & Replies
 status: executing
-stopped_at: Completed 10-03-PLAN.md
-last_updated: "2026-11-30T10:52:57.702Z"
+stopped_at: Completed 10-04-PLAN.md
+last_updated: "2026-11-30T10:58:28.084Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 10 execution started
-state_head: dc3a7f1b26877cd228ecd5c2eb970b31505c5d30
+state_head: 19202bb015e5a329ff4ff478b553636f21a2b48b
 progress:
   total_phases: 7
   completed_phases: 6
   total_plans: 69
-  completed_plans: 61
+  completed_plans: 62
   percent: 86
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-10-01)
 ## Current Position
 
 Phase: 10 (AI Translation & Replies) — EXECUTING
-Plan: 4 of 11
+Plan: 5 of 11
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 10 execution started
 
@@ -108,6 +108,7 @@ Progress: [█████████░] 86% of Phase 1-6; Phase 07 queued
 | Phase 10 P01 | 35min | 3 tasks | 20 files |
 | Phase 10 P02 | 12min | 2 tasks | 15 files |
 | Phase 10 P03 | 25 min | 2 tasks | 15 files |
+| Phase 10 P04 | 25min | 3 tasks | 15 files |
 
 ## Accumulated Context
 
@@ -126,6 +127,8 @@ Recent decisions affecting current work:
 - [Phase 10]: Migration 0028 hand-reordered: posts.search drop/add after posts.translations, posts_search_gin appended
 - [Phase 10]: 10-02: email/push catalog keys are label-only; plan 04 composes 'label: url' so English stays byte-identical
 - [Phase 10]: 10-03: ai-translate queue uses stately policy with id-only payloads, enqueued after commit; comment edits re-enqueue; viewer locale for UGC is not filtered by enabledLocales
+- [Phase 10]: Email URLs/slugs keep original title; only displayed title and comment text use current translations (10-04)
+- [Phase 10]: English email keeps bare <html>; lang/dir only for non-English locales (10-04)
 
 ### Pending Todos
 
@@ -169,6 +172,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T10:52:57.597Z
-Stopped at: Completed 10-03-PLAN.md
+Last session: 2026-11-30T10:58:27.974Z
+Stopped at: Completed 10-04-PLAN.md
 Resume file: None

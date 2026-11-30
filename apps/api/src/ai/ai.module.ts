@@ -5,11 +5,13 @@ import { AiQueueService } from "./queue.service.js";
 import { AiProviderService } from "./ai-provider.service.js";
 import { TenantGuard } from "../tenancy/tenant.guard.js";
 import { AiSettingsController } from "./ai-settings.controller.js";
+import { AiAssistController } from "./ai-assist.controller.js";
+import { AiAssistService } from "./ai-assist.service.js";
 
 // DB, ENV and OutboundHttp come from the global AppModule.
 @Module({
-  controllers: [AiSettingsController],
-  providers: [TenantGuard, AiProviderClient, AiProviderService, AiTranslationService, AiQueueService],
+  controllers: [AiSettingsController, AiAssistController],
+  providers: [TenantGuard, AiProviderClient, AiProviderService, AiAssistService, AiTranslationService, AiQueueService],
   exports: [AiProviderClient, AiProviderService, AiTranslationService, AiQueueService],
 })
 export class AiModule {}

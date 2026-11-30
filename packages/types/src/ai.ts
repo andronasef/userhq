@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { COMMENT_BODY_MAX } from "./feedback.js";
 
 /** Workspace AI provider settings as the browser sees them: the key is only ever a mask. */
 export const AiProviderSettingsSchema = z.object({
@@ -39,3 +40,20 @@ export const AiTestConnectionResultSchema = z.object({
   lastTestedAt: z.iso.datetime().nullable(),
 });
 export type AiTestConnectionResult = z.infer<typeof AiTestConnectionResultSchema>;
+
+/** Write with AI (D-13): notes in, a draft reply out. The API never creates the comment (D-14). */
+export const AI_REPLY_NOTES_MAX = 4000;
+export const AiReplyInputSchema = z
+  .object({
+    postNumber: z.number().int().positive(),
+    parentCommentId: z.uuid().optional(),
+    notes: z.string().trim().min(1).max(AI_REPLY_NOTES_MAX),
+  })
+  .strict();
+export type AiReplyInput = z.infer<typeof AiReplyInputSchema>;
+
+export const AiReplyResultSchema = z.object({
+  body: z.string().max(COMMENT_BODY_MAX),
+  locale: z.string(),
+});
+export type AiReplyResult = z.infer<typeof AiReplyResultSchema>;

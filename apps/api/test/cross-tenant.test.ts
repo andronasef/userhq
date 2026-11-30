@@ -365,6 +365,10 @@ const CROSS_TENANT_ROUTES: Record<
   "POST /workspaces/:ws/ai/test": (s) => ({
     url: `/api/v1/workspaces/${s.b.slug}/ai/test`,
   }),
+  "POST /workspaces/:ws/products/:product/ai/reply": (s) => ({
+    url: `/api/v1/workspaces/${s.b.slug}/products/${s.b.productSlug}/ai/reply`,
+    body: { postNumber: 1, notes: "thanks, fixed in the next release" },
+  }),
   "GET /workspaces/:ws/webhooks": (s) => ({
     url: `/api/v1/workspaces/${s.b.slug}/webhooks`,
   }),

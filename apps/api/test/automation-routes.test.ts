@@ -39,6 +39,7 @@ const SESSION_ONLY_CONTROLLERS: Record<string, string> = {
   WorkspaceController: "workspace settings and deletion",
   PushFollowController: "a person's own browser push subscription",
   AiSettingsController: "credentials: a key must never read or replace the AI provider key",
+  AiAssistController: "interactive admin assist that spends the workspace's provider credit",
 };
 // Handler exceptions inside otherwise scoped controllers: "Controller.handler".
 const SESSION_ONLY_HANDLERS: Record<string, string> = {

@@ -100,6 +100,10 @@ export const API_ERROR_CODES = [
   "badge_conflict",
   "badge_user_not_member",
   "ai_secrets_key_missing",
+  "ai_not_configured",
+  "ai_provider_error",
+  "ai_rate_limited",
+  "ai_bad_output",
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

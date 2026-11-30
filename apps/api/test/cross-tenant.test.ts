@@ -352,6 +352,19 @@ const CROSS_TENANT_ROUTES: Record<
     url: `/api/v1/workspaces/${s.b.slug}/api-keys/${s.b.apiKeyId}`,
   }),
   // Webhooks
+  "GET /workspaces/:ws/ai": (s) => ({
+    url: `/api/v1/workspaces/${s.b.slug}/ai`,
+  }),
+  "PUT /workspaces/:ws/ai": (s) => ({
+    url: `/api/v1/workspaces/${s.b.slug}/ai`,
+    body: { baseUrl: "https://api.example.test/v1", model: "m", apiKey: "sk-test-1234" },
+  }),
+  "DELETE /workspaces/:ws/ai": (s) => ({
+    url: `/api/v1/workspaces/${s.b.slug}/ai`,
+  }),
+  "POST /workspaces/:ws/ai/test": (s) => ({
+    url: `/api/v1/workspaces/${s.b.slug}/ai/test`,
+  }),
   "GET /workspaces/:ws/webhooks": (s) => ({
     url: `/api/v1/workspaces/${s.b.slug}/webhooks`,
   }),

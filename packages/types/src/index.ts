@@ -17,6 +17,7 @@ export * from "./export.js";
 export * from "./webhooks.js";
 export * from "./push.js";
 export * from "./i18n.js";
+export * from "./ai.js";
 
 export const API_ERROR_CODES = [
   "unauthorized",
@@ -98,6 +99,7 @@ export const API_ERROR_CODES = [
   "badge_rule_invalid",
   "badge_conflict",
   "badge_user_not_member",
+  "ai_secrets_key_missing",
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

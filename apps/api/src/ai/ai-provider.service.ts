@@ -1,0 +1,123 @@
+import { Inject, Injectable } from "@nestjs/common";
+import { eq } from "drizzle-orm";
+import { DB, type Db, workspaceAiProviders } from "@userhq/db";
+import type { AiProviderSettings, AiTestConnectionResult, UpdateAiProviderInput } from "@userhq/types";
+import { ApiException } from "../common/api-error.filter.js";
+import { ENV, type Env } from "../env.js";
+import { decryptSecret, encryptSecret, secretsKeyFromEnv } from "./secrets.js";
+import { AiProviderClient, AiProviderError, type AiProvider } from "./provider-client.js";
+
+/**
+ * Workspace AI provider settings. The key is encrypted with AAD = workspaceId and leaves this class only
+ * through loadRuntime (in-process callers); every browser-facing method returns the mask built from last4.
+ */
+@Injectable()
+export class AiProviderService {
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    @Inject(ENV) private readonly env: Env,
+    private readonly client: AiProviderClient,
+  ) {}
+
+  async getSettings(workspaceId: string): Promise<AiProviderSettings> {
+    const [row] = await this.db
+      .select({
+        baseUrl: workspaceAiProviders.baseUrl,
+        model: workspaceAiProviders.model,
+        apiKeyLast4: workspaceAiProviders.apiKeyLast4,
+        lastTestedAt: workspaceAiProviders.lastTestedAt,
+      })
+      .from(workspaceAiProviders)
+      .where(eq(workspaceAiProviders.workspaceId, workspaceId))
+      .limit(1);
+    const secretsKeyConfigured = secretsKeyFromEnv(this.env) !== null;
+    if (!row) {
+      return { configured: false, baseUrl: null, model: null, apiKeyMask: null, lastTestedAt: null, secretsKeyConfigured };
+    }
+    return {
+      configured: secretsKeyConfigured,
+      baseUrl: row.baseUrl,
+      model: row.model,
+      apiKeyMask: `…${row.apiKeyLast4}`,
+      lastTestedAt: row.lastTestedAt?.toISOString() ?? null,
+      secretsKeyConfigured,
+    };
+  }
+
+  async saveSettings(workspaceId: string, input: UpdateAiProviderInput): Promise<AiProviderSettings> {
+    const secretsKey = secretsKeyFromEnv(this.env);
+    if (!secretsKey) {
+      throw new ApiException("ai_secrets_key_missing", 409, "The server has no AI_SECRETS_KEY, so a provider key cannot be stored.");
+    }
+    await this.client.validateProviderUrl(input.baseUrl);
+
+    let key: { apiKeyCiphertext: string; apiKeyLast4: string };
+    if (input.apiKey !== undefined) {
+      key = { apiKeyCiphertext: encryptSecret(secretsKey, input.apiKey, workspaceId), apiKeyLast4: input.apiKey.slice(-4) };
+    } else {
+      const [existing] = await this.db
+        .select({ apiKeyCiphertext: workspaceAiProviders.apiKeyCiphertext, apiKeyLast4: workspaceAiProviders.apiKeyLast4 })
+        .from(workspaceAiProviders)
+        .where(eq(workspaceAiProviders.workspaceId, workspaceId))
+        .limit(1);
+      if (!existing) throw new ApiException("validation_failed", 400, "An API key is required.");
+      key = existing;
+    }
+
+    const values = { baseUrl: input.baseUrl, model: input.model, ...key, lastTestedAt: null, updatedAt: new Date() };
+    await this.db
+      .insert(workspaceAiProviders)
+      .values({ workspaceId, ...values })
+      .onConflictDoUpdate({ target: workspaceAiProviders.workspaceId, set: values });
+    return this.getSettings(workspaceId);
+  }
+
+  /** Stored translations stay (D-12); only the credentials go. */
+  async removeSettings(workspaceId: string): Promise<void> {
+    await this.db.delete(workspaceAiProviders).where(eq(workspaceAiProviders.workspaceId, workspaceId));
+  }
+
+  async testConnection(workspaceId: string): Promise<AiTestConnectionResult> {
+    const provider = await this.loadRuntime(workspaceId);
+    if (!provider) {
+      const code = secretsKeyFromEnv(this.env) ? "ai_not_configured" : "ai_secrets_key_missing";
+      return { ok: false, code, lastTestedAt: null };
+    }
+    try {
+      await this.client.chat(provider, {
+        messages: [{ role: "user", content: "ping" }],
+        temperature: 0,
+        maxTokens: 1,
+        json: false,
+        deadlineMs: 15_000,
+      });
+    } catch (e) {
+      if (e instanceof AiProviderError) return { ok: false, code: e.code, lastTestedAt: (await this.getSettings(workspaceId)).lastTestedAt };
+      throw e;
+    }
+    const lastTestedAt = new Date();
+    await this.db.update(workspaceAiProviders).set({ lastTestedAt }).where(eq(workspaceAiProviders.workspaceId, workspaceId));
+    return { ok: true, code: null, lastTestedAt: lastTestedAt.toISOString() };
+  }
+
+  /** In-process only, never serialized. Null when there is no row, no master key, or the ciphertext no longer opens. */
+  async loadRuntime(workspaceId: string): Promise<AiProvider | null> {
+    const secretsKey = secretsKeyFromEnv(this.env);
+    if (!secretsKey) return null;
+    const [row] = await this.db
+      .select({
+        baseUrl: workspaceAiProviders.baseUrl,
+        model: workspaceAiProviders.model,
+        apiKeyCiphertext: workspaceAiProviders.apiKeyCiphertext,
+      })
+      .from(workspaceAiProviders)
+      .where(eq(workspaceAiProviders.workspaceId, workspaceId))
+      .limit(1);
+    if (!row) return null;
+    try {
+      return { baseUrl: row.baseUrl, model: row.model, apiKey: decryptSecret(secretsKey, row.apiKeyCiphertext, workspaceId) };
+    } catch {
+      return null;
+    }
+  }
+}

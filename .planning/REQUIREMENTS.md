@@ -347,3 +347,24 @@ Pending phase-6 requirements, appended 2026-11-05. Prior requirements, traceabil
 | CAP-07 | 6 | 06-06, 06-10 | Complete |
 | CAP-08 | 6 | 06-01, 06-02, 06-03, 06-04, 06-05, 06-06, 06-07, 06-08, 06-09, 06-10 | Complete |
 | CAP-09 | 6 | 06-01, 06-03, 06-04, 06-06 | Complete |
+
+## Expansion: AI Translation & Replies
+
+Phase-10 requirements, appended 2026-11-30 after a grill session with the owner.
+
+- [ ] **AIT-01:** Each workspace configures one OpenAI-compatible provider (base URL, API key, model) with a connection test. The key is stored encrypted at rest (AES-256-GCM, master key from ENV), never in ENV itself, and never returned to the browser (masked only).
+- [ ] **AIT-02:** Each product has two independent switches, "AI translation" and "AI replies", on by default once the workspace provider is configured.
+- [ ] **AIT-03:** New and edited posts (title, description) and comments, including admin replies, are queued for translation in a durable Postgres-backed job queue. Workers throttle per workspace, honor 429/Retry-After, and retry with backoff, so a provider failure never blocks a user action.
+- [ ] **AIT-04:** The model detects the source language (any language) and translates by meaning, not literally, into every platform-supported UI locale (all 13), whether or not that locale is enabled for the product.
+- [ ] **AIT-05:** A reconciliation sweep (every 12 hours) re-queues content whose translations are missing or stale (source-text hash changed). The same sweep backfills content created before the feature, throttled.
+- [ ] **AIT-06:** Portal visitors and dashboard admins see posts and comments in their current locale, with "Translated from X · Show original". The original shows until translation is ready.
+- [ ] **AIT-07:** Admins see a notice when content was written in a language outside the product's enabled locales.
+- [ ] **AIT-08:** "Write with AI" in the admin reply composer turns the admin's notes (any language or style) into a reply in the language of the comment or post being answered, with post/comment context. It fills the composer for review and never auto-posts.
+- [ ] **AIT-09:** "Translate with AI" in the changelog, FAQ and roadmap editors fills the locale tabs the admin selects from the source locale as drafts for review. It never overwrites a manual translation without the admin choosing it, and never sends internal roadmap fields.
+- [ ] **AIT-10:** Users have a stored language preference in account settings (synced with the UI locale cookie). Emails and push notifications are sent in that language, with comment/post content shown in its translation.
+- [ ] **AIT-11:** Search finds posts and FAQ content by their original text or any stored translation.
+- [ ] **AIT-12:** Tenant isolation, key-secrecy (no key in any response or log), public-response privacy and queue retry/staleness tests cover the feature.
+
+| Requirement | Phase | Status |
+|---|---|---|
+| AIT-01 … AIT-12 | 10 | Pending |

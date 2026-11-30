@@ -100,5 +100,12 @@
   "graphify": {
     "enabled": false,
     "auto_update": false
+  },
+  "models": {
+    "planning": "opus",
+    "discuss": "opus",
+    "research": "opus",
+    "execution": "sonnet",
+    "verification": "opus"
   }
 }

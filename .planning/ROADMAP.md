@@ -27,6 +27,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4: Dual-Layer Roadmap & Closing the Loop** - Private Kanban, a public roadmap that can't leak internal fields, linked-post status sync, in-app notifications, and My activity
 - [x] **Phase 5: Changelog & FAQ** - Rich-text release notes with WebP images, tags, drafts, and permalinks; a searchable FAQ that links to the feedback board
 - [x] **Phase 6: Product Feature Controls** - Owners/admins switch Board, Roadmap, Changelog and FAQ on or off per product; disabled modules vanish publicly (navigation, URLs, API, notifications) while content and admin management survive
+- [ ] **Phase 10: AI Translation & Replies** - Per-workspace OpenAI-compatible AI: queued auto-translation of posts/comments into all 13 locales with a 12h reconciliation sweep and backfill, AI replies in the commenter's language, AI-assisted changelog/FAQ/roadmap translation, per-user language for email/push, and search across translations
 
 ## Phase Details
 
@@ -394,3 +395,23 @@ Phases run in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phase 5 can start 
 | 4. Dual-Layer Roadmap & Closing the Loop | 5/5 | Complete | 2026-10-11 |
 | 5. Changelog & FAQ | 5/5 | Complete | 2026-10-12 |
 | 6. Product Feature Controls | 10/10 | Complete | 2026-11-05 |
+
+### Phase 10: AI Translation & Replies
+
+**Goal:** As a workspace admin, I want to plug in my own OpenAI-compatible model so that everyone — customers and my team — reads feedback in their own language, and I can reply to anyone in theirs.
+**Depends on:** Phase 6
+**Requirements**: AIT-01, AIT-02, AIT-03, AIT-04, AIT-05, AIT-06, AIT-07, AIT-08, AIT-09, AIT-10, AIT-11, AIT-12
+**Success Criteria** (what must be TRUE):
+
+  1. An owner/admin saves base URL, key and model per workspace, tests the connection, and never sees the key again (masked); the key is encrypted in the DB with an ENV master key and appears in no response or log.
+  2. Each product has independent "AI translation" and "AI replies" switches, on by default when the workspace provider exists.
+  3. A post or comment in any language is queued on create/edit, translated by meaning into all 13 platform locales, and shown to each portal visitor and admin in their locale with "Translated from X · Show original"; admins see a notice when the source language is not enabled for the product.
+  4. Provider errors, 429s and outages never block posting; jobs retry with backoff under a per-workspace throttle, and a 12-hour sweep re-queues missing or stale (edited) translations and backfills old content.
+  5. "Write with AI" turns an admin's notes into a reply in the recipient's language and fills the composer for review — never auto-posts.
+  6. "Translate with AI" in changelog, FAQ and roadmap editors fills admin-selected locale tabs as drafts, never touching internal roadmap fields.
+  7. Users set a stored language in account settings; emails and push arrive in that language with translated content.
+  8. Search matches original text and translations; tenant-isolation, key-secrecy, public-privacy and queue retry/staleness tests pass.
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 10 to break down)

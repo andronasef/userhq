@@ -19,12 +19,19 @@ export const MAX_RATE_LIMITED_RESENDS = 10;
 const MIN_RATE_LIMIT_DELAY_SECONDS = 30;
 const SWEEP_CRON = "0 */12 * * *";
 const SWEEP_LIMIT_PER_WORKSPACE = 500;
+/**
+ * A job runs its provider calls one after another: at most 7 for the longest content (about 5,100 characters,
+ * 2 locales per call) plus 1 for locales the provider left out, each bounded by the 150 s deadline, so 8 x 150 s =
+ * 1200 s. Expiring earlier would let pg-boss retry a job whose original is still running and spending tokens.
+ * test/ai-translation-budget.test.ts keeps this in step with the planner.
+ */
+export const TRANSLATE_JOB_EXPIRE_SECONDS = 1800;
 const TRANSLATE_QUEUE_OPTIONS = {
   retryLimit: 8,
   retryDelay: 30,
   retryBackoff: true,
   retryDelayMax: 3600,
-  expireInSeconds: 300,
+  expireInSeconds: TRANSLATE_JOB_EXPIRE_SECONDS,
   deleteAfterSeconds: 7 * 86400,
 };
 

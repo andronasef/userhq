@@ -16,9 +16,32 @@ type Kind = "comment" | "post";
 type Entry = Record<string, string | null>;
 type Usage = { promptTokens: number; completionTokens: number };
 
-/** Above this many characters the 13 targets are split over 3 calls (D-06). */
-const CHUNK_CHARS = 1500;
-const CHUNK_SIZES = [5, 4, 4];
+/** Output tokens one call is planned to produce. Longer content splits its targets over more calls (D-06). */
+const CALL_TOKEN_BUDGET = 5000;
+/** A call gets this plus 20 ms per requested output token (about 50 tokens/s), capped. */
+const BASE_DEADLINE_MS = 30_000;
+const MAX_DEADLINE_MS = 150_000;
+
+/** max_tokens for translating `textLength` characters into `targets` languages (JSON overhead per locale included). */
+export const translationMaxTokens = (textLength: number, targets: number): number =>
+  Math.min(16_000, Math.ceil((textLength * targets * 1.3) / 3) + 40 * targets + 200);
+
+/** Deadline that a call of `maxTokens` can plausibly meet on a mid-tier hosted or a local model. */
+export const translationDeadlineMs = (maxTokens: number): number => Math.min(MAX_DEADLINE_MS, BASE_DEADLINE_MS + maxTokens * 20);
+
+/** Splits the targets into evenly sized calls that each fit CALL_TOKEN_BUDGET (at least one locale per call). */
+export function planTranslationCalls(all: readonly string[], textLength: number): string[][] {
+  const perLocale = translationMaxTokens(textLength, 1) - 200;
+  const perCall = Math.max(1, Math.floor((CALL_TOKEN_BUDGET - 200) / perLocale));
+  const calls = Math.ceil(all.length / perCall);
+  const groups: string[][] = [];
+  let at = 0;
+  for (let i = 0; i < calls; i++) {
+    const n = Math.floor(all.length / calls) + (i < all.length % calls ? 1 : 0);
+    groups.push(all.slice(at, (at += n)));
+  }
+  return groups;
+}
 
 interface Loaded {
   workspaceId: string;
@@ -145,11 +168,13 @@ export class AiTranslationService {
 
       // One valid entry per requested locale, or nothing for it. Returns the detected source locale.
       const ask = async (targets: string[]): Promise<string> => {
+        const maxTokens = translationMaxTokens(text.length, targets.length);
         const res = await this.client.chat(provider, {
           messages: buildTranslationMessages(kind, row.fields, targets),
           temperature: 0.2,
           // Per-locale JSON overhead keeps tiny inputs from being cut off mid-object.
-          maxTokens: Math.min(16_000, Math.ceil((text.length * targets.length * 1.3) / 3) + 40 * targets.length + 200),
+          maxTokens,
+          deadlineMs: translationDeadlineMs(maxTokens),
           json: true,
         });
         if (res.usage) {
@@ -175,12 +200,7 @@ export class AiTranslationService {
       };
 
       const all: string[] = [...SUPPORTED_LOCALES];
-      const groups: string[][] = [];
-      if (text.length <= CHUNK_CHARS) groups.push(all);
-      else {
-        let at = 0;
-        for (const n of CHUNK_SIZES) groups.push(all.slice(at, (at += n)));
-      }
+      const groups = planTranslationCalls(all, text.length);
 
       // The first call's detected source locale is authoritative; later groups drop it from their targets.
       let source: string | null | undefined;

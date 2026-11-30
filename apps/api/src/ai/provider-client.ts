@@ -91,9 +91,14 @@ export class AiProviderClient {
   }
 
   async chat(provider: AiProvider, request: ChatRequest): Promise<ChatResult> {
+    const startedAt = Date.now();
     let res = await this.send(provider, request, !!request.json);
-    // Some OpenAI-compatible servers reject response_format with 400: retry once without it.
-    if (res.statusCode === 400 && request.json) res = await this.send(provider, request, false);
+    // Some OpenAI-compatible servers reject response_format with 400: retry once without it, inside the same
+    // overall deadline so one chat() never takes twice as long as its budget.
+    if (res.statusCode === 400 && request.json) {
+      const left = (request.deadlineMs ?? DEFAULT_DEADLINE_MS) - (Date.now() - startedAt);
+      res = await this.send(provider, { ...request, deadlineMs: Math.max(1_000, left) }, false);
+    }
     if (res.statusCode === 401 || res.statusCode === 403) throw new AiProviderError("provider_auth_failed");
     if (res.statusCode === 429) throw new AiProviderError("provider_rate_limited", parseRetryAfter(res.headers?.["retry-after"]));
     if (res.statusCode < 200 || res.statusCode >= 300) throw new AiProviderError("provider_unreachable");

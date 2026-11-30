@@ -41,6 +41,8 @@ import {
   type PostViewer,
   type MergeResult,
   ADMIN_PAGE_SIZE,
+  DEFAULT_LOCALE,
+  type SupportedLocale,
   postSlug,
 } from "@userhq/types";
 import { ApiException } from "../common/api-error.filter.js";
@@ -53,7 +55,8 @@ import {
 } from "../auth/principal.js";
 import { prefixTsQuery, postSearchMatch, postSearchRank } from "./search.js";
 import { encodeBoardCursor, decodeBoardCursor } from "./cursor.js";
-import { loadTimeline } from "./posts.service.js";
+import { loadTimeline, currentPostTranslation, toPostTranslation, adminAiView } from "./posts.service.js";
+import { AiProviderService } from "../ai/ai-provider.service.js";
 import { CommentsService } from "./comments.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import { enqueueWebhookEvent } from "../webhooks/outbox.js";
@@ -67,6 +70,7 @@ export class ModerationService {
     @Optional() private readonly commentsService?: CommentsService,
     @Optional() private readonly notificationsService?: NotificationsService,
     @Optional() private readonly pushService?: PushService,
+    @Optional() private readonly aiProvider?: AiProviderService,
   ) {}
 
   async changeStatus(
@@ -271,6 +275,7 @@ export class ModerationService {
   async listAdminPosts(
     tenant: { workspaceId: string; productId: string },
     query?: AdminBoardQuery,
+    viewerLocale: SupportedLocale = DEFAULT_LOCALE,
   ): Promise<AdminPostPage> {
     const statusWhere =
       query?.status === "all" || !query?.status
@@ -308,6 +313,8 @@ export class ModerationService {
         title: posts.title,
         voteCount: posts.voteCount,
         createdAt: posts.createdAt,
+        sourceLocale: posts.sourceLocale,
+        translation: currentPostTranslation(viewerLocale),
         statusId: statuses.id,
         statusName: statuses.name,
         statusColor: statuses.color,
@@ -366,6 +373,8 @@ export class ModerationService {
         createdAt: r.createdAt.toISOString(),
         deviceInfo: r.deviceInfo ?? null,
         source: adminKeySource(r.createdByApiKeyId, r.apiKeyName),
+        sourceLocale: r.sourceLocale,
+        translation: toPostTranslation(r.translation, viewerLocale),
       })),
       nextCursor,
     };
@@ -375,6 +384,7 @@ export class ModerationService {
     tenant: { workspaceId: string; productId: string },
     viewer: { id: string },
     postNumber: number,
+    viewerLocale: SupportedLocale = DEFAULT_LOCALE,
   ): Promise<AdminPostDetail> {
     const [row] = await this.db
       .select({
@@ -391,6 +401,8 @@ export class ModerationService {
         deletedAt: posts.deletedAt,
         mergedIntoId: posts.mergedIntoId,
         deviceInfo: posts.deviceInfo,
+        sourceLocale: posts.sourceLocale,
+        translation: currentPostTranslation(viewerLocale),
         statusId: statuses.id,
         statusName: statuses.name,
         statusColor: statuses.color,
@@ -508,6 +520,7 @@ export class ModerationService {
       commentEmailsOn: emailEnabled() && (viewerUser[0]?.commentEmails ?? true),
       canEdit: true,
       canDelete: true,
+      ...(await adminAiView(this.db, this.aiProvider, tenant.workspaceId, tenant.productId)),
     };
 
     const timeline = await loadTimeline(
@@ -515,6 +528,8 @@ export class ModerationService {
       row.id,
       { userId: viewer.id, isAdmin: true },
       this.commentsService,
+      undefined,
+      viewerLocale,
     );
 
     return {
@@ -547,6 +562,8 @@ export class ModerationService {
           : null,
         deviceInfo: row.deviceInfo ?? null,
         source: keySource(row.createdByApiKeyId, row.apiKeyName),
+        sourceLocale: row.sourceLocale,
+        translation: toPostTranslation(row.translation, viewerLocale),
       },
       deleted: row.deletedAt !== null,
       timeline,

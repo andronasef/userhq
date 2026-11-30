@@ -60,7 +60,7 @@ export class PortalPostsController {
   ): Promise<PublicBoardPage> {
     const portal = req.portal;
     const viewerId = req.user?.id ?? null;
-    return this.postsService.listBoard(portal, viewerId, query);
+    return this.postsService.listBoard(portal, viewerId, query, resolveViewerLocale(req));
   }
 
   @Get("posts/:number")

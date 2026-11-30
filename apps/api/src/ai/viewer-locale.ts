@@ -10,13 +10,14 @@ function parse(raw: string | null | undefined): SupportedLocale | null {
 }
 
 /**
- * Locale for reading user content (posts, comments). Same order as the web resolver, but deliberately not
- * filtered by the product's enabledLocales (D-05): a reader gets their own language even if the product UI has
- * not enabled it.
+ * Locale for reading user content (posts, comments): ?lang, the locale cookie, the signed-in user's stored
+ * language (D-16), then Accept-Language. Deliberately not filtered by the product's enabledLocales (D-05): a reader
+ * gets their own language even if the product UI has not enabled it.
  */
 export function resolveViewerLocale(req: {
   query?: Record<string, unknown>;
   headers?: { cookie?: string; "accept-language"?: string };
+  user?: { locale?: string | null } | null;
 }): SupportedLocale {
   const lang = req.query?.lang;
   const fromQuery = parse(typeof lang === "string" ? lang : null);
@@ -31,6 +32,9 @@ export function resolveViewerLocale(req: {
   }
   const fromCookie = parse(decoded);
   if (fromCookie) return fromCookie;
+
+  const fromAccount = parse(req.user?.locale);
+  if (fromAccount) return fromAccount;
 
   const tags = (req.headers?.["accept-language"] ?? "")
     .split(",")

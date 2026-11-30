@@ -62,13 +62,14 @@ export async function generateMetadata({
   const fallbackDesc =
     p.tagline ?? dict.board.feedbackSubtitle.replace("{name}", p.name);
 
-  const metaDesc = excerpt(post.description, fallbackDesc);
+  const title = post.translation?.title ?? post.title;
+  const metaDesc = excerpt(post.translation?.description ?? post.description, fallbackDesc);
 
   return {
-    title: `${post.title} · ${p.name}`,
+    title: `${title} · ${p.name}`,
     description: metaDesc,
     openGraph: {
-      title: post.title,
+      title,
       description: metaDesc,
     },
     alternates: {
@@ -146,7 +147,7 @@ export default async function PostPage({
           ws={ws}
           product={product}
           number={post.number}
-          title={post.title}
+          title={post.translation?.title ?? post.title}
           voteCount={post.voteCount}
           voted={viewer.voted}
           signedIn={viewer.signedIn}

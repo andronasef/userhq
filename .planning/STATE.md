@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 07
-current_phase_name: appearance
-status: planning
-stopped_at: Phase 06 complete; starting Phase 07 Appearance (dark mode)
-last_updated: "2026-11-29T15:26:51.026Z"
-last_activity: 2026-11-10
-last_activity_desc: Merging localization admin and user badging branches into main (261110-1ar)
-state_head: 35c9e1afef69305395e4857b9473af220d63bd1f
+current_phase: 10
+current_phase_name: AI Translation & Replies
+status: executing
+stopped_at: Completed 10-01-PLAN.md
+last_updated: "2026-11-30T10:41:56.841Z"
+last_activity: 2026-11-30
+last_activity_desc: Phase 10 execution started
+state_head: 03915ce4ed984f5e9391fff5b506e84ad9bbcf4a
 progress:
   total_phases: 7
   completed_phases: 6
-  total_plans: 58
-  completed_plans: 58
-  percent: 100
+  total_plans: 69
+  completed_plans: 59
+  percent: 86
 ---
 
 # Project State
@@ -23,16 +23,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-01)
 
 **Core value:** An admin can see what their users actually want, ranked by demand, and close the loop publicly — feedback in, roadmap out, changelog shipped.
-**Current focus:** Phase 07 — Appearance (Light, Dark, System preferences across portal and dashboard)
+**Current focus:** Phase 10 — AI Translation & Replies
 
 ## Current Position
 
-Phase: 07 (appearance) — PLANNING
-Plan: 0 of TBD complete
-Status: Phase 06 verified and closed; starting Phase 07 Appearance
-Last activity: 2026-11-29 - Completed quick task 261129-o1p: Fix stale web push subscription after VAPID key change; make admin dashboard an installable PWA
+Phase: 10 (AI Translation & Replies) — EXECUTING
+Plan: 2 of 11
+Status: Ready to execute
+Last activity: 2026-11-30 — Phase 10 execution started
 
-Progress: [██████████] 100% of Phase 1-6; Phase 07 queued
+Progress: [█████████░] 86% of Phase 1-6; Phase 07 queued
 
 ## Performance Metrics
 
@@ -105,6 +105,7 @@ Progress: [██████████] 100% of Phase 1-6; Phase 07 queued
 | Phase 05 P03 | 8 min | 2 tasks | 8 files |
 | Phase 05 P04 | 12 min | 2 tasks | 13 files |
 | Phase 05 P05 | 8 min | 2 tasks | 15 files |
+| Phase 10 P01 | 35min | 3 tasks | 20 files |
 
 ## Accumulated Context
 
@@ -119,6 +120,8 @@ Recent decisions affecting current work:
 - [Auth]: Better Auth inside NestJS with origin check, CSRF defense, and session persistence.
 - [Uploads]: 2 MB max, magic byte validation, WebP conversion, persistent Docker volume.
 - [Phase 05]: Tiptap rich-text AST persisted in `jsonb` with zero dangerouslySetInnerHTML; protocol allowlisting on links and images; LexoRank fractional ordering for FAQ categories and questions; connected timeline UI with inline "Read more" accordion; instant 0ms client-side search with ReDoS-safe regex highlighting.
+- [Phase 10]: AI_SECRETS_KEY optional (base64, exactly 32 bytes); AES-256-GCM v1 envelope with workspaceId AAD
+- [Phase 10]: Migration 0028 hand-reordered: posts.search drop/add after posts.translations, posts_search_gin appended
 
 ### Pending Todos
 
@@ -162,6 +165,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-05T08:29:55.996Z
-Stopped at: Phase 6 plan 06-04; cross-tenant route coverage fix and remaining module gates
-Resume file: .planning/phases/06-product-feature-controls/06-PLAN-CHECK.md
+Last session: 2026-11-30T10:41:56.734Z
+Stopped at: Completed 10-01-PLAN.md
+Resume file: None

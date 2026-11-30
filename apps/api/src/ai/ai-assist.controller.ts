@@ -9,7 +9,16 @@ import {
   UseInterceptors,
 } from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
-import { AiReplyInputSchema, AiReplyResultSchema, type AiReplyInput, type AiReplyResult } from "@userhq/types";
+import {
+  AiEntryTranslateInputSchema,
+  AiEntryTranslateResultSchema,
+  AiReplyInputSchema,
+  AiReplyResultSchema,
+  type AiEntryTranslateInput,
+  type AiEntryTranslateResult,
+  type AiReplyInput,
+  type AiReplyResult,
+} from "@userhq/types";
 import { ApiException } from "../common/api-error.filter.js";
 import { TenantGuard, type Tenant } from "../tenancy/tenant.guard.js";
 import { CurrentTenant } from "../tenancy/current-tenant.decorator.js";
@@ -35,5 +44,17 @@ export class AiAssistController {
   @SerializeOptions({ schema: AiReplyResultSchema })
   reply(@CurrentTenant() tenant: Tenant, @Body({ schema: AiReplyInputSchema }) input: AiReplyInput): Promise<AiReplyResult> {
     return this.assist.draftReply(tenant.workspaceId, productOf(tenant), input);
+  }
+
+  @Post("translate-entry")
+  @HttpCode(200)
+  @UseGuards(UserThrottlerGuard)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @SerializeOptions({ schema: AiEntryTranslateResultSchema })
+  translateEntry(
+    @CurrentTenant() tenant: Tenant,
+    @Body({ schema: AiEntryTranslateInputSchema }) input: AiEntryTranslateInput,
+  ): Promise<AiEntryTranslateResult> {
+    return this.assist.translateEntry(tenant.workspaceId, productOf(tenant), input);
   }
 }

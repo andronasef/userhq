@@ -1,5 +1,10 @@
 import { z } from "zod";
+import { CHANGELOG_TITLE_MAX, ChangelogTranslationSchema } from "./changelog.js";
 import { COMMENT_BODY_MAX } from "./feedback.js";
+import { FAQ_QUESTION_MAX, FaqTranslationSchema } from "./faq.js";
+import { SupportedLocaleSchema } from "./i18n.js";
+import { RichTextDocSchema } from "./rich-text.js";
+import { ROADMAP_DESC_MAX, ROADMAP_TITLE_MAX, RoadmapTranslationSchema } from "./roadmap.js";
 
 /** Workspace AI provider settings as the browser sees them: the key is only ever a mask. */
 export const AiProviderSettingsSchema = z.object({
@@ -57,3 +62,56 @@ export const AiReplyResultSchema = z.object({
   locale: z.string(),
 });
 export type AiReplyResult = z.infer<typeof AiReplyResultSchema>;
+
+/**
+ * Translate with AI (D-15): the client sends only the entry's visible text. Every member is strict, and the
+ * roadmap member carries only the two public fields, so an id, internal title, notes or assignee cannot be
+ * sent, let alone reach the provider.
+ */
+const entryLocales = { sourceLocale: SupportedLocaleSchema, targetLocale: SupportedLocaleSchema };
+export const AiEntryTranslateInputSchema = z.discriminatedUnion("kind", [
+  z
+    .object({
+      kind: z.literal("changelog"),
+      ...entryLocales,
+      fields: z
+        .object({
+          title: z.string().min(1).max(CHANGELOG_TITLE_MAX),
+          summary: z.string().max(500).nullable().optional(),
+          content: RichTextDocSchema.nullable().optional(),
+        })
+        .strict(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("faq"),
+      ...entryLocales,
+      fields: z.object({ question: z.string().min(1).max(FAQ_QUESTION_MAX), answer: RichTextDocSchema }).strict(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("roadmap"),
+      ...entryLocales,
+      fields: z
+        .object({
+          publicTitle: z.string().max(ROADMAP_TITLE_MAX).nullable().optional(),
+          publicDescription: z.string().max(ROADMAP_DESC_MAX).nullable().optional(),
+        })
+        .strict(),
+    })
+    .strict(),
+]);
+export type AiEntryTranslateInput = z.infer<typeof AiEntryTranslateInputSchema>;
+
+export const AiEntryTranslateResultSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("changelog"), locale: SupportedLocaleSchema, fields: ChangelogTranslationSchema }),
+  z.object({ kind: z.literal("faq"), locale: SupportedLocaleSchema, fields: FaqTranslationSchema }),
+  z.object({ kind: z.literal("roadmap"), locale: SupportedLocaleSchema, fields: RoadmapTranslationSchema }),
+]);
+export type AiEntryTranslateResult = z.infer<typeof AiEntryTranslateResultSchema>;
+
+/** What the provider returns for an entry: one translated string per string sent, same count and order. */
+export const EntryTextsResultSchema = z.object({ texts: z.array(z.string()) });
+export type EntryTextsResult = z.infer<typeof EntryTextsResultSchema>;

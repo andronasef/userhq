@@ -369,6 +369,15 @@ const CROSS_TENANT_ROUTES: Record<
     url: `/api/v1/workspaces/${s.b.slug}/products/${s.b.productSlug}/ai/reply`,
     body: { postNumber: 1, notes: "thanks, fixed in the next release" },
   }),
+  "POST /workspaces/:ws/products/:product/ai/translate-entry": (s) => ({
+    url: `/api/v1/workspaces/${s.b.slug}/products/${s.b.productSlug}/ai/translate-entry`,
+    body: {
+      kind: "faq",
+      sourceLocale: "en",
+      targetLocale: "de",
+      fields: { question: "How do I reset my password?", answer: { type: "doc", content: [] } },
+    },
+  }),
   "GET /workspaces/:ws/webhooks": (s) => ({
     url: `/api/v1/workspaces/${s.b.slug}/webhooks`,
   }),

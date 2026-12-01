@@ -313,4 +313,36 @@ describe("AI translation queue (Plan 10-07)", () => {
     expect(all.post).not.toContain(pDeleted);
     expect(all.post).not.toContain(mergedPost);
   });
+
+  it("manual sweep for one workspace queues only that workspace's rows", async () => {
+    fake.setHandler(() => ({ status: 500, json: { error: "keep rows stale" } }));
+    const a = await seed("ws-q-manual-a");
+    const b = await seed("ws-q-manual-b");
+    const none = await seed("ws-q-manual-none", { provider: false });
+    const aComments = [await insertComment(a), await insertComment(a)];
+    const aPost = await insertPost(a, "Neu", 60);
+    const bComment = await insertComment(b);
+    const bPost = await insertPost(b, "Fremd", 61);
+
+    const found = await queue.sweep(undefined, a.wsId);
+    expect(new Set(found.comment)).toEqual(new Set(aComments));
+    expect(found.post).toEqual([aPost]);
+    for (const id of [...aComments, aPost]) expect(await jobs(id)).toHaveLength(1);
+    for (const id of [bComment, bPost]) expect(await jobs(id)).toHaveLength(0);
+
+    const post = (slug: string) =>
+      request(testApp.http)
+        .post(`/api/v1/workspaces/${slug}/ai/sweep`)
+        .set("Cookie", author.cookie)
+        .set("Origin", testApp.env.PUBLIC_URL)
+        .send({});
+    const ok = await post(a.slug);
+    expect(ok.status).toBe(200);
+    expect(ok.body).toEqual({ comments: 2, posts: 1 });
+    for (const id of [bComment, bPost]) expect(await jobs(id)).toHaveLength(0);
+
+    const res = await post(none.slug);
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe("ai_not_configured");
+  });
 });

@@ -196,11 +196,16 @@ export class AiQueueService implements OnApplicationBootstrap, OnApplicationShut
    * Re-queue rows whose translation is missing or stale, newest first, at most `limitPerWorkspace` per kind
    * (D-10). Also the backfill: rows from before the feature have no translated_hash. Returns the ids it
    * selected; duplicates are dropped by the queue's singleton key.
+   * With workspaceId, only that workspace's rows (manual trigger from Settings -> AI).
    */
-  async sweep(limitPerWorkspace = SWEEP_LIMIT_PER_WORKSPACE): Promise<Record<AiEntityKind, string[]>> {
+  async sweep(
+    limitPerWorkspace = SWEEP_LIMIT_PER_WORKSPACE,
+    workspaceId?: string,
+  ): Promise<Record<AiEntityKind, string[]>> {
     const found: Record<AiEntityKind, string[]> = { comment: [], post: [] };
     const boss = this.boss;
     if (!boss) return found;
+    const scope = workspaceId ? sql`AND ${products.workspaceId} = ${workspaceId}` : sql``;
     const eligible = (kind: AiEntityKind) =>
       kind === "comment"
         ? sql`SELECT ${comments.id} AS id, ${products.workspaceId} AS workspace_id,
@@ -212,7 +217,8 @@ export class AiQueueService implements OnApplicationBootstrap, OnApplicationShut
               JOIN ${workspaceAiProviders} ON ${workspaceAiProviders.workspaceId} = ${products.workspaceId}
               WHERE ${products.deletedAt} IS NULL AND ${products.aiTranslationEnabled}
                 AND ${comments.deletedAt} IS NULL AND ${posts.deletedAt} IS NULL AND ${posts.mergedIntoId} IS NULL
-                AND ${comments.translatedHash} IS DISTINCT FROM ${comments.contentHash}`
+                AND ${comments.translatedHash} IS DISTINCT FROM ${comments.contentHash}
+                ${scope}`
         : sql`SELECT ${posts.id} AS id, ${products.workspaceId} AS workspace_id,
                 row_number() OVER (PARTITION BY ${products.workspaceId} ORDER BY ${posts.createdAt} DESC, ${posts.id} DESC) AS rn,
                 ${posts.createdAt} AS created_at
@@ -221,7 +227,8 @@ export class AiQueueService implements OnApplicationBootstrap, OnApplicationShut
               JOIN ${workspaceAiProviders} ON ${workspaceAiProviders.workspaceId} = ${products.workspaceId}
               WHERE ${products.deletedAt} IS NULL AND ${products.aiTranslationEnabled}
                 AND ${posts.deletedAt} IS NULL AND ${posts.mergedIntoId} IS NULL
-                AND ${posts.translatedHash} IS DISTINCT FROM ${posts.contentHash}`;
+                AND ${posts.translatedHash} IS DISTINCT FROM ${posts.contentHash}
+                ${scope}`;
     for (const kind of ["comment", "post"] as const) {
       const { rows } = await this.db.execute<{ id: string; workspace_id: string }>(
         sql`SELECT id, workspace_id FROM (${eligible(kind)}) t WHERE rn <= ${limitPerWorkspace} ORDER BY created_at DESC, id DESC`,

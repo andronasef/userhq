@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Translate missing now on Settings -> AI: queues this workspace's posts and comments that have no current translation right away, instead of waiting for the 12-hour sweep. Only your own workspace is affected, and it can run 3 times a minute.
+
 ## [v0.6.0] - 2026-11-30
 
 ### Added

@@ -48,6 +48,13 @@ export const AiTestConnectionResultSchema = z.object({
 });
 export type AiTestConnectionResult = z.infer<typeof AiTestConnectionResultSchema>;
 
+/** Manual translation sweep: how many rows were queued, counts only. */
+export const AiSweepResultSchema = z.object({
+  comments: z.number().int().nonnegative(),
+  posts: z.number().int().nonnegative(),
+});
+export type AiSweepResult = z.infer<typeof AiSweepResultSchema>;
+
 /** Write with AI (D-13): notes in, a draft reply out. The API never creates the comment (D-14). */
 export const AI_REPLY_NOTES_MAX = 4000;
 export const AiReplyInputSchema = z

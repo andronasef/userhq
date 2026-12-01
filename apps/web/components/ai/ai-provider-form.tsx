@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { LoaderCircle, PlugZap, ShieldCheck, Trash2 } from "lucide-react";
+import { Languages, LoaderCircle, PlugZap, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   AiProviderSettingsSchema,
+  AiSweepResultSchema,
   AiTestConnectionResultSchema,
   type AiProviderSettings,
 } from "@userhq/types";
@@ -52,6 +53,7 @@ export function AiProviderForm({ ws, initial }: AiProviderFormProps): React.JSX.
   const [hasKey, setHasKey] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
   const [testing, setTesting] = React.useState(false);
+  const [sweeping, setSweeping] = React.useState(false);
   const [removeOpen, setRemoveOpen] = React.useState(false);
 
   const base = `/api/v1/workspaces/${ws}/ai`;
@@ -105,6 +107,23 @@ export function AiProviderForm({ ws, initial }: AiProviderFormProps): React.JSX.
       toast.error(errorText(err));
     } finally {
       setTesting(false);
+    }
+  };
+
+  const sweep = async () => {
+    setSweeping(true);
+    try {
+      const res = await apiFetch(`${base}/sweep`, {
+        method: "POST",
+        body: {},
+        schema: AiSweepResultSchema,
+      });
+      if (res.posts + res.comments === 0) toast.success(t("ai.sweepNothing"));
+      else toast.success(t("ai.sweepQueued", { posts: res.posts, comments: res.comments }));
+    } catch (err) {
+      toast.error(errorText(err));
+    } finally {
+      setSweeping(false);
     }
   };
 
@@ -189,6 +208,14 @@ export function AiProviderForm({ ws, initial }: AiProviderFormProps): React.JSX.
                   <PlugZap className="size-4" />
                 )}
                 {t("ai.testConnection")}
+              </Button>
+              <Button type="button" variant="outline" onClick={sweep} disabled={sweeping}>
+                {sweeping ? (
+                  <LoaderCircle className="size-4 animate-spin" />
+                ) : (
+                  <Languages className="size-4" />
+                )}
+                {t("ai.sweepNow")}
               </Button>
               <Button
                 type="button"

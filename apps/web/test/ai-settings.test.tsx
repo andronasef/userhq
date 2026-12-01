@@ -57,6 +57,7 @@ describe("AiProviderForm", () => {
     const html = render(configured);
     expect(html).toContain("Internal roadmap fields are never sent.");
     expect(html).toContain("Test connection");
+    expect(html).toContain("Translate missing now");
     expect(html).toContain("Remove provider");
   });
 
@@ -70,6 +71,7 @@ describe("AiProviderForm", () => {
   it("hides test, remove and the key hint when not configured", () => {
     const html = render(empty);
     expect(html).not.toContain("Test connection");
+    expect(html).not.toContain("Translate missing now");
     expect(html).not.toContain("Remove provider");
     expect(html).not.toContain("Leave empty to keep");
     expect(html).toContain("Save provider");

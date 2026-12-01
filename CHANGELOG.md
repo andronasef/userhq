@@ -7,12 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-
-- The Requests and Comments tabs on the workspace dashboard show posts and comments in your language, using the stored translation when a current one exists.
-- The request page in the dashboard shows the submitter's email and country, the same as the Requests tab. API keys and the public portal never receive them.
-- "Translated from {language} · Show original" now lives inside the post page, above the description, instead of under each board row.
-
 ## [v0.6.0] - 2026-11-30
 
 ### Added
@@ -30,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The Requests and Comments tabs on the workspace dashboard show posts and comments in your language, using the stored translation when a current one exists.
+- The request page in the dashboard shows the submitter's email and country, the same as the Requests tab. API keys and the public portal never receive them.
+- "Translated from {language} · Show original" now lives inside the post page, above the description, instead of under each board row.
 - Board search now covers translated titles and descriptions, so a post can be found in any supported language. The migration that adds this applies at boot.
 
 ### Fixed

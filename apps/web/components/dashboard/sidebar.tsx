@@ -192,7 +192,7 @@ export function DashboardSidebar({
                         />
                         <span className="truncate">{t("nav.board")}</span>
                         {!product.features.board && (<>
-                          <EyeOff className="size-3.5 ml-auto shrink-0 text-muted-foreground" aria-hidden />
+                          <EyeOff className="size-3.5 ms-auto shrink-0 text-muted-foreground" aria-hidden />
                           <span className="sr-only">{t("nav.hiddenFromCustomers")}</span>
                         </>)}
                       </Link>
@@ -213,7 +213,7 @@ export function DashboardSidebar({
                         />
                         <span className="truncate">{t("nav.roadmap")}</span>
                         {!product.features.roadmap && (<>
-                          <EyeOff className="size-3.5 ml-auto shrink-0 text-muted-foreground" aria-hidden />
+                          <EyeOff className="size-3.5 ms-auto shrink-0 text-muted-foreground" aria-hidden />
                           <span className="sr-only">{t("nav.hiddenFromCustomers")}</span>
                         </>)}
                       </Link>
@@ -234,7 +234,7 @@ export function DashboardSidebar({
                         />
                         <span className="truncate">{t("nav.changelog")}</span>
                         {!product.features.changelog && (<>
-                          <EyeOff className="size-3.5 ml-auto shrink-0 text-muted-foreground" aria-hidden />
+                          <EyeOff className="size-3.5 ms-auto shrink-0 text-muted-foreground" aria-hidden />
                           <span className="sr-only">{t("nav.hiddenFromCustomers")}</span>
                         </>)}
                       </Link>
@@ -255,7 +255,7 @@ export function DashboardSidebar({
                         />
                         <span className="truncate">{t("nav.faq")}</span>
                         {!product.features.faq && (<>
-                          <EyeOff className="size-3.5 ml-auto shrink-0 text-muted-foreground" aria-hidden />
+                          <EyeOff className="size-3.5 ms-auto shrink-0 text-muted-foreground" aria-hidden />
                           <span className="sr-only">{t("nav.hiddenFromCustomers")}</span>
                         </>)}
                       </Link>

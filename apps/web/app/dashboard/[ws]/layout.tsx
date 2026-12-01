@@ -105,7 +105,7 @@ export default async function DashboardLayout({
           <UserHQBrand />
         </Link>
         <span
-          className="text-muted-foreground shrink-0 hidden sm:inline"
+          className="text-muted-foreground shrink-0 hidden sm:inline rtl:-scale-x-100"
           aria-hidden="true"
         >
           /
@@ -116,7 +116,7 @@ export default async function DashboardLayout({
           canCreate={me.canCreateWorkspace}
         />
         {me.user && (
-          <div className="ml-auto shrink-0 flex items-center gap-2">
+          <div className="ms-auto shrink-0 flex items-center gap-2">
             <ThemeToggle />
             <NotificationBell />
             <UserMenu
@@ -131,7 +131,7 @@ export default async function DashboardLayout({
       </header>
 
       <div className="flex flex-1 min-h-0">
-        <aside className="hidden lg:flex flex-col w-60 shrink-0 border-r border-border bg-card p-4 pt-6 gap-6 overflow-y-auto">
+        <aside className="hidden lg:flex flex-col w-60 shrink-0 border-e border-border bg-card p-4 pt-6 gap-6 overflow-y-auto">
           <DashboardSidebar
             ws={ws}
             products={products}

@@ -52,7 +52,7 @@ export function WorkspaceSwitcher({
             {current.name}
           </span>
           <ChevronsUpDown
-            className="size-4 shrink-0 text-muted-foreground ml-auto"
+            className="size-4 shrink-0 text-muted-foreground ms-auto"
             aria-hidden="true"
           />
         </Button>
@@ -75,7 +75,7 @@ export function WorkspaceSwitcher({
                   <span className="truncate flex-1">{ws.name}</span>
                   {isCurrent && (
                     <Check
-                      className="size-4 shrink-0 text-foreground ml-auto"
+                      className="size-4 shrink-0 text-foreground ms-auto"
                       aria-hidden="true"
                     />
                   )}

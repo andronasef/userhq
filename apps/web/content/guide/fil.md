@@ -77,6 +77,22 @@ Bawat produkto sa iyong workspace ay maaaring magkaroon ng sarili nitong pampubl
 
 Magdagdag ng mga madalas itanong na nakaayos sa mga kategorya sa portal ng iyong produkto. Ang pagbibigay ng agarang sagot ay nagbabawas ng mga duplicate na hiling at karaniwang ticket sa suporta.
 
+<!-- section: ai-features -->
+## Pagsasalin at Mga Sagot ng AI
+
+Magkonekta ng AI provider sa **Mga Setting → AI** (`/dashboard/[ws]/settings/ai`) para isalin ang feedback at gumawa ng draft ng mga sagot. Para lang ito sa mga may-ari at admin ng workspace, at mula lang sa naka-sign-in na session: hindi maaabot ng mga API key ang mga setting o tool ng AI. Kailangan din ng server ang `AI_SECRETS_KEY`; kung wala ito, lalabas na hindi naka-configure ang AI.
+
+<cards>
+- **Pag-set up ng Provider**: Gumagana sa anumang endpoint na compatible sa OpenAI, gaya ng OpenAI, OpenRouter, Groq, Ollama o LM Studio. Ilagay ang Base URL, model at API key, saka piliin ang **Subukan ang koneksyon**. Naka-encrypt ang key habang nakaimbak, at ang huling apat na character lang nito ang ipapakita pagkatapos.
+- **Mga Switch ng Produkto**: May dalawang switch ang bawat produkto sa ilalim ng **Mga feature ng AI** sa mga setting nito: **AI translation** (awtomatikong pagsasalin at **Isalin gamit ang AI**) at **Mga sagot ng AI** (**Isulat gamit ang AI**). Parehong naka-on bilang default at gumagana kapag may provider na ang workspace.
+- **Awtomatikong Pagsasalin**: Ang mga bago at na-edit na post at komento ay isinasalin sa lahat ng 13 wika sa background, at puwedeng bumalik ang mga mambabasa sa orihinal gamit ang **Ipakita ang orihinal**. Hinahabol ng sweep kada 12 oras ang anumang kulang; agad itong pinapatakbo ng **Isalin na ang kulang** para sa workspace na ito lang, hanggang 3 beses kada minuto.
+- **Isulat gamit ang AI**: Sa reply composer ng admin, magtala ng mga tala sa anumang wika at makakuha ng draft ng sagot sa wika ng post o komentong sinasagot mo. Suriin ito bago i-post; walang awtomatikong napo-post.
+- **Isalin gamit ang AI**: Sa mga editor ng changelog, FAQ at roadmap, pumili ng mga target na wika para magkaroon ng mga draft ng salin sa mga tab na iyon. Walang nase-save hangga't hindi mo sine-save ang entry, at ang mga tab na may laman na ay ino-overwrite lang pagkatapos mong kumpirmahin.
+- **Paggamit**: Ipinapakita ng Mga Setting → AI ang nakaraang 30 araw: mga request, pagpalya, input at output token, pang-araw-araw na chart, hati ayon sa feature at ang 50 pinakabagong tawag, na may filter na **Mga pumalya lang**.
+</cards>
+
+**Privacy**: Ipinapadala sa iyong provider ang teksto ng mga post, komento, changelog, FAQ at pampublikong roadmap. Hindi kailanman ipinapadala ang mga panloob na field ng roadmap, at hindi iniimbak ng usage log ang teksto ng mensahe o ang API key.
+
 <!-- section: themes-push -->
 ## Mga Tema at Web Push Alert
 

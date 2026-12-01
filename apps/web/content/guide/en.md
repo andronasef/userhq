@@ -77,6 +77,22 @@ Every product in your workspace can have its own public portal at `/[ws]/[produc
 
 Add frequently asked questions organized into categories on your product portal. Giving customers instant answers reduces duplicate feature submissions and common support requests.
 
+<!-- section: ai-features -->
+## AI Translation & Replies
+
+Connect an AI provider in **Settings → AI** (`/dashboard/[ws]/settings/ai`) to translate feedback and draft replies. AI is for workspace owners and admins, from a signed-in session only: API keys cannot reach the AI settings or tools. The server also needs `AI_SECRETS_KEY`; without it, AI shows as not configured.
+
+<cards>
+- **Provider Setup**: Works with any OpenAI-compatible endpoint, such as OpenAI, OpenRouter, Groq, Ollama or LM Studio. Enter the Base URL, model and API key, then select **Test connection**. The key is encrypted at rest, and only its last four characters are shown again.
+- **Product Switches**: Each product has two switches under **AI features** in its settings: **AI translation** (automatic translation and Translate with AI) and **AI replies** (Write with AI). Both are on by default and work once the workspace has a provider.
+- **Automatic Translation**: New and edited posts and comments are translated into all 13 languages in the background, and readers can switch back to the original. A sweep every 12 hours catches anything missing; **Translate missing now** runs it immediately for this workspace only, up to 3 times a minute.
+- **Write with AI**: In the admin reply composer, jot notes in any language and get a draft reply in the language of the post or comment you are answering. Review it before posting; nothing is posted automatically.
+- **Translate with AI**: In the changelog, FAQ and roadmap editors, choose target languages to get draft translations in those tabs. Nothing is saved until you save the entry, and tabs that already have text are overwritten only after you confirm.
+- **Usage**: Settings → AI shows the last 30 days: requests, failures, input and output tokens, a daily chart, a breakdown by feature and the 50 most recent calls, with a **Failures only** filter.
+</cards>
+
+**Privacy**: Post, comment, changelog, FAQ and public roadmap text is sent to your provider. Internal roadmap fields are never sent, and the usage log never stores message text or the API key.
+
 <!-- section: themes-push -->
 ## Themes & Web Push Alerts
 

@@ -77,6 +77,22 @@ Chaque produit de votre espace de travail peut disposer de son propre portail pu
 
 Ajoutez des questions fréquentes organisées en catégories sur votre portail produit. Offrir des réponses immédiates réduit les soumissions en double et désengorge votre support.
 
+<!-- section: ai-features -->
+## Traduction et réponses par IA
+
+Connectez un fournisseur d'IA dans **Paramètres → IA** (`/dashboard/[ws]/settings/ai`) pour traduire les retours et rédiger des réponses. L'IA est réservée aux propriétaires et administrateurs de l'espace de travail, et uniquement depuis une session connectée : les clés API ne peuvent accéder ni aux paramètres ni aux outils d'IA. Le serveur a aussi besoin de `AI_SECRETS_KEY` ; sans elle, l'IA apparaît comme non configurée.
+
+<cards>
+- **Configuration du fournisseur** : Fonctionne avec tout point de terminaison compatible OpenAI, comme OpenAI, OpenRouter, Groq, Ollama ou LM Studio. Saisissez l'URL de base, le modèle et la clé API, puis sélectionnez **Tester la connexion**. La clé est chiffrée au repos, et seuls ses quatre derniers caractères sont ensuite affichés.
+- **Interrupteurs par produit** : Chaque produit a deux interrupteurs sous **Fonctionnalités d'IA** dans ses paramètres : **Traduction par IA** (traduction automatique et **Traduire avec l'IA**) et **Réponses par IA** (**Rédiger avec l'IA**). Les deux sont activés par défaut et fonctionnent dès que l'espace de travail a un fournisseur.
+- **Traduction automatique** : Les publications et commentaires nouveaux ou modifiés sont traduits en arrière-plan dans les 13 langues, et les lecteurs peuvent revenir au texte d'origine avec **Afficher l'original**. Un balayage toutes les 12 heures rattrape ce qui manque ; **Traduire les manquants maintenant** le lance immédiatement pour cet espace de travail uniquement, jusqu'à 3 fois par minute.
+- **Rédiger avec l'IA** : Dans l'éditeur de réponse de l'administrateur, notez vos idées dans n'importe quelle langue pour obtenir un brouillon dans la langue de la publication ou du commentaire auquel vous répondez. Relisez-le avant de publier ; rien n'est publié automatiquement.
+- **Traduire avec l'IA** : Dans les éditeurs de notes de version, de FAQ et de feuille de route, choisissez les langues cibles pour obtenir des brouillons de traduction dans ces onglets. Rien n'est enregistré avant que vous enregistriez l'entrée, et les onglets qui contiennent déjà du texte ne sont écrasés qu'après votre confirmation.
+- **Utilisation** : Paramètres → IA affiche les 30 derniers jours : requêtes, échecs, jetons d'entrée et de sortie, un graphique quotidien, une répartition par fonctionnalité et les 50 appels les plus récents, avec le filtre **Échecs uniquement**.
+</cards>
+
+**Confidentialité** : Le texte des publications, des commentaires, des notes de version, de la FAQ et de la feuille de route publique est envoyé à votre fournisseur. Les champs internes de la feuille de route ne sont jamais envoyés, et le journal d'utilisation ne stocke ni le texte des messages ni la clé API.
+
 <!-- section: themes-push -->
 ## Thèmes & Notifications Web Push
 

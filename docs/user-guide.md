@@ -1,6 +1,6 @@
 # Using UserHQ
 
-This guide covers **v0.3.0** and changes on the current `main` branch. Charcoal, the public-header theme icon and the corrected dual post links are post-release changes listed under [Unreleased](../CHANGELOG.md#unreleased); they become available on a hosted instance when its operator deploys that revision. You do not need to install or build UserHQ to use a hosted instance.
+This guide covers **v0.6.0** and changes on the current `main` branch. **Translate missing now** on **Settings** → **AI** is a post-release change listed under [Unreleased](../CHANGELOG.md#unreleased); it becomes available on a hosted instance when its operator deploys that revision. You do not need to install or build UserHQ to use a hosted instance.
 
 UserHQ connects customer feedback to a team's roadmap, release notes and FAQ. A workspace represents a team or company; each product has its own customer portal and content.
 
@@ -11,7 +11,7 @@ UserHQ connects customer feedback to a team's roadmap, release notes and FAQ. A 
 | A customer | [Use a product portal](#for-customers-use-a-product-portal) | Browse enabled public content; sign in to submit feedback, vote and join discussions. |
 | A workspace administrator | [Set up your workspace](#for-administrators-set-up-your-workspace) | Manage products and content, triage feedback, invite teammates and configure integrations. |
 | A workspace owner | [Manage teammates](#manage-teammates) | Perform administrator work and owner-only operations such as deleting the workspace. |
-| An operator self-hosting UserHQ | [Deployment runbook](deploy.md) | Configure the server, OAuth, email, storage and browser-push keys. |
+| An operator self-hosting UserHQ | [Deployment runbook](deploy.md) | Configure the server, OAuth, email, storage, browser-push keys and the AI encryption key. |
 | An integrator or assistant | [API guide](api-quickstart.md) / [LLM guide](llm-guide.md) | Use scoped automation without relying on browser sessions. |
 
 ## Sign in and find your workspace
@@ -207,6 +207,73 @@ In **Product settings** → **Portal features**, switch **Feedback board**, **Ro
 
 Feature switches are publication controls, not deletion or file-access revocation. A previously shared uploaded-image URL may remain accessible directly. Do not use feature hiding as a way to retract an uploaded secret.
 
+## Translate feedback and draft replies with AI
+
+UserHQ can translate feedback into every supported language, draft replies for you, and draft translations of release notes, FAQ answers and roadmap items. It uses an AI provider that your workspace connects; nothing happens until you do. The server also needs an `AI_SECRETS_KEY` to store provider keys. If **Settings** → **AI** says the server has none, ask the instance operator to set it (see the [deployment runbook](deploy.md#3-environment-variables-specification)).
+
+### Connect a provider
+
+1. Open **Settings** → **AI** (`/dashboard/<workspace>/settings/ai`).
+2. Enter the **Base URL**, **Model** and **API key**. Any OpenAI-compatible endpoint works, such as OpenAI, OpenRouter, Groq, Ollama or LM Studio. The URL must be public HTTPS unless your operator allows local or private provider URLs.
+3. Choose **Save provider**. The key is encrypted at rest and only its last four characters are shown afterwards. Leave **API key** empty to keep the current key; enter it again when you move the **Base URL** to another host.
+4. Choose **Test connection**. UserHQ sends one short test message and reports **Connection works** with the time it was last tested, or the reason it failed (key rejected, rate limited, unreachable, model not found or an unexpected response).
+
+**Remove provider** deletes the stored key. Existing translations stay visible.
+
+### Choose AI features per product
+
+In **Product settings** → **AI features**, switch each feature on or off for that product:
+
+| Switch | What it controls |
+| --- | --- |
+| **AI translation** | Automatic translation of posts and comments, and **Translate with AI** in the changelog, FAQ and roadmap editors. |
+| **AI replies** | **Write with AI** in the admin reply composer. |
+
+Both are on by default. They take effect only once the workspace has a provider.
+
+### Automatic translation of posts and comments
+
+New and edited posts and comments are translated in the background into every supported language. Customers reading in another language see **Translated from** the original language with **Show original** and **Show translation** controls. Until a current translation exists, including after an edit, the original text is shown. When a post is written in a language the product has not enabled, administrators see a notice saying so.
+
+Every 12 hours (00:00 and 12:00 UTC) a sweep queues posts and comments that have no current translation, such as older content and edits. It handles up to the 500 newest posts and 500 newest comments per workspace per run.
+
+**Translate missing now** on **Settings** → **AI** runs that sweep immediately for the current workspace only, in products with **AI translation** on. It reports how many posts and comments it queued, or **Nothing to translate**. You can use it up to 3 times a minute. Translations still arrive in the background after you select it.
+
+### Write replies with AI
+
+When **AI replies** is on and the workspace has a provider, administrators see **Write with AI** in the reply composer on the dashboard and on the customer portal.
+
+1. Choose **Write with AI**.
+2. Enter notes or a rough draft, in any language.
+3. Choose **Write reply**. The reply is written in the language of the comment you are answering, or of the post when you are not replying to a comment.
+4. The draft lands in the composer. Review it and post it yourself; AI never posts anything.
+
+### Translate changelog, FAQ and roadmap entries
+
+1. In the changelog, FAQ or roadmap editor, choose **Translate with AI**. The button appears only when the product has another enabled language besides its default.
+2. Under **Translate into**, choose the languages.
+3. Choose **Translate**. Drafts appear in those language tabs.
+4. Review the drafts and save the entry as usual. Nothing is saved before that.
+
+Tabs that already have text are left alone unless you select them and confirm the overwrite. For roadmap items, only the public title and public description are sent.
+
+### Review AI usage
+
+The **Usage** panel on **Settings** → **AI** covers the last 30 days: requests, failures, input and output tokens, a daily chart, a breakdown by feature and the 50 most recent calls, with a **Failures only** filter. Each call is logged with its feature, product, outcome, model, tokens and duration. Message text and the API key are never logged, and entries older than 30 days are removed.
+
+### What is sent to the provider
+
+- Automatic translation: post titles and descriptions, and comment text.
+- **Write with AI**: your notes, the post's title and description, and the comment you are answering.
+- **Translate with AI**: the changelog title, summary and body, the FAQ question and answer, and the roadmap public title and public description.
+- **Test connection**: a short test message only.
+
+Internal roadmap fields (internal title, internal description, internal notes, assignee and deadline) are never sent. Author names, emails and locations are not sent.
+
+### Who can use AI
+
+Only workspace owners and administrators; customers never see AI controls. Every AI route (provider settings, **Test connection**, **Translate missing now**, usage, **Write with AI** and **Translate with AI**) works only from a signed-in session. API keys, including `admin` keys, are refused. See the [API reference](automation-api.md#2-scopes).
+
 ## Personal appearance and notifications
 
 ### Light, dark, charcoal or system appearance
@@ -264,3 +331,6 @@ Workspace owners and administrators can access the interactive in-app guide at `
 | No push notification | Check site permission, registration on this device, event preferences, product Follow, product availability and OS notification settings. Use Send test. |
 | A follow or save change reverses after an error | The request did not persist. Retry after connectivity recovers and confirm the saved state before continuing. |
 | API key cannot access a workspace-wide list | Product-restricted keys only reach permitted product-scoped routes. Consult the [API restriction rules](automation-api.md#3-product-restrictions). |
+| **AI** settings say the server has no `AI_SECRETS_KEY` | The operator must set it on the API; see the [deployment runbook](deploy.md#3-environment-variables-specification). |
+| **The saved API key can no longer be read** | The server's `AI_SECRETS_KEY` changed. Enter the provider API key again and save. |
+| **Write with AI** or **Translate with AI** is missing, or asks you to configure a provider | Check the workspace provider in **Settings** → **AI** and the product's **AI replies** / **AI translation** switch. **Translate with AI** also needs at least one other enabled language. |

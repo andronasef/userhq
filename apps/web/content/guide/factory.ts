@@ -11,6 +11,7 @@ import {
   KeyRound,
   Code2,
   Webhook,
+  Sparkles,
 } from "lucide-react";
 import type { NavGroup, QuickLink, GuideHeaderInfo, GuideLocalePackage } from "./types";
 
@@ -26,6 +27,7 @@ export interface LocaleStrings {
     customerPortals: string;
     roadmapChangelog: string;
     faqSystem: string;
+    aiFeatures: string;
     themesPush: string;
     apiOverview: string;
     swaggerExplorer: string;
@@ -62,6 +64,7 @@ export function buildGuidePackage(strings: LocaleStrings, markdown: string): Gui
         { id: "customer-portals", label: strings.items.customerPortals, icon: Globe },
         { id: "roadmap-changelog", label: strings.items.roadmapChangelog, icon: Route },
         { id: "faq-system", label: strings.items.faqSystem, icon: BookOpen },
+        { id: "ai-features", label: strings.items.aiFeatures, icon: Sparkles },
       ],
     },
     {

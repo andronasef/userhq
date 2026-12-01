@@ -38,7 +38,7 @@ Each key carries one or more scopes. Every endpoint requires exactly one scope. 
 
 | Scope | Description |
 |-------|-------------|
-| `admin` | Every scope below, including the settings and FAQ scopes, so an `admin` key can change product settings, statuses, categories and FAQ. It never opens session-only routes (API keys, members, invites, workspace settings, product creation and deletion). |
+| `admin` | Every scope below, including the settings and FAQ scopes, so an `admin` key can change product settings, statuses, categories and FAQ. It never opens session-only routes (API keys, members, invites, workspace settings, AI provider settings and usage, Write with AI and Translate with AI, product creation and deletion). |
 | `requests:read` | View feedback requests, votes, and status. |
 | `requests:write` | Create posts headlessly, update status, and manage requests. |
 | `comments:read` | View discussions and comments across all posts. |
@@ -124,7 +124,7 @@ Restrictions are stored as product ids, while URLs use product slugs. An unrestr
 | `GET` | `/api/v1/workspaces/:ws/products` | `settings:read` | List the workspace's products with their feature switches. |
 | `GET` | `/api/v1/workspaces/:ws/products/:product` | `settings:read` | Get one product's settings: feature switches, name, slug, tagline, website, accent colors, and configured `locales` (`defaultLocale`, `enabledLocales`). |
 | `GET` | `/api/v1/workspaces/:ws/products/:product/locales/swap-preview` | `settings:read` | Preview the impact of changing a product's default language: counts of translated and untranslated changelog entries, FAQ questions, and roadmap items (`?target=<locale>`). |
-| `PATCH` | `/api/v1/workspaces/:ws/products/:product` | `settings:write` | Update the four feature switches (`features.board`, `roadmap`, `changelog`, `faq`), profile fields (name, slug, tagline, website, accent colors), and `locales` configuration (`defaultLocale`, `enabledLocales`). A key can clear the logo (`logoUploadId: null`) but not set one, because keys cannot upload files. |
+| `PATCH` | `/api/v1/workspaces/:ws/products/:product` | `settings:write` | Update the four feature switches (`features.board`, `roadmap`, `changelog`, `faq`), profile fields (name, slug, tagline, website, accent colors), and `locales` configuration (`defaultLocale`, `enabledLocales`). It also updates the product's AI switches (`ai.translation`, `ai.replies`): a key can turn them on or off but cannot configure a provider or run AI. A key can clear the logo (`logoUploadId: null`) but not set one, because keys cannot upload files. |
 | `GET` | `/api/v1/workspaces/:ws/products/:product/statuses` | `settings:read` | List the product's statuses in order. |
 | `POST` | `/api/v1/workspaces/:ws/products/:product/statuses` | `settings:write` | Create a status (`name`, `type`, `color`, optional `isPublicRoadmap`). |
 | `PATCH` | `/api/v1/workspaces/:ws/products/:product/statuses/:statusId` | `settings:write` | Edit a status. |

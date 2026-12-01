@@ -47,6 +47,7 @@ Behind the scenes, your product and engineering team manages ideas privately wit
 - **Categorization & Filtering**: Filter by categories and sort by *Top Voted* or *Newest*.
 - **Admin Moderation & Badges**: Engage directly with users in comment threads with official team badges. Product user badges also support attribution rules, signed links and a product users directory; see the [user guide](docs/user-guide.md#recognize-product-users-with-badges).
 - **Multi-Language**: 13 languages with right-to-left support, a language switcher, per-product enabled languages and translated roadmap, changelog and FAQ entries with an "Original" fallback; see the [user guide](docs/user-guide.md).
+- **AI Translation & Replies**: Connect any OpenAI-compatible provider to translate posts and comments into all 13 languages, draft admin replies with *Write with AI* and draft changelog, FAQ and roadmap translations with *Translate with AI*. Provider keys are encrypted at rest, internal roadmap fields are never sent, and only signed-in owners and admins can use it; see the [user guide](docs/user-guide.md#translate-feedback-and-draft-replies-with-ai).
 - **Status Badges**: Real-time status tags (*Under Review*, *Planned*, *In Progress*, *Shipped*).
 
 ### 🗺️ Dual-Layer Roadmap

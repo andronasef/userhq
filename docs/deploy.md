@@ -77,9 +77,12 @@ Secrets must never be committed to git, printed in CI logs, or shared in chat. C
 | `SMTP_PASS` | *(unset)* | `<brevo-smtp-key>` | Brevo SMTP key (not the API key; prod only) |
 | `SMTP_FROM` | `notifications@userhq.test` | `notifications@increasinglabs.com` | Sender address on an authenticated domain (DKIM/SPF verified in Brevo) |
 | `SMTP_REQUIRE_TLS` | `false` | `true` | Enforce TLS (STARTTLS/SSL) for outgoing SMTP connections |
+| `EMAIL_ENABLED` | *(unset; defaults to false)* | *(unset; defaults to false)* | Comment emails. The default `false` means nothing is queued or sent and the email settings are hidden. Set `true` to send comment emails, which also needs working SMTP (the `SMTP_*` rows above). |
 | `VAPID_PUBLIC_KEY` | `<persistent-staging-public-key>` | `<persistent-prod-public-key>` | Required whenever `NODE_ENV=production`, including a production-mode staging container |
 | `VAPID_PRIVATE_KEY` | `<persistent-staging-private-key>` | `<persistent-prod-private-key>` | Required with the matching public key; preserve the pair across deployments |
 | `VAPID_SUBJECT` | `https://${STAGING_DOMAIN}` | `https://${PROD_DOMAIN}` | Optional contact URL or `mailto:` address; the server has a default when omitted |
+| `AI_SECRETS_KEY` | `<random-base64-staging>` | `<random-base64-prod>` | Optional. Base64 that decodes to exactly 32 bytes (`openssl rand -base64 32`). Encrypts workspace AI provider keys at rest. Without it, Settings → AI reports AI as not configured and no provider key can be saved. An invalid value stops the API at startup. Rotating it makes stored provider keys unreadable, so every workspace must enter its key again; keep it stable across deployments. |
+| `AI_ALLOW_PRIVATE_PROVIDER_URLS` | *(unset; defaults to false)* | *(unset; defaults to false)* | The default `false` requires public HTTPS provider URLs. `true` also allows `http` and local or private addresses such as Ollama or LM Studio; link-local and cloud metadata addresses stay blocked. |
 
 Recorded Brevo port: smtp-relay.brevo.com:587 (confirmed 2026-10-03 from the prod API container)
 

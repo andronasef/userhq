@@ -231,6 +231,7 @@ describe("GuideView Rubix-style documentation", () => {
       expect(html).toContain("customer-portals");
       expect(html).toContain("roadmap-changelog");
       expect(html).toContain("faq-system");
+      expect(html).toContain("ai-features");
       expect(html).toContain("themes-push");
       expect(html).toContain("api-overview");
       expect(html).toContain("swagger-explorer");

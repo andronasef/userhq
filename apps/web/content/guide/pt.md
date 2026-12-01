@@ -77,6 +77,22 @@ Cada produto no seu espaço de trabalho pode ter seu próprio portal público em
 
 Adicione perguntas frequentes organizadas em categorias no portal do seu produto. Respostas imediatas reduzem solicitações duplicadas e tickets comuns de suporte.
 
+<!-- section: ai-features -->
+## Tradução e respostas com IA
+
+Conecte um provedor de IA em **Configurações → IA** (`/dashboard/[ws]/settings/ai`) para traduzir feedback e rascunhar respostas. A IA é só para proprietários e administradores do espaço de trabalho, e apenas a partir de uma sessão iniciada: as chaves de API não alcançam as configurações nem as ferramentas de IA. O servidor também precisa de `AI_SECRETS_KEY`; sem ela, a IA aparece como não configurada.
+
+<cards>
+- **Configuração do provedor**: Funciona com qualquer endpoint compatível com OpenAI, como OpenAI, OpenRouter, Groq, Ollama ou LM Studio. Informe a URL base, o modelo e a chave de API e, em seguida, selecione **Testar conexão**. A chave é criptografada em repouso e, depois, só os últimos quatro caracteres são exibidos.
+- **Chaves por produto**: Cada produto tem duas chaves em **Recursos de IA**, nas suas configurações: **Tradução com IA** (tradução automática e **Traduzir com IA**) e **Respostas com IA** (**Escrever com IA**). Ambas vêm ativadas por padrão e funcionam assim que o espaço de trabalho tem um provedor.
+- **Tradução automática**: Publicações e comentários novos ou editados são traduzidos em segundo plano para os 13 idiomas, e os leitores podem voltar ao texto original com **Mostrar original**. Uma varredura a cada 12 horas pega o que faltar; **Traduzir o que falta agora** a executa na hora, só para este espaço de trabalho, até 3 vezes por minuto.
+- **Escrever com IA**: No editor de respostas do administrador, anote ideias em qualquer idioma e receba um rascunho no idioma da publicação ou do comentário que você está respondendo. Revise antes de publicar; nada é publicado automaticamente.
+- **Traduzir com IA**: Nos editores de changelog, FAQ e roadmap, escolha os idiomas de destino para receber rascunhos de tradução nessas abas. Nada é salvo até que você salve a entrada, e as abas que já têm texto só são sobrescritas após a sua confirmação.
+- **Uso**: Configurações → IA mostra os últimos 30 dias: solicitações, falhas, tokens de entrada e saída, um gráfico diário, o detalhamento por recurso e as 50 chamadas mais recentes, com o filtro **Somente falhas**.
+</cards>
+
+**Privacidade**: O texto de publicações, comentários, changelog, FAQ e roadmap público é enviado ao seu provedor. Os campos internos do roadmap nunca são enviados, e o registro de uso nunca guarda o texto das mensagens nem a chave de API.
+
 <!-- section: themes-push -->
 ## Temas e Notificações Web Push
 

@@ -77,6 +77,22 @@ Jedes Produkt in Ihrem Arbeitsbereich kann ein eigenes öffentliches Portal unte
 
 Fügen Sie häufig gestellte Fragen in thematischen Kategorien auf Ihrem Produktportal hinzu. Direkte Antworten reduzieren doppelte Feature-Einsendungen und Support-Tickets.
 
+<!-- section: ai-features -->
+## KI-Übersetzung & -Antworten
+
+Verbinden Sie unter **Einstellungen → KI** (`/dashboard/[ws]/settings/ai`) einen KI-Anbieter, um Feedback zu übersetzen und Antworten zu entwerfen. KI steht nur Workspace-Inhabern und -Administratoren zur Verfügung, und zwar ausschließlich in einer angemeldeten Sitzung: API-Schlüssel erreichen die KI-Einstellungen und -Werkzeuge nicht. Der Server benötigt außerdem `AI_SECRETS_KEY`; ohne ihn gilt KI als nicht konfiguriert.
+
+<cards>
+- **Anbieter einrichten**: Funktioniert mit jedem OpenAI-kompatiblen Endpunkt, etwa OpenAI, OpenRouter, Groq, Ollama oder LM Studio. Geben Sie Basis-URL, Modell und API-Schlüssel ein und wählen Sie dann **Verbindung testen**. Der Schlüssel wird verschlüsselt gespeichert; später werden nur seine letzten vier Zeichen angezeigt.
+- **Schalter pro Produkt**: Jedes Produkt hat in seinen Einstellungen unter **KI-Funktionen** zwei Schalter: **KI-Übersetzung** (automatische Übersetzung und **Mit KI übersetzen**) und **KI-Antworten** (**Mit KI schreiben**). Beide sind standardmäßig aktiv und wirken, sobald der Workspace einen Anbieter hat.
+- **Automatische Übersetzung**: Neue und bearbeitete Beiträge und Kommentare werden im Hintergrund in alle 13 Sprachen übersetzt; Leser können mit **Original anzeigen** zum Originaltext zurückwechseln. Alle 12 Stunden holt ein Durchlauf Fehlendes nach; **Fehlende jetzt übersetzen** startet ihn sofort, nur für diesen Workspace und höchstens 3-mal pro Minute.
+- **Mit KI schreiben**: Notieren Sie im Antwortfeld für Admins Stichpunkte in beliebiger Sprache und erhalten Sie einen Antwortentwurf in der Sprache des Beitrags oder Kommentars, auf den Sie antworten. Prüfen Sie ihn vor dem Absenden; nichts wird automatisch veröffentlicht.
+- **Mit KI übersetzen**: Wählen Sie in den Editoren für Versionshinweise, FAQ und Roadmap die Zielsprachen, um Übersetzungsentwürfe in den jeweiligen Tabs zu erhalten. Gespeichert wird erst, wenn Sie den Eintrag speichern; Tabs mit vorhandenem Text werden nur nach Ihrer Bestätigung überschrieben.
+- **Nutzung**: Unter Einstellungen → KI sehen Sie die letzten 30 Tage: Anfragen, Fehler, Eingabe- und Ausgabe-Tokens, ein Tagesdiagramm, eine Aufschlüsselung nach Funktion und die 50 jüngsten Aufrufe, mit dem Filter **Nur Fehler**.
+</cards>
+
+**Datenschutz**: Der Text von Beiträgen, Kommentaren, Versionshinweisen, FAQ und öffentlicher Roadmap wird an Ihren Anbieter gesendet. Interne Roadmap-Felder werden nie gesendet, und das Nutzungsprotokoll speichert weder Nachrichtentext noch den API-Schlüssel.
+
 <!-- section: themes-push -->
 ## Designs & Web-Push-Benachrichtigungen
 

@@ -4,10 +4,10 @@ current_phase: 10
 current_phase_name: AI Translation & Replies
 status: human_needed
 stopped_at: Completed 10-11-PLAN.md
-last_updated: "2026-12-01T09:11:18.336Z"
+last_updated: "2026-12-01T21:03:14.072Z"
 last_activity: 2026-12-01
 last_activity_desc: Phase 10 executed, reviewed, secured and verified (human UAT pending)
-state_head: b2e9b24b5f49b3e6b135527160a35fe598e2092a
+state_head: b36099c731ff5bac9862eff0fa9f47c613586afe
 progress:
   total_phases: 7
   completed_phases: 6
@@ -193,6 +193,7 @@ Items acknowledged and deferred at milestone close, most recent first:
 | 261201-e27 | Translate missing now button on Settings → AI | 2026-12-01 | d44286d | — | [261201-e27-add-a-translate-missing-now-button-to-th](./quick/261201-e27-add-a-translate-missing-now-button-to-th/) |
 | 261201-ea9 | Document AI features (Phase 10) | 2026-12-01 | f5ac4a7 | — | [261201-ea9-document-phase-10-ai-features](./quick/261201-ea9-document-phase-10-ai-features/) |
 | 261201-eq1 | Backup AI providers with automatic failover | 2026-12-01 | b2e9b24 | — | [261201-eq1-multiple-ai-providers-for-backup-failove](./quick/261201-eq1-multiple-ai-providers-for-backup-failove/) |
+| 261201-vpw | Request detail submitter info, viewer-language translations in lists, Show Original inside request | 2026-12-01 | b36099c | — | [261201-vpw-userhq-request-detail-submitter-info-loc](./quick/261201-vpw-userhq-request-detail-submitter-info-loc/) |
 
 ## Session Continuity
 

@@ -33,6 +33,7 @@ import { CurrentTenant } from "../tenancy/current-tenant.decorator.js";
 import { CurrentUser } from "../auth/decorators.js";
 import { ApiException } from "../common/api-error.filter.js";
 import { WorkspaceFeedbackService } from "./workspace-feedback.service.js";
+import { resolveViewerLocale } from "../ai/viewer-locale.js";
 import { RequireScopes } from "../api-keys/api-key.decorator.js";
 
 const uuidParamSchema = z.string().uuid();
@@ -57,7 +58,8 @@ export class WorkspaceFeedbackController {
     return this.workspaceFeedbackService.listRequests(
       { workspaceId: tenant.workspaceId },
       query,
-      !req.apiKey
+      !req.apiKey,
+      resolveViewerLocale(req)
     );
   }
 
@@ -74,7 +76,8 @@ export class WorkspaceFeedbackController {
       { workspaceId: tenant.workspaceId },
       user,
       query,
-      !req.apiKey
+      !req.apiKey,
+      resolveViewerLocale(req)
     );
   }
 

@@ -412,8 +412,9 @@ export function WorkspaceRequestsView({
                     <Link
                       href={dashboardPostHref(ws, req.product.slug, req.number)}
                       className="text-sm font-semibold text-foreground hover:underline"
+                      dir="auto"
                     >
-                      {req.title}
+                      {req.translation?.title ?? req.title}
                     </Link>
                     <span className="text-xs text-muted-foreground font-mono">
                       #{req.number}
@@ -448,8 +449,11 @@ export function WorkspaceRequestsView({
                 </div>
 
                 {req.description && (
-                  <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-                    {req.description}
+                  <p
+                    className="text-xs text-muted-foreground line-clamp-2 leading-relaxed"
+                    dir="auto"
+                  >
+                    {req.translation?.description ?? req.description}
                   </p>
                 )}
 

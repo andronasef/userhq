@@ -25,6 +25,7 @@ import {
   session,
   workspaceApiKeys,
 } from "@userhq/db";
+import { DEFAULT_LOCALE, type SupportedLocale } from "@userhq/types";
 import type {
   WorkspaceRequestItem,
   WorkspaceRequestsQuery,
@@ -45,6 +46,7 @@ import {
 import { postSlug } from "@userhq/types";
 import { type Actor, adminKeySource } from "../auth/principal.js";
 import { CommentsService } from "./comments.service.js";
+import { currentPostTranslation, toPostTranslation } from "./posts.service.js";
 
 @Injectable()
 export class WorkspaceFeedbackService {
@@ -57,6 +59,7 @@ export class WorkspaceFeedbackService {
     tenant: { workspaceId: string },
     query: WorkspaceRequestsQuery,
     includePii = false,
+    viewerLocale: SupportedLocale = DEFAULT_LOCALE,
   ): Promise<WorkspaceRequestsResponse> {
     const limit =
       typeof query.limit === "number" ? query.limit : Number(query.limit) || 20;
@@ -152,6 +155,8 @@ export class WorkspaceFeedbackService {
         number: posts.number,
         title: posts.title,
         description: posts.description,
+        sourceLocale: posts.sourceLocale,
+        translation: currentPostTranslation(viewerLocale),
         voteCount: posts.voteCount,
         createdAt: posts.createdAt,
         cursorTs,
@@ -203,6 +208,8 @@ export class WorkspaceFeedbackService {
       slug: postSlug(r.title),
       title: r.title,
       description: r.description,
+      sourceLocale: r.sourceLocale,
+      translation: toPostTranslation(r.translation, viewerLocale),
       voteCount: r.voteCount,
       createdAt: r.createdAt.toISOString(),
       product: {
@@ -265,6 +272,7 @@ export class WorkspaceFeedbackService {
     viewer: { id: string },
     query: WorkspaceCommentsQuery,
     includePii = false,
+    viewerLocale: SupportedLocale = DEFAULT_LOCALE,
   ): Promise<WorkspaceCommentsResponse> {
     const limit =
       typeof query.limit === "number" ? query.limit : Number(query.limit) || 20;
@@ -336,6 +344,8 @@ export class WorkspaceFeedbackService {
         postId: posts.id,
         postNumber: posts.number,
         postTitle: posts.title,
+        postTranslation: currentPostTranslation(viewerLocale),
+        translatedBody: sql<string | null>`CASE WHEN ${comments.translatedHash} = ${comments.contentHash} AND ${comments.sourceLocale} IS DISTINCT FROM ${viewerLocale}::text THEN ${comments.translations} -> ${viewerLocale}::text ->> 'body' END`,
         productId: products.id,
         productSlug: products.slug,
         productName: products.name,
@@ -440,6 +450,7 @@ export class WorkspaceFeedbackService {
           number: r.postNumber,
           slug: postSlug(r.postTitle),
           title: r.postTitle,
+          translation: toPostTranslation(r.postTranslation, viewerLocale),
         },
         product: {
           id: r.productId,
@@ -468,6 +479,10 @@ export class WorkspaceFeedbackService {
                 : null,
             },
         source: adminKeySource(r.createdByApiKeyId, r.apiKeyName),
+        translation:
+          r.translatedBody === null
+            ? null
+            : { locale: viewerLocale, body: r.translatedBody },
       };
     });
 

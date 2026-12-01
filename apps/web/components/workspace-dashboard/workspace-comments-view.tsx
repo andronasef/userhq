@@ -351,8 +351,9 @@ export function WorkspaceCommentsView({
                     <Link
                       href={dashboardPostHref(ws, comment.product.slug, comment.post.number)}
                       className="font-semibold text-foreground hover:underline truncate min-w-0 max-w-full sm:max-w-sm"
+                      dir="auto"
                     >
-                      {comment.post.title}
+                      {comment.post.translation?.title ?? comment.post.title}
                     </Link>
                     <span className="text-muted-foreground font-mono">
                       #{comment.post.number}
@@ -401,8 +402,11 @@ export function WorkspaceCommentsView({
                 </div>
 
                 {/* Comment Body */}
-                <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">
-                  {comment.body}
+                <p
+                  className="text-sm text-foreground whitespace-pre-wrap leading-relaxed"
+                  dir="auto"
+                >
+                  {comment.translation?.body ?? comment.body}
                 </p>
 
                 {/* Footer: Author Info + Actions */}
@@ -464,7 +468,7 @@ export function WorkspaceCommentsView({
                         type="button"
                         variant="ghost"
                         size="sm"
-                        aria-label={`${t("workspace.markAsRead")}: ${comment.author.name || "Customer"} on ${comment.post.title}`}
+                        aria-label={`${t("workspace.markAsRead")}: ${comment.author.name || "Customer"} on ${comment.post.translation?.title ?? comment.post.title}`}
                         onClick={() => handleMarkRead(comment.id)}
                         className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
                       >

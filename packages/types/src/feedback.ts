@@ -474,6 +474,8 @@ export const WorkspaceRequestItemSchema = z.object({
   author: WorkspaceAuthorSchema,
   commentCount: z.number().int().nonnegative(),
   source: AdminIntegrationSourceSchema.nullable().optional(),
+  sourceLocale: z.string().nullable().optional(),
+  translation: PostTranslationViewSchema.nullable().optional(),
 });
 export type WorkspaceRequestItem = z.infer<typeof WorkspaceRequestItemSchema>;
 
@@ -529,10 +531,12 @@ export const WorkspaceCommentItemSchema = z.object({
     number: z.number().int().positive(),
     slug: z.string(),
     title: z.string(),
+    translation: PostTranslationViewSchema.nullable().optional(),
   }),
   product: WorkspaceProductRefSchema,
   author: WorkspaceAuthorSchema,
   source: AdminIntegrationSourceSchema.nullable().optional(),
+  translation: z.object({ locale: SupportedLocaleSchema, body: z.string() }).nullable().optional(),
 });
 export type WorkspaceCommentItem = z.infer<typeof WorkspaceCommentItemSchema>;
 

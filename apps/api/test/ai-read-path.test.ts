@@ -128,6 +128,34 @@ describe("AI read path (Plan 10-10)", () => {
     expect(signedIn.body.viewer.enabledLocales).toBeNull();
   });
 
+  it("workspace Requests and Comments tabs carry the viewer-locale translation only", async () => {
+    const reqs = await request(testApp.http)
+      .get(`/api/v1/workspaces/${WS}/requests`)
+      .set("Cookie", admin.cookie)
+      .set("Accept-Language", "ja");
+    expect(reqs.status).toBe(200);
+    const byNum = (n: number) => reqs.body.items.find((i: any) => i.number === n);
+    expect(byNum(1).translation).toEqual({ locale: "ja", ...T.ja });
+    expect(byNum(1).title).toBe("Dunkelmodus");
+    expect(byNum(1).sourceLocale).toBe("de");
+    expect(byNum(2).translation).toBeNull();
+    expect(byNum(3).translation).toBeNull();
+    expect(reqs.text).not.toContain('"translations"');
+    for (const other of [T.en, T.fr, T.ko]) expect(reqs.text).not.toContain(other.title);
+
+    const comms = await request(testApp.http)
+      .get(`/api/v1/workspaces/${WS}/comments`)
+      .query({ attention: "all" })
+      .set("Cookie", admin.cookie)
+      .set("Accept-Language", "ja");
+    expect(comms.status).toBe(200);
+    const c = comms.body.items.find((i: any) => i.id === commentId);
+    expect(c.translation).toEqual({ locale: "ja", body: "ありがとう！" });
+    expect(c.body).toBe("Danke!");
+    expect(c.post.translation.title).toBe(T.ja.title);
+    expect(comms.text).not.toContain("Thanks!");
+  });
+
   it("admin list and detail carry the translation, localized comments and the enabled locales", async () => {
     const list = await adminList().set("Cookie", admin.cookie).set("Accept-Language", "ja");
     expect(list.status).toBe(200);

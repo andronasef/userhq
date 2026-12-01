@@ -15,7 +15,7 @@ import { formatDate } from "@/lib/format";
 import { postHref } from "@/lib/tenant";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/context";
-import { TranslationScope, TranslatedValue, TranslationToggle } from "@/components/post/translation";
+import { TranslationScope, TranslatedValue } from "@/components/post/translation";
 
 export interface BoardTableProps {
   ws: string;
@@ -193,7 +193,6 @@ export function BoardTable({
                         <DeviceBadge deviceInfo={post.deviceInfo} />
                       )}
                     </div>
-                    <TranslationToggle />
                     </TranslationScope>
                     <div className="mt-1 flex items-center gap-2 text-xs tabular-nums text-muted-foreground sm:hidden">
                       <StatusBadge name={post.status.name} color={post.status.color} />

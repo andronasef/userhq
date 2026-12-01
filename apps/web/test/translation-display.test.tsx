@@ -146,7 +146,7 @@ describe("PostRow", () => {
     translation: null,
   };
 
-  it("renders the translated title and description with the toggle", () => {
+  it("renders the translated title and description without a per-row toggle", () => {
     const out = html(
       <PostRow
         ws="w"
@@ -164,7 +164,7 @@ describe("PostRow", () => {
     expect(out).toContain("Dark mode");
     expect(out).toContain("Please add");
     expect(out).not.toContain("Bitte hinzufügen");
-    expect(out).toContain("Show original");
+    expect(out).not.toContain("Show original");
     // slug and vote label keep the original title
     expect(out).toContain("/4-dunkelmodus");
     expect(out).toContain("Upvote Dunkelmodus");

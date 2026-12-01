@@ -10,7 +10,6 @@ import { useI18n } from "@/lib/i18n/context";
 import {
   TranslationScope,
   TranslatedValue,
-  TranslationToggle,
 } from "@/components/post/translation";
 
 export interface PostRowProps {
@@ -85,7 +84,6 @@ export function PostRow({
               </span>
             )}
           </div>
-          <TranslationToggle />
         </div>
       </TranslationScope>
     </li>

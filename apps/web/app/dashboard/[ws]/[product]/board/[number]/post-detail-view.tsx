@@ -225,22 +225,26 @@ export function PostDetailView({
             <span>{post.author.location.country ?? post.author.location.city}</span>
           </span>
         )}
-        <TranslationToggle className="mt-0" />
-        <SourceLocaleNotice
-          sourceLocale={post.sourceLocale}
-          enabledLocales={viewer.enabledLocales}
-        />
       </div>
 
-      {post.description && (
-        <div className="text-base text-foreground">
-          <TranslatedValue
-            plain
-            original={post.description}
-            translated={post.translation?.description}
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <TranslationToggle className="mt-0" />
+          <SourceLocaleNotice
+            sourceLocale={post.sourceLocale}
+            enabledLocales={viewer.enabledLocales}
           />
         </div>
-      )}
+        {post.description && (
+          <div className="text-base text-foreground">
+            <TranslatedValue
+              plain
+              original={post.description}
+              translated={post.translation?.description}
+            />
+          </div>
+        )}
+      </div>
 
       <section
         aria-labelledby="voters-heading"

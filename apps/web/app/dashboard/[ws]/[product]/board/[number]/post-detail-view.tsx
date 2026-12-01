@@ -3,10 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { useAnalyticsRouter as useRouter } from "@/lib/analytics-navigation";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink, Mail, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import type {
-  PublicPostDetail,
+  AdminPostDetail,
   PostViewer,
   TimelineItem,
   PostStatus,
@@ -38,7 +38,7 @@ export interface PostDetailViewProps {
   ws: string;
   product: string;
   boardEnabled: boolean;
-  post: PublicPostDetail;
+  post: Extract<AdminPostDetail, { kind: "post" }>["post"];
   initialDeleted: boolean;
   viewer: PostViewer;
   timeline: TimelineItem[];
@@ -205,6 +205,25 @@ export function PostDetailView({
         )}
         {post.deviceInfo && (
           <DeviceBadge deviceInfo={post.deviceInfo} />
+        )}
+        {!post.author.deleted && post.author.email && (
+          <a
+            href={`mailto:${post.author.email}`}
+            className="inline-flex min-w-0 max-w-full items-center gap-1 hover:underline text-muted-foreground hover:text-foreground font-mono text-[11px] transition-colors"
+            title={t("workspace.emailAuthorHint", { email: post.author.email })}
+          >
+            <Mail className="size-3 shrink-0" aria-hidden="true" />
+            <span className="break-all">{post.author.email}</span>
+          </a>
+        )}
+        {!post.author.deleted && post.author.location && (post.author.location.country || post.author.location.city) && (
+          <span
+            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-muted text-muted-foreground text-[11px]"
+            title={[post.author.location.city, post.author.location.country].filter(Boolean).join(", ")}
+          >
+            <MapPin className="size-3 shrink-0 text-muted-foreground/80" aria-hidden="true" />
+            <span>{post.author.location.country ?? post.author.location.city}</span>
+          </span>
         )}
         <TranslationToggle className="mt-0" />
         <SourceLocaleNotice

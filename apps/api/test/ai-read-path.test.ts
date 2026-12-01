@@ -174,6 +174,26 @@ describe("AI read path (Plan 10-10)", () => {
     expect(detail.text).not.toContain("Thanks!");
   });
 
+  it("submitter email and location reach signed-in admins on the request page, never API keys or the portal", async () => {
+    const email = "member@read-path.test";
+    const admin1 = await adminPost(1).set("Cookie", admin.cookie);
+    expect(admin1.status).toBe(200);
+    expect(admin1.body.post.author.email).toBe(email);
+    expect(admin1.body.post.author).toHaveProperty("location");
+
+    const created = await request(testApp.http)
+      .post(`/api/v1/workspaces/${WS}/api-keys`)
+      .set("Cookie", admin.cookie)
+      .set("Origin", testApp.env.PUBLIC_URL)
+      .send({ name: "Reader", scopes: ["requests:read"] });
+    const viaKey = await adminPost(1).set("Authorization", `Bearer ${created.body.token}`);
+    expect(viaKey.status).toBe(200);
+    expect(viaKey.text).not.toContain(email);
+
+    expect((await portalPost(1)).text).not.toContain(email);
+    expect((await portalPost(1).set("Cookie", member.cookie)).text).not.toContain(email);
+  });
+
   it("aiReplies needs an admin, the product switch and a configured workspace provider", async () => {
     const { db } = testApp;
     await db.insert(schema.workspaceAiProviders).values({

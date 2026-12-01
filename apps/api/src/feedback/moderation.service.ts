@@ -22,6 +22,7 @@ import {
   postMutes,
   postActivity,
   user,
+  session,
   roadmapItems,
   roadmapItemInternals,
   products,
@@ -37,7 +38,7 @@ import {
   type VoterPage,
   type DeletedPostPage,
   type DeletedCommentPage,
-  type PublicAuthor,
+  type WorkspaceAuthor,
   type PostViewer,
   type MergeResult,
   ADMIN_PAGE_SIZE,
@@ -46,6 +47,7 @@ import {
   postSlug,
 } from "@userhq/types";
 import { ApiException } from "../common/api-error.filter.js";
+import { resolveLocationFromIp } from "./geo.util.js";
 import {
   type Actor,
   actorApiKeyId,
@@ -385,6 +387,7 @@ export class ModerationService {
     viewer: { id: string },
     postNumber: number,
     viewerLocale: SupportedLocale = DEFAULT_LOCALE,
+    includePii = false,
   ): Promise<AdminPostDetail> {
     const [row] = await this.db
       .select({
@@ -410,8 +413,12 @@ export class ModerationService {
         categoryId: categories.id,
         categoryName: categories.name,
         authorName: user.name,
+        authorEmail: user.email,
         authorImage: user.image,
         authorDeletedAt: user.deletedAt,
+        authorLatestIp: sql<
+          string | null
+        >`(SELECT s.ip_address FROM ${session} s WHERE s.user_id = ${posts.authorId} ORDER BY s.created_at DESC LIMIT 1)`,
         roadmapItemId: posts.roadmapItemId,
         roadmapItemTitle: sql<
           string | null
@@ -466,13 +473,22 @@ export class ModerationService {
       };
     }
 
-    const author: PublicAuthor = row.authorDeletedAt
-      ? { name: null, image: null, isAdmin: false, deleted: true }
+    const author: WorkspaceAuthor = row.authorDeletedAt
+      ? {
+          name: null,
+          image: null,
+          isAdmin: false,
+          deleted: true,
+          email: null,
+          location: null,
+        }
       : {
           name: row.authorName,
           image: row.authorImage,
           isAdmin: row.authorIsAdmin,
           deleted: false,
+          email: includePii ? (row.authorEmail ?? null) : null,
+          location: includePii ? resolveLocationFromIp(row.authorLatestIp) : null,
         };
 
     const isAuthor = row.authorId === viewer.id;

@@ -225,7 +225,9 @@ export class AdminPostsController {
       { workspaceId: tenant.workspaceId, productId: tenant.productId! },
       user,
       parsedNumber.data,
-      resolveViewerLocale(req)
+      resolveViewerLocale(req),
+      // Author email/location are for signed-in admins only, never API keys.
+      !req.apiKey
     );
   }
 

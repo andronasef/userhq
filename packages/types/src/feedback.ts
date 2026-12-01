@@ -421,7 +421,7 @@ export type VoteResult = z.infer<typeof VoteResultSchema>;
 export const AdminPostDetailSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("post"),
-    post: PublicPostDetailSchema,
+    post: PublicPostDetailSchema.extend({ author: WorkspaceAuthorSchema }),
     deleted: z.boolean(),
     timeline: z.array(TimelineItemSchema),
     viewer: PostViewerSchema,

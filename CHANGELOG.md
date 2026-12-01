@@ -7,15 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-
-- Backup AI providers on Settings -> AI: add up to 3 providers per workspace (a primary and two backups) and reorder them. When the primary is unreachable, rate limited, rejects its key, lacks the model or returns an unusable answer, Write with AI, Translate with AI and automatic translation move on to the next provider in order. Each provider has its own Test connection, and the usage table has a Provider column with one row per attempt. An existing single provider becomes the primary.
-- Translate missing now on Settings -> AI: queues this workspace's posts and comments that have no current translation right away, instead of waiting for the 12-hour sweep. Only your own workspace is affected, and it can run 3 times a minute.
-
 ## [v0.6.0] - 2026-11-30
 
 ### Added
 
+- Backup AI providers on Settings -> AI: add up to 3 providers per workspace (a primary and two backups) and reorder them. When the primary is unreachable, rate limited, rejects its key, lacks the model or returns an unusable answer, Write with AI, Translate with AI and automatic translation move on to the next provider in order. Each provider has its own Test connection, and the usage table has a Provider column with one row per attempt. An existing single provider becomes the primary.
+- Translate missing now on Settings -> AI: queues this workspace's posts and comments that have no current translation right away, instead of waiting for the 12-hour sweep. Only your own workspace is affected, and it can run 3 times a minute.
 - Posts and comments show in your own language on the portal and in the dashboard, with a "Translated from {language} · Show original" toggle. The original stays until a current translation exists, and an edited post shows the original again until it is re-translated. Admins see a notice when something is written in a language the product has not enabled, including languages the portal itself is not translated into. Your stored account language now also decides which translation you read when you have no language cookie.
 - Your language is stored on your account and follows you to new devices. Comment emails and push notifications now arrive in that language, using the translated post title and comment text when a current translation exists.
 - AI provider settings per workspace (Settings -> AI): any OpenAI-compatible endpoint, with the API key encrypted at rest (needs `AI_SECRETS_KEY`), a Test connection button, and per-product switches for AI translation and AI replies. Post, comment, changelog, FAQ and public roadmap text is sent to the provider; internal roadmap fields never are.

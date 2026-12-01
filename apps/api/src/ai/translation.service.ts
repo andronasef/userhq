@@ -1,10 +1,9 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { and, eq } from "drizzle-orm";
-import { DB, type Db, comments, posts, products, workspaceAiProviders } from "@userhq/db";
+import { DB, type Db, comments, posts, products } from "@userhq/db";
 import { SUPPORTED_LOCALES } from "@userhq/types";
-import { ENV, type Env } from "../env.js";
-import { decryptSecret, secretsKeyFromEnv } from "./secrets.js";
-import { AiProviderClient, AiProviderError } from "./provider-client.js";
+import { AiProviderService, type RuntimeProvider } from "./ai-provider.service.js";
+import { AiProviderClient, AiProviderError, withFailover } from "./provider-client.js";
 import { AiUsageService } from "./usage.service.js";
 import {
   PostTranslationResultSchema,
@@ -65,9 +64,6 @@ interface Loaded {
   hash: string;
   translatedHash: string | null;
   fields: Entry;
-  baseUrl: string;
-  model: string;
-  apiKeyCiphertext: string;
   /** Edit-race guard (D-09): every write is conditional on the hash read at load time. */
   write(set: { sourceLocale: string | null; translations: Record<string, Entry>; translatedHash: string }): Promise<void>;
 }
@@ -78,7 +74,7 @@ export class AiTranslationService {
 
   constructor(
     @Inject(DB) private readonly db: Db,
-    @Inject(ENV) private readonly env: Env,
+    private readonly providers: AiProviderService,
     private readonly client: AiProviderClient,
     private readonly usage: AiUsageService,
   ) {}
@@ -103,14 +99,10 @@ export class AiTranslationService {
           workspaceId: products.workspaceId,
           productId: products.id,
           enabled: products.aiTranslationEnabled,
-          baseUrl: workspaceAiProviders.baseUrl,
-          model: workspaceAiProviders.model,
-          apiKeyCiphertext: workspaceAiProviders.apiKeyCiphertext,
         })
         .from(comments)
         .innerJoin(posts, eq(comments.postId, posts.id))
         .innerJoin(products, eq(posts.productId, products.id))
-        .innerJoin(workspaceAiProviders, eq(workspaceAiProviders.workspaceId, products.workspaceId))
         .where(eq(comments.id, id))
         .limit(1);
       if (!row || row.deletedAt || !row.enabled) return null;
@@ -136,13 +128,9 @@ export class AiTranslationService {
         workspaceId: products.workspaceId,
         productId: products.id,
         enabled: products.aiTranslationEnabled,
-        baseUrl: workspaceAiProviders.baseUrl,
-        model: workspaceAiProviders.model,
-        apiKeyCiphertext: workspaceAiProviders.apiKeyCiphertext,
       })
       .from(posts)
       .innerJoin(products, eq(posts.productId, products.id))
-      .innerJoin(workspaceAiProviders, eq(workspaceAiProviders.workspaceId, products.workspaceId))
       .where(eq(posts.id, id))
       .limit(1);
     if (!row || row.deletedAt || row.mergedIntoId || !row.enabled) return null;
@@ -159,13 +147,15 @@ export class AiTranslationService {
   }
 
   /**
-   * Translate one comment or post into every supported locale. Logs carry ids, an outcome code and token
-   * counts only.
+   * Translate one comment or post into every supported locale, trying the workspace's providers in order. Logs
+   * carry ids, an outcome code and token counts only.
    */
   private async run(kind: Kind, id: string): Promise<void> {
     const row = await this.load(kind, id);
-    const secretsKey = secretsKeyFromEnv(this.env);
-    if (!row || !secretsKey) return;
+    if (!row) return;
+    // No provider saved (or no AI_SECRETS_KEY): nothing to do, same as a removed provider.
+    const { usable, saved } = await this.providers.loadProviders(row.workspaceId);
+    if (saved === 0) return;
     // Already current (a duplicate job, or the sweep racing a finished one): no provider call.
     if (row.translatedHash === row.hash) return;
 
@@ -176,6 +166,21 @@ export class AiTranslationService {
       return;
     }
 
+    try {
+      // Every saved key is unreadable: a terminal, named failure, not a generic retryable error. No usage row.
+      if (usable.length === 0) throw new AiProviderError("ai_secrets_key_invalid");
+      // ponytail: a provider that fails mid-job is retried from scratch on the next one, and its partial locales are discarded.
+      const done = await withFailover(usable, provider => this.attempt(kind, row, text, provider));
+      await row.write({ sourceLocale: done.sourceLocale, translations: done.translations, translatedHash: row.hash });
+      this.log(kind, id, row.workspaceId, "translated", done.usage);
+    } catch (err) {
+      this.log(kind, id, row.workspaceId, err instanceof AiProviderError ? err.code : "failed");
+      throw err instanceof AiProviderError ? err : new Error("translation failed");
+    }
+  }
+
+  /** One provider's full pass over the job; records exactly one usage row for it. */
+  private async attempt(kind: Kind, row: Loaded, text: string, provider: RuntimeProvider) {
     const usage: Usage = { promptTokens: 0, completionTokens: 0 };
     const startedAt = Date.now();
     const record = (outcome: string) =>
@@ -184,16 +189,12 @@ export class AiTranslationService {
         productId: row.productId,
         feature: kind === "post" ? "translate_post" : "translate_comment",
         outcome,
-        model: row.model,
+        model: provider.model,
+        provider: provider.label,
         usage,
         startedAt,
       });
     try {
-      const provider = {
-        baseUrl: row.baseUrl,
-        model: row.model,
-        apiKey: this.openKey(secretsKey, row.apiKeyCiphertext, row.workspaceId),
-      };
       const schema = kind === "post" ? PostTranslationResultSchema : TranslationResultSchema;
       const got: Record<string, Entry> = {};
 
@@ -249,27 +250,16 @@ export class AiTranslationService {
       if (missing.length > 0) {
         await ask(missing);
         missing = expected.filter(l => !got[l]);
-        // Never store a partial result as current; the job retries.
+        // Never store a partial result as current; the next provider (or the job retry) starts over.
         if (missing.length > 0) throw new AiProviderError("provider_bad_output");
       }
       const translations: Record<string, Entry> = {};
       for (const l of expected) translations[l] = got[l]!;
-      await row.write({ sourceLocale: source ?? null, translations, translatedHash: row.hash });
-      this.log(kind, id, row.workspaceId, "translated", usage);
       await record("ok");
+      return { sourceLocale: source ?? null, translations, usage };
     } catch (err) {
-      this.log(kind, id, row.workspaceId, err instanceof AiProviderError ? err.code : "failed");
       await record(err instanceof AiProviderError ? err.code : "failed");
-      throw err instanceof AiProviderError ? err : new Error("translation failed");
-    }
-  }
-
-  /** A key that no longer opens is a terminal, named failure, not a generic retryable error. */
-  private openKey(secretsKey: Buffer, ciphertext: string, workspaceId: string): string {
-    try {
-      return decryptSecret(secretsKey, ciphertext, workspaceId);
-    } catch {
-      throw new AiProviderError("ai_secrets_key_invalid");
+      throw err;
     }
   }
 

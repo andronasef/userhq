@@ -1752,6 +1752,14 @@
     "usageOutcomeUnreachable": "تعذّر الوصول",
     "usageOutcomeModelNotFound": "النموذج غير موجود",
     "usageOutcomeBadOutput": "استجابة غير صالحة",
-    "usageOutcomeFailed": "فشل"
+    "usageOutcomeFailed": "فشل",
+    "primary": "الأساسي",
+    "backup": "احتياطي {n}",
+    "addBackup": "إضافة مزوّد احتياطي",
+    "moveUp": "نقل لأعلى",
+    "moveDown": "نقل لأسفل",
+    "failoverHint": "أضف حتى 3 مزوّدين. إذا فشل المزوّد الأساسي، يجرّب UserHQ المزوّدين الاحتياطيين بالترتيب.",
+    "errProviderLimit": "يمكن أن يضم مساحة العمل 3 مزوّدي ذكاء اصطناعي على الأكثر.",
+    "usageColProvider": "المزوّد"
   }
 }

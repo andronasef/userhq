@@ -1752,6 +1752,14 @@
     "usageOutcomeUnreachable": "पहुँच से बाहर",
     "usageOutcomeModelNotFound": "मॉडल नहीं मिला",
     "usageOutcomeBadOutput": "अमान्य उत्तर",
-    "usageOutcomeFailed": "विफल"
+    "usageOutcomeFailed": "विफल",
+    "primary": "प्राथमिक",
+    "backup": "बैकअप {n}",
+    "addBackup": "बैकअप प्रदाता जोड़ें",
+    "moveUp": "ऊपर ले जाएँ",
+    "moveDown": "नीचे ले जाएँ",
+    "failoverHint": "अधिकतम 3 प्रदाता जोड़ें। प्राथमिक के विफल होने पर UserHQ बैकअप को क्रम से आज़माता है।",
+    "errProviderLimit": "एक वर्कस्पेस में अधिकतम 3 AI प्रदाता हो सकते हैं।",
+    "usageColProvider": "प्रदाता"
   }
 }

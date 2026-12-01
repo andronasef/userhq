@@ -6,16 +6,29 @@ import { SupportedLocaleSchema } from "./i18n.js";
 import { RichTextDocSchema } from "./rich-text.js";
 import { ROADMAP_DESC_MAX, ROADMAP_TITLE_MAX, RoadmapTranslationSchema } from "./roadmap.js";
 
-/** Workspace AI provider settings as the browser sees them: the key is only ever a mask. */
+/** A workspace keeps at most this many providers: one primary and its backups, tried in order. */
+export const AI_MAX_PROVIDERS = 3;
+
+/** One saved provider as the browser sees it: the key is only ever a mask. */
+export const AiProviderEntrySchema = z.object({
+  id: z.uuid(),
+  baseUrl: z.string(),
+  model: z.string(),
+  apiKeyMask: z.string(), // "…abcd"
+  lastTestedAt: z.iso.datetime().nullable(),
+});
+export type AiProviderEntry = z.infer<typeof AiProviderEntrySchema>;
+
+/** Workspace AI provider settings; providers[0] is the primary. */
 export const AiProviderSettingsSchema = z.object({
   configured: z.boolean(),
-  baseUrl: z.string().nullable(),
-  model: z.string().nullable(),
-  apiKeyMask: z.string().nullable(), // "…abcd"
-  lastTestedAt: z.iso.datetime().nullable(),
   secretsKeyConfigured: z.boolean(),
+  providers: z.array(AiProviderEntrySchema).max(AI_MAX_PROVIDERS),
 });
 export type AiProviderSettings = z.infer<typeof AiProviderSettingsSchema>;
+
+export const MoveAiProviderInputSchema = z.object({ direction: z.enum(["up", "down"]) }).strict();
+export type MoveAiProviderInput = z.infer<typeof MoveAiProviderInputSchema>;
 
 export const UpdateAiProviderInputSchema = z
   .object({
@@ -148,6 +161,8 @@ export const AiUsageSchema = z.object({
       feature: z.enum(AI_USAGE_FEATURES),
       outcome: z.string(),
       model: z.string(),
+      /** Host of the provider this attempt used; null on rows from before backup providers. */
+      provider: z.string().nullable(),
       productName: z.string().nullable(),
       promptTokens: z.number().int(),
       completionTokens: z.number().int(),

@@ -1752,6 +1752,14 @@
     "usageOutcomeUnreachable": "接続できません",
     "usageOutcomeModelNotFound": "モデルが見つかりません",
     "usageOutcomeBadOutput": "不正な応答",
-    "usageOutcomeFailed": "失敗"
+    "usageOutcomeFailed": "失敗",
+    "primary": "プライマリ",
+    "backup": "バックアップ {n}",
+    "addBackup": "バックアップのプロバイダーを追加",
+    "moveUp": "上へ移動",
+    "moveDown": "下へ移動",
+    "failoverHint": "プロバイダーは最大3つまで追加できます。プライマリが失敗した場合、UserHQ はバックアップを順に試します。",
+    "errProviderLimit": "ワークスペースに設定できるAIプロバイダーは最大3つです。",
+    "usageColProvider": "プロバイダー"
   }
 }

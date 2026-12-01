@@ -1752,6 +1752,14 @@
     "usageOutcomeUnreachable": "无法连接",
     "usageOutcomeModelNotFound": "模型不存在",
     "usageOutcomeBadOutput": "响应无效",
-    "usageOutcomeFailed": "失败"
+    "usageOutcomeFailed": "失败",
+    "primary": "主要",
+    "backup": "备用 {n}",
+    "addBackup": "添加备用提供商",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "failoverHint": "最多可添加 3 个提供商。主要提供商失败时，UserHQ 会按顺序尝试备用提供商。",
+    "errProviderLimit": "一个工作区最多可以有 3 个 AI 提供商。",
+    "usageColProvider": "提供商"
   }
 }

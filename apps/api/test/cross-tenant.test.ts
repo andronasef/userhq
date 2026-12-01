@@ -355,18 +355,26 @@ const CROSS_TENANT_ROUTES: Record<
   "GET /workspaces/:ws/ai": (s) => ({
     url: `/api/v1/workspaces/${s.b.slug}/ai`,
   }),
-  "PUT /workspaces/:ws/ai": (s) => ({
-    url: `/api/v1/workspaces/${s.b.slug}/ai`,
+  "POST /workspaces/:ws/ai/providers": (s) => ({
+    url: `/api/v1/workspaces/${s.b.slug}/ai/providers`,
     body: { baseUrl: "https://api.example.test/v1", model: "m", apiKey: "sk-test-1234" },
   }),
-  "DELETE /workspaces/:ws/ai": (s) => ({
-    url: `/api/v1/workspaces/${s.b.slug}/ai`,
+  "PUT /workspaces/:ws/ai/providers/:id": (s) => ({
+    url: `/api/v1/workspaces/${s.b.slug}/ai/providers/${crypto.randomUUID()}`,
+    body: { baseUrl: "https://api.example.test/v1", model: "m", apiKey: "sk-test-1234" },
+  }),
+  "DELETE /workspaces/:ws/ai/providers/:id": (s) => ({
+    url: `/api/v1/workspaces/${s.b.slug}/ai/providers/${crypto.randomUUID()}`,
+  }),
+  "POST /workspaces/:ws/ai/providers/:id/test": (s) => ({
+    url: `/api/v1/workspaces/${s.b.slug}/ai/providers/${crypto.randomUUID()}/test`,
+  }),
+  "POST /workspaces/:ws/ai/providers/:id/move": (s) => ({
+    url: `/api/v1/workspaces/${s.b.slug}/ai/providers/${crypto.randomUUID()}/move`,
+    body: { direction: "up" },
   }),
   "GET /workspaces/:ws/ai/usage": (s) => ({
     url: `/api/v1/workspaces/${s.b.slug}/ai/usage`,
-  }),
-  "POST /workspaces/:ws/ai/test": (s) => ({
-    url: `/api/v1/workspaces/${s.b.slug}/ai/test`,
   }),
   "POST /workspaces/:ws/ai/sweep": (s) => ({
     url: `/api/v1/workspaces/${s.b.slug}/ai/sweep`,

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Backup AI providers on Settings -> AI: add up to 3 providers per workspace (a primary and two backups) and reorder them. When the primary is unreachable, rate limited, rejects its key, lacks the model or returns an unusable answer, Write with AI, Translate with AI and automatic translation move on to the next provider in order. Each provider has its own Test connection, and the usage table has a Provider column with one row per attempt. An existing single provider becomes the primary.
 - Translate missing now on Settings -> AI: queues this workspace's posts and comments that have no current translation right away, instead of waiting for the 12-hour sweep. Only your own workspace is affected, and it can run 3 times a minute.
 
 ## [v0.6.0] - 2026-11-30

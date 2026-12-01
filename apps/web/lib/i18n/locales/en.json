@@ -1752,6 +1752,14 @@
     "usageOutcomeUnreachable": "Unreachable",
     "usageOutcomeModelNotFound": "Model not found",
     "usageOutcomeBadOutput": "Bad response",
-    "usageOutcomeFailed": "Failed"
+    "usageOutcomeFailed": "Failed",
+    "primary": "Primary",
+    "backup": "Backup {n}",
+    "addBackup": "Add backup provider",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "failoverHint": "Add up to 3 providers. If the primary fails, UserHQ tries the backups in order.",
+    "errProviderLimit": "A workspace can have at most 3 AI providers.",
+    "usageColProvider": "Provider"
   }
 }

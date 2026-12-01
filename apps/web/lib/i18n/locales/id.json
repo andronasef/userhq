@@ -1752,6 +1752,14 @@
     "usageOutcomeUnreachable": "Tidak terjangkau",
     "usageOutcomeModelNotFound": "Model tidak ditemukan",
     "usageOutcomeBadOutput": "Respons tidak valid",
-    "usageOutcomeFailed": "Gagal"
+    "usageOutcomeFailed": "Gagal",
+    "primary": "Utama",
+    "backup": "Cadangan {n}",
+    "addBackup": "Tambah penyedia cadangan",
+    "moveUp": "Naik",
+    "moveDown": "Turun",
+    "failoverHint": "Tambahkan hingga 3 penyedia. Jika penyedia utama gagal, UserHQ mencoba penyedia cadangan secara berurutan.",
+    "errProviderLimit": "Satu workspace dapat memiliki paling banyak 3 penyedia AI.",
+    "usageColProvider": "Penyedia"
   }
 }

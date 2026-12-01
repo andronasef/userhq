@@ -131,6 +131,62 @@ describe("Migration Runner Properties (Plan 01-09)", () => {
       await tempDb.drop();
     }
   });
+  it("migrates a single AI provider row to position 0 with an id and lets a second row in", async () => {
+    const tempDb = await createTempDb();
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), "userhq-ai-failover-migrations-"));
+    try {
+      fs.cpSync(path.resolve(packageRoot, "migrations"), folder, { recursive: true });
+      const before = journal.entries.findIndex((entry: { tag: string }) => entry.tag.endsWith("_ai_provider_failover"));
+      expect(before).toBeGreaterThan(0);
+      fs.writeFileSync(
+        path.join(folder, "meta/_journal.json"),
+        JSON.stringify({ ...journal, entries: journal.entries.slice(0, before) }),
+      );
+      expect((await runMigrateCli({ DATABASE_URL: tempDb.url, MIGRATIONS_FOLDER: folder })).code).toBe(0);
+      const client = new Client({ connectionString: tempDb.url });
+      await client.connect();
+      try {
+        const ws = await client.query("INSERT INTO workspaces (name, slug) VALUES ('Ai', 'ai-ws') RETURNING id");
+        const wsId = ws.rows[0].id;
+        await client.query(
+          "INSERT INTO workspace_ai_providers (workspace_id, base_url, model, api_key_ciphertext, api_key_last4) VALUES ($1, 'https://a.example.test/v1', 'm1', 'cipher', 'abcd')",
+          [wsId],
+        );
+        expect((await runMigrateCli({ DATABASE_URL: tempDb.url })).code).toBe(0);
+        const rows = await client.query(
+          "SELECT id, position, base_url, model, api_key_ciphertext FROM workspace_ai_providers WHERE workspace_id=$1",
+          [wsId],
+        );
+        expect(rows.rows).toHaveLength(1);
+        expect(rows.rows[0].id).toMatch(/^[0-9a-f-]{36}$/);
+        expect(rows.rows[0]).toMatchObject({
+          position: 0,
+          base_url: "https://a.example.test/v1",
+          model: "m1",
+          api_key_ciphertext: "cipher",
+        });
+        await client.query(
+          "INSERT INTO workspace_ai_providers (workspace_id, position, base_url, model, api_key_ciphertext, api_key_last4) VALUES ($1, 1, 'https://b.example.test/v1', 'm2', 'cipher2', 'wxyz')",
+          [wsId],
+        );
+        const count = await client.query("SELECT count(*)::int AS n FROM workspace_ai_providers WHERE workspace_id=$1", [wsId]);
+        expect(count.rows[0].n).toBe(2);
+        const nullable = await client.query(
+          "SELECT is_nullable FROM information_schema.columns WHERE table_name='workspace_ai_providers' AND column_name='workspace_id'",
+        );
+        expect(nullable.rows[0].is_nullable).toBe("NO");
+        const usage = await client.query(
+          "SELECT is_nullable FROM information_schema.columns WHERE table_name='ai_usage_events' AND column_name='provider'",
+        );
+        expect(usage.rows[0].is_nullable).toBe("YES");
+      } finally {
+        await client.end();
+      }
+    } finally {
+      fs.rmSync(folder, { recursive: true, force: true });
+      await tempDb.drop();
+    }
+  });
   it("backfills handled state for customer comments that already have a later admin reply in their thread", async () => {
     const tempDb = await createTempDb();
     const folder = fs.mkdtempSync(

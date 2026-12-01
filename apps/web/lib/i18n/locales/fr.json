@@ -1752,6 +1752,14 @@
     "usageOutcomeUnreachable": "Injoignable",
     "usageOutcomeModelNotFound": "Modèle introuvable",
     "usageOutcomeBadOutput": "Réponse invalide",
-    "usageOutcomeFailed": "Échec"
+    "usageOutcomeFailed": "Échec",
+    "primary": "Principal",
+    "backup": "Secours {n}",
+    "addBackup": "Ajouter un fournisseur de secours",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "failoverHint": "Ajoutez jusqu'à 3 fournisseurs. Si le principal échoue, UserHQ essaie les fournisseurs de secours dans l'ordre.",
+    "errProviderLimit": "Un espace de travail peut avoir au plus 3 fournisseurs d'IA.",
+    "usageColProvider": "Fournisseur"
   }
 }

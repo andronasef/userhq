@@ -1752,6 +1752,14 @@
     "usageOutcomeUnreachable": "Недоступен",
     "usageOutcomeModelNotFound": "Модель не найдена",
     "usageOutcomeBadOutput": "Неверный ответ",
-    "usageOutcomeFailed": "Ошибка"
+    "usageOutcomeFailed": "Ошибка",
+    "primary": "Основной",
+    "backup": "Резервный {n}",
+    "addBackup": "Добавить резервного провайдера",
+    "moveUp": "Выше",
+    "moveDown": "Ниже",
+    "failoverHint": "Добавьте до 3 провайдеров. Если основной недоступен, UserHQ по очереди пробует резервные.",
+    "errProviderLimit": "В рабочем пространстве может быть не более 3 ИИ-провайдеров.",
+    "usageColProvider": "Провайдер"
   }
 }

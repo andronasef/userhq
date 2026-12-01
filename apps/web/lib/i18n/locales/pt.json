@@ -1752,6 +1752,14 @@
     "usageOutcomeUnreachable": "Inacessível",
     "usageOutcomeModelNotFound": "Modelo não encontrado",
     "usageOutcomeBadOutput": "Resposta inválida",
-    "usageOutcomeFailed": "Falhou"
+    "usageOutcomeFailed": "Falhou",
+    "primary": "Principal",
+    "backup": "Reserva {n}",
+    "addBackup": "Adicionar provedor de reserva",
+    "moveUp": "Mover para cima",
+    "moveDown": "Mover para baixo",
+    "failoverHint": "Adicione até 3 provedores. Se o principal falhar, o UserHQ tenta os de reserva em ordem.",
+    "errProviderLimit": "Um workspace pode ter no máximo 3 provedores de IA.",
+    "usageColProvider": "Provedor"
   }
 }

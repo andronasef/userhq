@@ -1752,6 +1752,14 @@
     "usageOutcomeUnreachable": "Inaccesible",
     "usageOutcomeModelNotFound": "Modelo no encontrado",
     "usageOutcomeBadOutput": "Respuesta no válida",
-    "usageOutcomeFailed": "Fallida"
+    "usageOutcomeFailed": "Fallida",
+    "primary": "Principal",
+    "backup": "Respaldo {n}",
+    "addBackup": "Añadir proveedor de respaldo",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "failoverHint": "Añade hasta 3 proveedores. Si falla el principal, UserHQ prueba los de respaldo en orden.",
+    "errProviderLimit": "Un espacio de trabajo puede tener como máximo 3 proveedores de IA.",
+    "usageColProvider": "Proveedor"
   }
 }

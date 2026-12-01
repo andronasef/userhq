@@ -25,6 +25,7 @@ async function waitFor<T>(fn: () => Promise<T | null | undefined | false>, ms = 
 describe("AI translation queue (Plan 10-07)", () => {
   let testApp: Awaited<ReturnType<typeof createTestApp>>;
   let fake: Awaited<ReturnType<typeof startFakeAiProvider>>;
+  let fake2: Awaited<ReturnType<typeof startFakeAiProvider>>;
   let queue: AiQueueService;
   let author: { cookie: string; userId: string };
   let n = 1;
@@ -125,6 +126,21 @@ describe("AI translation queue (Plan 10-07)", () => {
     return c!.id;
   }
 
+  /** A second provider (position 1) on the second fake. */
+  async function addBackup(w: Ws, o: { badKey?: boolean } = {}) {
+    await testApp.db.insert(schema.workspaceAiProviders).values({
+      workspaceId: w.wsId,
+      position: 1,
+      baseUrl: fake2.baseUrl,
+      model: "backup-model",
+      apiKeyCiphertext: o.badKey ? "v1:AAAA:BBBB:CCCC" : encryptSecret(secretsKeyFromEnv(testApp.env)!, PROVIDER_KEY, w.wsId),
+      apiKeyLast4: PROVIDER_KEY.slice(-4),
+    });
+  }
+  const usageOf = (w: Ws) =>
+    testApp.db.select().from(schema.aiUsageEvents).where(eq(schema.aiUsageEvents.workspaceId, w.wsId));
+  const host = (f: { baseUrl: string }) => new URL(f.baseUrl).host;
+
   const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000);
   const jobs = async (id: string) =>
     (
@@ -142,6 +158,7 @@ describe("AI translation queue (Plan 10-07)", () => {
 
   beforeAll(async () => {
     fake = await startFakeAiProvider();
+    fake2 = await startFakeAiProvider();
     testApp = await createTestApp({ outboundNetwork: receiverNetwork({ deadlineMs: 5_000 }) });
     author = await signedInCookie(testApp.test, { name: "Author", email: "author@ai-queue.test", emailVerified: true });
     queue = testApp.app.get(AiQueueService);
@@ -150,12 +167,14 @@ describe("AI translation queue (Plan 10-07)", () => {
 
   beforeEach(() => {
     fake.setHandler(req => ({ content: defaultTranslation(req) }));
+    fake2.setHandler(req => ({ content: defaultTranslation(req) }));
     vi.restoreAllMocks();
   });
 
   afterAll(async () => {
     await testApp?.close();
     await fake?.close();
+    await fake2?.close();
   });
 
   it("creates the ai-translate queue with retries and backoff, and schedules the 12-hour sweep", async () => {
@@ -344,5 +363,75 @@ describe("AI translation queue (Plan 10-07)", () => {
     const res = await post(none.slug);
     expect(res.status).toBe(409);
     expect(res.body.code).toBe("ai_not_configured");
+  });
+  it("a primary 503 is rescued by the backup: one usage row per attempt, naming each provider", async () => {
+    const w = await seed("ws-q-failover");
+    await addBackup(w);
+    const id = await insertComment(w);
+    fake.setHandler(() => ({ status: 503, json: { error: "overloaded" } }));
+    await expect(queue.handle({ kind: "comment", id })).resolves.toBeUndefined();
+    expect(fake2.requests.length).toBeGreaterThan(0);
+    const [c] = await testApp.db.select().from(schema.comments).where(eq(schema.comments.id, id));
+    expect(c!.translatedHash).toBe(c!.contentHash);
+    const rows = (await usageOf(w)).filter(r => r.feature === "translate_comment");
+    expect(rows.map(r => `${r.outcome}@${r.provider}`).sort()).toEqual(
+      [`provider_rate_limited@${host(fake)}`, `ok@${host(fake2)}`].sort(),
+    );
+    expect(await jobs(id)).toHaveLength(0);
+  });
+
+  it("a primary 429 rescued by a backup sets no pause; only an all-providers 429 pauses and re-sends", async () => {
+    const w = await seed("ws-q-429-rescued");
+    await addBackup(w);
+    const first = await insertComment(w);
+    const second = await insertComment(w);
+    fake.setHandler(() => ({ status: 429, headers: { "Retry-After": "120" }, json: { error: "slow down" } }));
+    await expect(queue.handle({ kind: "comment", id: first })).resolves.toBeUndefined();
+    expect(await jobs(first)).toHaveLength(0); // completed, no delayed copy
+    const before = fake.requests.length;
+    await queue.handle({ kind: "comment", id: second });
+    expect(fake.requests.length).toBeGreaterThan(before); // no pause: the primary is tried right away
+    expect(await jobs(second)).toHaveLength(0);
+
+    const all = await seed("ws-q-429-all");
+    await addBackup(all);
+    const id = await insertComment(all);
+    fake2.setHandler(() => ({ status: 429, headers: { "Retry-After": "42" }, json: { error: "slow down" } }));
+    await expect(queue.handle({ kind: "comment", id })).resolves.toBeUndefined();
+    const [resent] = await jobs(id);
+    expect(resent!.data).toEqual({ kind: "comment", id, rateLimitedCount: 1 });
+    const other = await insertComment(all);
+    const calls = fake.requests.length + fake2.requests.length;
+    await queue.handle({ kind: "comment", id: other });
+    expect(fake.requests.length + fake2.requests.length).toBe(calls); // the workspace is paused
+    expect((await jobs(other))[0]!.state).toBe("created");
+  });
+
+  it("when every saved key is unreadable the job completes without retrying and makes no provider call", async () => {
+    const w = await seed("ws-q-allbad");
+    await testApp.db
+      .update(schema.workspaceAiProviders)
+      .set({ apiKeyCiphertext: "v1:AAAA:BBBB:CCCC" })
+      .where(eq(schema.workspaceAiProviders.workspaceId, w.wsId));
+    await addBackup(w, { badKey: true });
+    const warn = vi.spyOn(Logger.prototype, "warn").mockImplementation(() => {});
+    const before = fake.requests.length + fake2.requests.length;
+    const id = await insertComment(w);
+    await expect(queue.handle({ kind: "comment", id })).resolves.toBeUndefined();
+    expect(warn.mock.calls.map(c => String(c[0])).some(l => l.includes("ai_secrets_key_invalid"))).toBe(true);
+    expect(fake.requests.length + fake2.requests.length).toBe(before);
+    expect(await jobs(id)).toHaveLength(0);
+    expect(await usageOf(w)).toHaveLength(0);
+  });
+
+  it("sweep never multiplies rows by the provider count", async () => {
+    fake.setHandler(() => ({ status: 500, json: { error: "keep rows stale" } }));
+    const w = await seed("ws-q-sweep-multi");
+    await addBackup(w);
+    const ids = [await insertComment(w), await insertComment(w), await insertComment(w)];
+    const found = await queue.sweep(2, w.wsId);
+    expect(found.comment).toHaveLength(2);
+    expect(new Set(found.comment).size).toBe(2);
+    for (const id of found.comment) expect(ids).toContain(id);
   });
 });

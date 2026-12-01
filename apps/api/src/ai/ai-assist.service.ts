@@ -12,8 +12,8 @@ import {
 } from "@userhq/types";
 import type { z } from "zod";
 import { ApiException } from "../common/api-error.filter.js";
-import { AiProviderService } from "./ai-provider.service.js";
-import { AiProviderClient, AiProviderError, type AiProvider, type ChatRequest } from "./provider-client.js";
+import { AiProviderService, type RuntimeProvider } from "./ai-provider.service.js";
+import { AiProviderClient, AiProviderError, withFailover, type ChatRequest } from "./provider-client.js";
 import { AiUsageService } from "./usage.service.js";
 import { extractJsonObject } from "./prompts.js";
 import {
@@ -46,53 +46,74 @@ export class AiAssistService {
       .where(and(eq(products.id, productId), eq(products.workspaceId, workspaceId)))
       .limit(1);
     if (!product) throw new ApiException("not_found", 404, "Not found.");
-    const provider = product.enabled ? await this.providers.loadRuntime(workspaceId) : null;
-    if (!provider) throw new ApiException("ai_not_configured", 409, "AI is not configured for this product.");
-    return { provider, locales: product.locales };
+    const { usable } = product.enabled ? await this.providers.loadProviders(workspaceId) : { usable: [] };
+    if (usable.length === 0) throw new ApiException("ai_not_configured", 409, "AI is not configured for this product.");
+    return { providers: usable, locales: product.locales };
   }
 
-  /** One provider call, parsed and validated. Provider and output failures become ai_* errors; logs carry no content. */
+  /**
+   * One provider call, parsed and validated, tried on each provider in order (an unusable answer counts as a provider
+   * failure and fails over). Every attempt writes its own usage row. Provider and output failures become ai_* errors,
+   * from the last provider's error; logs carry no content.
+   * ponytail: no overall deadline across attempts, so the worst case is deadline x providers. Add one if slow hosts make admins wait.
+   */
   private async complete<S extends z.ZodType>(
     ctx: { workspaceId: string; productId: string; assist: string },
-    provider: AiProvider,
+    providers: RuntimeProvider[],
     request: ChatRequest,
     schema: S,
   ): Promise<z.output<S>> {
-    const startedAt = Date.now();
     const feature = ctx.assist === "reply" ? "reply" : "translate_entry";
-    const log = (outcome: string, usage?: { promptTokens: number; completionTokens: number } | null) => {
-      void this.usage.record({ workspaceId: ctx.workspaceId, productId: ctx.productId, feature, outcome, model: provider.model, usage, startedAt });
-      this.logger.log(
-        `ai ${ctx.assist} workspace=${ctx.workspaceId} product=${ctx.productId} outcome=${outcome}` +
-          (usage ? ` promptTokens=${usage.promptTokens} completionTokens=${usage.completionTokens}` : ""),
-      );
+    const attempt = async (provider: RuntimeProvider): Promise<z.output<S>> => {
+      const startedAt = Date.now();
+      const log = (outcome: string, usage?: { promptTokens: number; completionTokens: number } | null) => {
+        void this.usage.record({
+          workspaceId: ctx.workspaceId,
+          productId: ctx.productId,
+          feature,
+          outcome,
+          model: provider.model,
+          provider: provider.label,
+          usage,
+          startedAt,
+        });
+        this.logger.log(
+          `ai ${ctx.assist} workspace=${ctx.workspaceId} product=${ctx.productId} provider=${provider.label} outcome=${outcome}` +
+            (usage ? ` promptTokens=${usage.promptTokens} completionTokens=${usage.completionTokens}` : ""),
+        );
+      };
+      let result;
+      try {
+        result = await this.client.chat(provider, request);
+      } catch (e) {
+        if (e instanceof AiProviderError) log(e.code);
+        throw e;
+      }
+      let parsed;
+      try {
+        parsed = schema.safeParse(extractJsonObject(result.content));
+      } catch {
+        parsed = null;
+      }
+      if (!parsed?.success) {
+        log("ai_bad_output", result.usage);
+        throw new AiProviderError("provider_bad_output");
+      }
+      log("ok", result.usage);
+      return parsed.data;
     };
-    let result;
     try {
-      result = await this.client.chat(provider, request);
+      return await withFailover(providers, attempt);
     } catch (e) {
       if (!(e instanceof AiProviderError)) throw e;
-      log(e.code);
       if (e.code === "provider_rate_limited") throw new ApiException("ai_rate_limited", 429, "The AI provider is rate limiting requests.");
       if (e.code === "provider_bad_output") throw new ApiException("ai_bad_output", 502, "The AI provider returned an unusable answer.");
       throw new ApiException("ai_provider_error", 502, "The AI provider could not complete the request.");
     }
-    let parsed;
-    try {
-      parsed = schema.safeParse(extractJsonObject(result.content));
-    } catch {
-      parsed = null;
-    }
-    if (!parsed?.success) {
-      log("ai_bad_output", result.usage);
-      throw new ApiException("ai_bad_output", 502, "The AI provider returned an unusable answer.");
-    }
-    log("ok", result.usage);
-    return parsed.data;
   }
 
   async draftReply(workspaceId: string, productId: string, input: AiReplyInput): Promise<AiReplyResult> {
-    const { provider } = await this.gate(workspaceId, productId, "aiRepliesEnabled");
+    const { providers } = await this.gate(workspaceId, productId, "aiRepliesEnabled");
 
     const [post] = await this.db
       .select({ id: posts.id, title: posts.title, description: posts.description, sourceLocale: posts.sourceLocale })
@@ -114,7 +135,7 @@ export class AiAssistService {
     const targetLocale = parent?.sourceLocale ?? post.sourceLocale ?? null;
     const result = await this.complete(
       { workspaceId, productId, assist: "reply" },
-      provider,
+      providers,
       {
         messages: buildReplyMessages({
           targetLocale,
@@ -138,7 +159,7 @@ export class AiAssistService {
    * roadmap data cannot reach the provider.
    */
   async translateEntry(workspaceId: string, productId: string, input: AiEntryTranslateInput): Promise<AiEntryTranslateResult> {
-    const { provider, locales } = await this.gate(workspaceId, productId, "aiTranslationEnabled");
+    const { providers, locales } = await this.gate(workspaceId, productId, "aiTranslationEnabled");
     if (input.targetLocale === input.sourceLocale || !locales.enabledLocales.includes(input.targetLocale)) {
       throw new ApiException("validation_failed", 400, "Choose an enabled language other than the source.");
     }
@@ -178,7 +199,7 @@ export class AiAssistService {
     const chars = strings.reduce((n, t) => n + t.length, 0);
     const { texts } = await this.complete(
       { workspaceId, productId, assist: "translate-entry" },
-      provider,
+      providers,
       {
         messages: buildEntryTextsMessages(input.sourceLocale, input.targetLocale, strings),
         temperature: 0.2,
@@ -186,12 +207,9 @@ export class AiAssistService {
         json: true,
         deadlineMs: 90_000,
       },
-      EntryTextsResultSchema,
+      // A wrong text count is bad output, so it fails over like any other unusable answer.
+      EntryTextsResultSchema.refine(r => r.texts.length === strings.length),
     );
-    if (texts.length !== strings.length) {
-      this.logger.log(`ai translate-entry workspace=${workspaceId} product=${productId} outcome=ai_bad_output count`);
-      throw new ApiException("ai_bad_output", 502, "The AI provider returned an unusable answer.");
-    }
 
     const rest = [...texts];
     const translatedPlain = plain.map(v => (sendable(v) ? rest.shift()! : v));

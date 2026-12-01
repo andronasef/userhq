@@ -1752,6 +1752,14 @@
     "usageOutcomeUnreachable": "Nicht erreichbar",
     "usageOutcomeModelNotFound": "Modell nicht gefunden",
     "usageOutcomeBadOutput": "Ungültige Antwort",
-    "usageOutcomeFailed": "Fehlgeschlagen"
+    "usageOutcomeFailed": "Fehlgeschlagen",
+    "primary": "Primär",
+    "backup": "Backup {n}",
+    "addBackup": "Backup-Anbieter hinzufügen",
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten",
+    "failoverHint": "Füge bis zu 3 Anbieter hinzu. Fällt der primäre aus, probiert UserHQ die Backups der Reihe nach.",
+    "errProviderLimit": "Ein Workspace kann höchstens 3 KI-Anbieter haben.",
+    "usageColProvider": "Anbieter"
   }
 }

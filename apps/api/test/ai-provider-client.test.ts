@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { AiProviderClient, AiProviderError, parseRetryAfter, withReasoningHeadroom } from "../src/ai/provider-client.js";
+import { AiProviderClient, AiProviderError, parseRetryAfter, withFailover, withReasoningHeadroom } from "../src/ai/provider-client.js";
 import { OutboundHttp } from "../src/common/outbound-http.js";
 import type { Env } from "../src/env.js";
 import { receiverNetwork } from "./support/webhook-receiver.js";
@@ -114,5 +114,53 @@ describe("AiProviderClient hardening (Plan 10-05)", () => {
     }
     await expect(lax.validateProviderUrl("http://127.0.0.1:1/v1")).resolves.toBeUndefined();
     await expect(client.validateProviderUrl("http://127.0.0.1:1/v1")).rejects.toMatchObject({ code: "invalid_url" });
+  });
+});
+
+describe("withFailover", () => {
+  const FAILOVER = ["provider_unreachable", "provider_rate_limited", "provider_auth_failed", "provider_model_not_found", "provider_bad_output"] as const;
+
+  it("stops at the first success and never calls the next provider", async () => {
+    const calls: string[] = [];
+    const out = await withFailover(["a", "b"], async p => {
+      calls.push(p);
+      return p;
+    });
+    expect(out).toBe("a");
+    expect(calls).toEqual(["a"]);
+  });
+
+  it.each(FAILOVER)("moves on after %s", async code => {
+    const out = await withFailover(["a", "b"], async p => {
+      if (p === "a") throw new AiProviderError(code);
+      return p;
+    });
+    expect(out).toBe("b");
+  });
+
+  it("rethrows a plain Error and ai_secrets_key_invalid at once", async () => {
+    for (const err of [new Error("boom"), new AiProviderError("ai_secrets_key_invalid")]) {
+      const calls: string[] = [];
+      await expect(
+        withFailover(["a", "b"], async p => {
+          calls.push(p);
+          throw err;
+        }),
+      ).rejects.toBe(err);
+      expect(calls).toEqual(["a"]);
+    }
+  });
+
+  it("throws the last provider's error when all fail", async () => {
+    const last = new AiProviderError("provider_rate_limited", 7);
+    await expect(
+      withFailover(["a", "b"], async p => {
+        throw p === "a" ? new AiProviderError("provider_auth_failed") : last;
+      }),
+    ).rejects.toBe(last);
+  });
+
+  it("throws on an empty list", async () => {
+    await expect(withFailover([], async () => 1)).rejects.toThrow("no AI provider");
   });
 });

@@ -9,6 +9,8 @@ export interface AiUsageRecord {
   feature: AiUsageFeature;
   outcome: string;
   model: string;
+  /** Host of the provider this attempt used. */
+  provider?: string | null;
   usage?: { promptTokens: number; completionTokens: number } | null;
   startedAt: number;
 }
@@ -31,6 +33,7 @@ export class AiUsageService {
         feature: r.feature,
         outcome: r.outcome,
         model: r.model,
+        provider: r.provider ?? null,
         promptTokens: r.usage?.promptTokens ?? 0,
         completionTokens: r.usage?.completionTokens ?? 0,
         durationMs: Math.max(0, Date.now() - r.startedAt),
@@ -66,6 +69,7 @@ export class AiUsageService {
           feature: aiUsageEvents.feature,
           outcome: aiUsageEvents.outcome,
           model: aiUsageEvents.model,
+          provider: aiUsageEvents.provider,
           productName: products.name,
           promptTokens: aiUsageEvents.promptTokens,
           completionTokens: aiUsageEvents.completionTokens,

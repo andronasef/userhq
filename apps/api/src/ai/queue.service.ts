@@ -23,10 +23,11 @@ const SWEEP_LIMIT_PER_WORKSPACE = 500;
 /**
  * A job runs its provider calls one after another: at most 7 for the longest content (about 5,100 characters,
  * 2 locales per call) plus 1 for locales the provider left out, each bounded by the 150 s deadline, so 8 x 150 s =
- * 1200 s. Expiring earlier would let pg-boss retry a job whose original is still running and spending tokens.
+ * 1200 s per provider. Failover can run that on every provider (AI_MAX_PROVIDERS), so 3 x 1200 s = 3600 s.
+ * Expiring earlier would let pg-boss retry a job whose original is still failing over and spending tokens.
  * test/ai-translation-budget.test.ts keeps this in step with the planner.
  */
-export const TRANSLATE_JOB_EXPIRE_SECONDS = 1800;
+export const TRANSLATE_JOB_EXPIRE_SECONDS = 4200;
 const TRANSLATE_QUEUE_OPTIONS = {
   retryLimit: 8,
   retryDelay: 30,
@@ -110,7 +111,8 @@ export class AiQueueService implements OnApplicationBootstrap, OnApplicationShut
     const cols = {
       workspaceId: products.workspaceId,
       enabled: products.aiTranslationEnabled,
-      provider: workspaceAiProviders.workspaceId,
+      // EXISTS, not a join: several providers per workspace must never multiply rows.
+      provider: sql<boolean>`EXISTS (SELECT 1 FROM ${workspaceAiProviders} WHERE ${workspaceAiProviders.workspaceId} = ${products.workspaceId})`,
     };
     const [row] =
       kind === "post"
@@ -118,7 +120,6 @@ export class AiQueueService implements OnApplicationBootstrap, OnApplicationShut
             .select(cols)
             .from(posts)
             .innerJoin(products, eq(posts.productId, products.id))
-            .leftJoin(workspaceAiProviders, eq(workspaceAiProviders.workspaceId, products.workspaceId))
             .where(eq(posts.id, id))
             .limit(1)
         : await this.db
@@ -126,7 +127,6 @@ export class AiQueueService implements OnApplicationBootstrap, OnApplicationShut
             .from(comments)
             .innerJoin(posts, eq(comments.postId, posts.id))
             .innerJoin(products, eq(posts.productId, products.id))
-            .leftJoin(workspaceAiProviders, eq(workspaceAiProviders.workspaceId, products.workspaceId))
             .where(eq(comments.id, id))
             .limit(1);
     return row?.provider && row.enabled ? { workspaceId: row.workspaceId } : null;
@@ -160,8 +160,9 @@ export class AiQueueService implements OnApplicationBootstrap, OnApplicationShut
     // D-12: a switched-off product or a removed provider makes queued jobs no-ops.
     const target = await this.lookup(data.kind, data.id);
     if (!target) return;
-    // A 429 pauses the whole workspace, not just the job that saw it. Deferring is not a rate-limit retry, so
-    // rateLimitedCount is left alone.
+    // A 429 pauses the whole workspace, not just the job that saw it. handle() only ever sees the final error,
+    // so this pause and the delayed re-send happen only when every provider failed; a primary 429 rescued by a
+    // backup completes the job with no pause. Deferring is not a rate-limit retry, so rateLimitedCount is left alone.
     const pausedFor = (this.pausedUntil.get(target.workspaceId) ?? 0) - Date.now();
     if (pausedFor > 0 && this.boss) {
       await this.send(this.boss, data, target.workspaceId, Math.ceil(pausedFor / 1000));
@@ -173,6 +174,8 @@ export class AiQueueService implements OnApplicationBootstrap, OnApplicationShut
       else await this.translation.translateComment(data.id);
     } catch (err) {
       if (err instanceof AiProviderError) {
+        // ponytail: when the primary is rate limited and a backup's key is rejected, the last error (auth) drops the
+        // job until the 12-hour sweep. Surface the most retryable error if that proves annoying.
         if (err.code === "provider_auth_failed" || err.code === "provider_model_not_found" || err.code === "ai_secrets_key_invalid") {
           // A bad or unreadable key will not fix itself on retry; the sweep re-queues once it is replaced.
           this.logger.warn(JSON.stringify({ kind: data.kind, id: data.id, workspaceId: target.workspaceId, code: err.code }));
@@ -214,8 +217,8 @@ export class AiQueueService implements OnApplicationBootstrap, OnApplicationShut
               FROM ${comments}
               JOIN ${posts} ON ${posts.id} = ${comments.postId}
               JOIN ${products} ON ${products.id} = ${posts.productId}
-              JOIN ${workspaceAiProviders} ON ${workspaceAiProviders.workspaceId} = ${products.workspaceId}
               WHERE ${products.deletedAt} IS NULL AND ${products.aiTranslationEnabled}
+                AND EXISTS (SELECT 1 FROM ${workspaceAiProviders} WHERE ${workspaceAiProviders.workspaceId} = ${products.workspaceId})
                 AND ${comments.deletedAt} IS NULL AND ${posts.deletedAt} IS NULL AND ${posts.mergedIntoId} IS NULL
                 AND ${comments.translatedHash} IS DISTINCT FROM ${comments.contentHash}
                 ${scope}`
@@ -224,8 +227,8 @@ export class AiQueueService implements OnApplicationBootstrap, OnApplicationShut
                 ${posts.createdAt} AS created_at
               FROM ${posts}
               JOIN ${products} ON ${products.id} = ${posts.productId}
-              JOIN ${workspaceAiProviders} ON ${workspaceAiProviders.workspaceId} = ${products.workspaceId}
               WHERE ${products.deletedAt} IS NULL AND ${products.aiTranslationEnabled}
+                AND EXISTS (SELECT 1 FROM ${workspaceAiProviders} WHERE ${workspaceAiProviders.workspaceId} = ${products.workspaceId})
                 AND ${posts.deletedAt} IS NULL AND ${posts.mergedIntoId} IS NULL
                 AND ${posts.translatedHash} IS DISTINCT FROM ${posts.contentHash}
                 ${scope}`;

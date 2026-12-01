@@ -1,6 +1,6 @@
 # Using UserHQ
 
-This guide covers **v0.6.0** and changes on the current `main` branch. **Translate missing now** on **Settings** → **AI** is a post-release change listed under [Unreleased](../CHANGELOG.md#unreleased); it becomes available on a hosted instance when its operator deploys that revision. You do not need to install or build UserHQ to use a hosted instance.
+This guide covers **v0.6.0** and changes on the current `main` branch. **Translate missing now** and backup AI providers on **Settings** → **AI** are post-release changes listed under [Unreleased](../CHANGELOG.md#unreleased); they become available on a hosted instance when its operator deploys that revision. You do not need to install or build UserHQ to use a hosted instance.
 
 UserHQ connects customer feedback to a team's roadmap, release notes and FAQ. A workspace represents a team or company; each product has its own customer portal and content.
 
@@ -214,11 +214,21 @@ UserHQ can translate feedback into every supported language, draft replies for y
 ### Connect a provider
 
 1. Open **Settings** → **AI** (`/dashboard/<workspace>/settings/ai`).
-2. Enter the **Base URL**, **Model** and **API key**. Any OpenAI-compatible endpoint works, such as OpenAI, OpenRouter, Groq, Ollama or LM Studio. The URL must be public HTTPS unless your operator allows local or private provider URLs.
+2. In the **Primary** form, enter the **Base URL**, **Model** and **API key**. Any OpenAI-compatible endpoint works, such as OpenAI, OpenRouter, Groq, Ollama or LM Studio. The URL must be public HTTPS unless your operator allows local or private provider URLs.
 3. Choose **Save provider**. The key is encrypted at rest and only its last four characters are shown afterwards. Leave **API key** empty to keep the current key; enter it again when you move the **Base URL** to another host.
-4. Choose **Test connection**. UserHQ sends one short test message and reports **Connection works** with the time it was last tested, or the reason it failed (key rejected, rate limited, unreachable, model not found or an unexpected response).
+4. Choose **Test connection** on that provider. UserHQ sends one short test message and reports **Connection works** with the time that provider was last tested, or the reason it failed (key rejected, rate limited, unreachable, model not found or an unexpected response).
 
-**Remove provider** deletes the stored key. Existing translations stay visible.
+**Remove provider** on a provider deletes its stored key. Existing translations stay visible.
+
+### Add backup providers
+
+A workspace can keep up to 3 providers: the first is the **Primary** and the others are **Backup 1** and **Backup 2**. Choose **Add backup provider** to add one. Each provider has its own **Base URL**, **Model** and encrypted **API key**, saved, tested and removed on its own.
+
+- **Move up** and **Move down** change the order. The provider at the top is tried first.
+- UserHQ tries the next provider when one is unreachable, rate limited or overloaded, rejects the key, does not have the model, or returns an answer it cannot use. It does not try the next one when the request itself is invalid, for example a language that is not enabled.
+- When every provider fails, the error you see is the last provider's.
+- Automatic translation waits out a rate limit only when every provider is rate limited. If a backup answers, the job completes and nothing is paused.
+- **Remove provider** on the primary promotes the next one, so the backup becomes **Primary**.
 
 ### Choose AI features per product
 
@@ -259,7 +269,7 @@ Tabs that already have text are left alone unless you select them and confirm th
 
 ### Review AI usage
 
-The **Usage** panel on **Settings** → **AI** covers the last 30 days: requests, failures, input and output tokens, a daily chart, a breakdown by feature and the 50 most recent calls, with a **Failures only** filter. Each call is logged with its feature, product, outcome, model, tokens and duration. Message text and the API key are never logged, and entries older than 30 days are removed.
+The **Usage** panel on **Settings** → **AI** covers the last 30 days: requests, failures, input and output tokens, a daily chart, a breakdown by feature and the 50 most recent calls, with a **Failures only** filter. Each call is logged with its feature, product, provider, outcome, model, tokens and duration; the **Provider** column shows the host of the provider that handled it. When a backup takes over, each provider attempt is its own row, so a failed primary and the backup that answered both appear. Message text and the API key are never logged, and entries older than 30 days are removed.
 
 ### What is sent to the provider
 

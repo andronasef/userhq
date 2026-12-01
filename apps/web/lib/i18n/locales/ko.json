@@ -1752,6 +1752,14 @@
     "usageOutcomeUnreachable": "연결 불가",
     "usageOutcomeModelNotFound": "모델 없음",
     "usageOutcomeBadOutput": "잘못된 응답",
-    "usageOutcomeFailed": "실패"
+    "usageOutcomeFailed": "실패",
+    "primary": "기본",
+    "backup": "백업 {n}",
+    "addBackup": "백업 제공업체 추가",
+    "moveUp": "위로 이동",
+    "moveDown": "아래로 이동",
+    "failoverHint": "제공업체를 최대 3개까지 추가할 수 있습니다. 기본 제공업체가 실패하면 UserHQ가 백업을 순서대로 시도합니다.",
+    "errProviderLimit": "워크스페이스에는 AI 제공업체를 최대 3개까지 둘 수 있습니다.",
+    "usageColProvider": "제공업체"
   }
 }

@@ -35,6 +35,35 @@ export class AiProviderError extends Error {
   }
 }
 
+/**
+ * Codes that mean "this provider cannot serve the request right now", so the next provider is worth a try.
+ * ai_secrets_key_invalid is left out on purpose: unreadable keys are filtered out before any attempt.
+ */
+const FAILOVER_CODES = new Set<AiProviderErrorCode>([
+  "provider_unreachable",
+  "provider_rate_limited",
+  "provider_auth_failed",
+  "provider_model_not_found",
+  "provider_bad_output",
+]);
+
+/**
+ * Runs `attempt` on each provider in order and returns the first success. Only the failover codes move on; anything
+ * else (a caller or input error, a plain Error) is rethrown at once. When all fail, the last provider's error is thrown.
+ */
+export async function withFailover<P, T>(providers: readonly P[], attempt: (p: P) => Promise<T>): Promise<T> {
+  let last: AiProviderError | undefined;
+  for (const p of providers) {
+    try {
+      return await attempt(p);
+    } catch (e) {
+      if (!(e instanceof AiProviderError) || !FAILOVER_CODES.has(e.code)) throw e;
+      last = e;
+    }
+  }
+  throw last ?? new Error("no AI provider");
+}
+
 /** Retry-After as delta-seconds or an HTTP-date, clamped to 0..86400; undefined when absent or unparseable. */
 export function parseRetryAfter(value: string | string[] | undefined, now = Date.now()): number | undefined {
   const raw = (Array.isArray(value) ? value[0] : value)?.trim();

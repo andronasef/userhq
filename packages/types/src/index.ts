@@ -101,6 +101,7 @@ export const API_ERROR_CODES = [
   "badge_user_not_member",
   "ai_secrets_key_missing",
   "ai_api_key_required",
+  "ai_provider_limit",
   "ai_not_configured",
   "ai_provider_error",
   "ai_rate_limited",

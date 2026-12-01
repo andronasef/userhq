@@ -1752,6 +1752,14 @@
     "usageOutcomeUnreachable": "Hindi maabot",
     "usageOutcomeModelNotFound": "Walang ganitong model",
     "usageOutcomeBadOutput": "Maling tugon",
-    "usageOutcomeFailed": "Pumalya"
+    "usageOutcomeFailed": "Pumalya",
+    "primary": "Pangunahin",
+    "backup": "Backup {n}",
+    "addBackup": "Magdagdag ng backup na provider",
+    "moveUp": "Ilipat pataas",
+    "moveDown": "Ilipat pababa",
+    "failoverHint": "Magdagdag ng hanggang 3 provider. Kung pumalya ang pangunahin, sinusubukan ng UserHQ ang mga backup nang sunod-sunod.",
+    "errProviderLimit": "Hanggang 3 AI provider lang ang puwede sa isang workspace.",
+    "usageColProvider": "Provider"
   }
 }

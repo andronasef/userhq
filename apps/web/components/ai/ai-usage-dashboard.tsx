@@ -165,6 +165,7 @@ export function AiUsageDashboard({ usage }: { usage: AiUsage }): React.JSX.Eleme
                   <TH>{t("ai.usageColTime")}</TH>
                   <TH>{t("ai.usageColFeature")}</TH>
                   <TH>{t("ai.usageColProduct")}</TH>
+                  <TH>{t("ai.usageColProvider")}</TH>
                   <TH>{t("ai.usageColOutcome")}</TH>
                   <TH className="text-end">{t("ai.usageColTokens")}</TH>
                   <TH className="text-end">{t("ai.usageColDuration")}</TH>
@@ -178,6 +179,10 @@ export function AiUsageDashboard({ usage }: { usage: AiUsage }): React.JSX.Eleme
                     </TD>
                     <TD className="whitespace-nowrap">{t(FEATURE_KEYS[r.feature])}</TD>
                     <TD className="text-muted-foreground">{r.productName ?? "—"}</TD>
+                    <TD dir="ltr" className="text-start">
+                      <span>{r.provider ?? "—"}</span>
+                      <span className="block text-xs text-muted-foreground">{r.model}</span>
+                    </TD>
                     <TD>
                       {r.outcome === "ok" ? (
                         <Badge variant="outline">{t("ai.usageOutcomeOk")}</Badge>

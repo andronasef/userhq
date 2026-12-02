@@ -338,7 +338,7 @@ export function ProductShowcase(): React.JSX.Element {
                           color={post.status.color}
                         />
                         <Badge variant="neutral">{post.category}</Badge>
-                        <span className="text-xs text-muted-foreground ml-auto">
+                        <span className="text-xs text-muted-foreground ms-auto">
                           {post.comments} {t("showcase.comments")}
                         </span>
                       </div>

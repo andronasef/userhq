@@ -186,6 +186,7 @@ Items acknowledged and deferred at milestone close, most recent first:
 | 261108-qrv | Shared Postgres store for API-key and route rate limits (multi-replica safe) | 2026-11-08 | 390772b | — | [261108-qrv-shared-postgres-store-for-api-key-and-re](./quick/261108-qrv-shared-postgres-store-for-api-key-and-re/) |
 | 261108-unx | Clarify product restrictions and secure push endpoint ownership | 2026-11-08 | e2ef5c1 | Verified | [261108-unx-unambiguous-productrestrictions-and-push](./quick/261108-unx-unambiguous-productrestrictions-and-push/) |
 | 261109-loc | Localization admin review and fixes; tests and vinext build verified | 2026-11-10 | 03b8390 | Reviewed | .planning/quick/261109-loc-multi-language-platform-and-entry-localization |
+| 261202-arf | Arabic RTL header alignment and Cairo font | 2026-12-02 | — | Completed | [dir](./quick/261202-arf-arabic-rtl-header-and-font/) |
 
 | 261109-hy2 | Fix badging attribution security, admin contracts, product directory and regression coverage | 2026-11-10 | 16122d5 | Verified | [261109-hy2-fix-badging-code-review-findings-securit](./quick/261109-hy2-fix-badging-code-review-findings-securit/) |
 | 261129-o1p | Fix stale web push subscription after VAPID key change; make admin dashboard an installable PWA | 2026-11-29 | 35c9e1a | — | [261129-o1p-fix-stale-web-push-subscription-after-va](./quick/261129-o1p-fix-stale-web-push-subscription-after-va/) |

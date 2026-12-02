@@ -72,7 +72,7 @@ export function PortalFrame({
               </div>
             </Link>
 
-            <div className="ml-auto flex items-center gap-2 sm:gap-4 shrink-0">
+            <div className="ms-auto flex items-center gap-2 sm:gap-4 shrink-0">
               {websiteUrl && (
                 <a
                   href={websiteUrl}

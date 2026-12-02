@@ -132,7 +132,7 @@ Calm Teal (#087F75) marks UserHQ actions, focus rings, and the HQ wordmark suffi
 
 Manrope is the product voice. Space Grotesk gives headings and the wordmark a distinctive, confident rhythm. Headings use balanced wrapping; body copy uses relaxed leading. Standard working headings are compact (24px); the welcome heading grows from 36px to 48px. Controls use semibold 14px labels, with 16px mobile inputs to avoid browser zoom.
 
-Both Latin variable fonts are self-hosted under `public/fonts/` with their SIL Open Font Licenses. Assets come from Fontsource's Manrope and Space Grotesk variable distributions. Other scripts fall back to the system sans-serif without blocking rendering.
+Cairo (Arabic subset, `unicode-range`-limited) covers Arabic text in both stacks. All variable fonts are self-hosted under `public/fonts/` with their SIL Open Font Licenses. Assets come from Fontsource's Manrope, Space Grotesk and Cairo variable distributions. Other scripts fall back to the system sans-serif without blocking rendering.
 
 ## Layout
 

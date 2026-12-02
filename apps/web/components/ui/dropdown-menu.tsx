@@ -31,7 +31,7 @@ export const DropdownMenuSubTrigger = React.forwardRef<
       {...(props as any)}
     >
       {children}
-      <ChevronRight className="ml-auto size-4" />
+      <ChevronRight className="ms-auto size-4 rtl:rotate-180" />
     </Comp>
   );
 });

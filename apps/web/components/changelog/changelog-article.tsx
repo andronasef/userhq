@@ -107,7 +107,7 @@ export function ChangelogArticle({
           onClick={handleCopyLink}
           aria-label={t("ui.copyLink")}
           title={t("ui.copyLink")}
-          className="size-7 rounded-md inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors ml-auto sm:ml-0"
+          className="size-7 rounded-md inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors ms-auto sm:ms-0"
         >
           <Share2 className="size-3.5" />
         </button>

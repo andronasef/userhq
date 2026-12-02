@@ -7,10 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [v0.6.0] - 2026-11-30
+## [v0.6.0] - 2026-12-02
 
 ### Added
 
+- Self-hosted Cairo font for Arabic text, in place of the system fallback.
 - Backup AI providers on Settings -> AI: add up to 3 providers per workspace (a primary and two backups) and reorder them. When the primary is unreachable, rate limited, rejects its key, lacks the model or returns an unusable answer, Write with AI, Translate with AI and automatic translation move on to the next provider in order. Each provider has its own Test connection, and the usage table has a Provider column with one row per attempt. An existing single provider becomes the primary.
 - Translate missing now on Settings -> AI: queues this workspace's posts and comments that have no current translation right away, instead of waiting for the 12-hour sweep. Only your own workspace is affected, and it can run 3 times a minute.
 - Posts and comments show in your own language on the portal and in the dashboard, with a "Translated from {language} · Show original" toggle. The original stays until a current translation exists, and an edited post shows the original again until it is re-translated. Admins see a notice when something is written in a language the product has not enabled, including languages the portal itself is not translated into. Your stored account language now also decides which translation you read when you have no language cookie.
@@ -31,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- In Arabic, the dashboard and portal header controls now sit at the far end of the header instead of bunching beside the product name. Sidebar, workspace switcher, submenu arrows and other end-aligned controls mirror correctly, and letter spacing no longer breaks Arabic letter joins.
 - AI calls to reasoning models (DeepSeek and similar) no longer come back empty or cut off. Test connection and Translate with AI now succeed reliably on these models.
 - A wrong model name in AI settings is now reported as such, instead of as an unreachable provider. An overloaded provider (503/529) is retried later, like a rate limit.
 - A translated post's page title and upvote button label now use the reader's language.

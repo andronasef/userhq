@@ -14,52 +14,52 @@ colors:
   selection: "#E1F1ED"
 typography:
   headline:
-    fontFamily: "Space Grotesk, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Space Grotesk, Cairo, ui-sans-serif, system-ui, sans-serif"
     fontWeight: 600
     letterSpacing: "-0.025em"
   working-title:
-    fontFamily: "Space Grotesk, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Space Grotesk, Cairo, ui-sans-serif, system-ui, sans-serif"
     fontSize: "24px"
     fontWeight: 600
     lineHeight: 1.25
     letterSpacing: "-0.025em"
   welcome:
-    fontFamily: "Space Grotesk, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Space Grotesk, Cairo, ui-sans-serif, system-ui, sans-serif"
     fontSize: "36px"
     fontWeight: 600
     lineHeight: 1.12
     letterSpacing: "-0.025em"
   welcome-wide:
-    fontFamily: "Space Grotesk, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Space Grotesk, Cairo, ui-sans-serif, system-ui, sans-serif"
     fontSize: "48px"
     fontWeight: 600
     lineHeight: 1.12
     letterSpacing: "-0.025em"
   richtext-h1:
-    fontFamily: "Space Grotesk, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Space Grotesk, Cairo, ui-sans-serif, system-ui, sans-serif"
     fontSize: "24px"
     fontWeight: 700
     lineHeight: 1.25
     letterSpacing: "-0.025em"
   richtext-h2:
-    fontFamily: "Space Grotesk, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Space Grotesk, Cairo, ui-sans-serif, system-ui, sans-serif"
     fontSize: "20px"
     fontWeight: 600
     lineHeight: 1.3
     letterSpacing: "-0.025em"
   richtext-h3:
-    fontFamily: "Space Grotesk, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Space Grotesk, Cairo, ui-sans-serif, system-ui, sans-serif"
     fontSize: "18px"
     fontWeight: 600
     lineHeight: 1.35
     letterSpacing: "-0.025em"
   body:
-    fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Manrope, Cairo, ui-sans-serif, system-ui, sans-serif"
     fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.6
   label:
-    fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Manrope, Cairo, ui-sans-serif, system-ui, sans-serif"
     fontSize: "14px"
     fontWeight: 600
 rounded:

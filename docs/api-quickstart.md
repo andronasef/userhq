@@ -77,7 +77,7 @@ api "$P/posts/$POST_NUMBER/status" -X PUT \
     '{statusId:$status,version:$version,note:"Accepted for planning."}')"
 ```
 
-The integration becomes the author of key-created content, named `<key name> (integration)`; it does not impersonate the key creator or add a vote. Status changes use optimistic versions: on `edit_conflict`, reread and reconcile the newer state before trying again.
+The integration becomes the author of key-created content, named after the key's public name when one is set in Settings -> API Keys, and `<key name> (integration)` otherwise. It shows the key's picture if one is set, and editing the public name or picture also updates content the key already made. It does not impersonate the key creator or add a vote. Status changes use optimistic versions: on `edit_conflict`, reread and reconcile the newer state before trying again.
 
 ### Reply to a particular customer comment
 

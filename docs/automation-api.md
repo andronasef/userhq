@@ -228,7 +228,7 @@ Validation and domain failures (`validation_failed`, `post_not_found`, `comment_
 
 ## 7. Attribution
 
-A change made by a key is never attributed to a person. It is made by an integration actor named `<key name> (integration)`, which is neither the key's creator nor a customer. The author of a key-made post or comment is that actor, and a key-made post adds no vote.
+A change made by a key is never attributed to a person. It is made by an integration actor, named after the key's public name when one is set in Settings -> API Keys and `<key name> (integration)` otherwise. It shows the key's picture if one is set, and editing the public name or picture also updates content the key already made. The actor is neither the key's creator nor a customer. The author of a key-made post or comment is that actor, and a key-made post adds no vote.
 
 Responses say which integration made the content or change in a `source` field, `null` for human-made content:
 

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.7.0] - 2026-12-15
+
 ### Added
 
 - API keys can have a public name and an optional picture (Settings -> API Keys, on create or via Edit). Posts, comments and replies made with the key show them as the author on the portal and dashboard instead of the internal key name, and editing them updates content the key already made.

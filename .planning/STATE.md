@@ -4,10 +4,10 @@ current_phase: 10
 current_phase_name: AI Translation & Replies
 status: human_needed
 stopped_at: Completed 10-11-PLAN.md
-last_updated: "2026-12-01T21:03:14.072Z"
+last_updated: "2026-12-15T15:14:01.119Z"
 last_activity: 2026-12-01
 last_activity_desc: Phase 10 executed, reviewed, secured and verified (human UAT pending)
-state_head: b36099c731ff5bac9862eff0fa9f47c613586afe
+state_head: 99f39e0c2deea523cb19bec911b6406940b47fb0
 progress:
   total_phases: 7
   completed_phases: 6
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-10-01)
 Phase: 10 (AI Translation & Replies) — VERIFIED, awaiting human UAT
 Plan: 11 of 11
 Status: 11/11 plans done; code review fixed; security SECURED (43/43); verification 12/12 with human UAT pending
-Last activity: 2026-12-01 - Completed quick task 261201-eq1: Backup AI providers with automatic failover
+Last activity: 2026-12-15 - Completed quick task 261215-nns: API keys: editable public name and optional picture
 
 Progress: [█████████░] 86% of Phase 1-6; Phase 07 queued
 
@@ -195,6 +195,7 @@ Items acknowledged and deferred at milestone close, most recent first:
 | 261201-ea9 | Document AI features (Phase 10) | 2026-12-01 | f5ac4a7 | — | [261201-ea9-document-phase-10-ai-features](./quick/261201-ea9-document-phase-10-ai-features/) |
 | 261201-eq1 | Backup AI providers with automatic failover | 2026-12-01 | b2e9b24 | — | [261201-eq1-multiple-ai-providers-for-backup-failove](./quick/261201-eq1-multiple-ai-providers-for-backup-failove/) |
 | 261201-vpw | Request detail submitter info, viewer-language translations in lists, Show Original inside request | 2026-12-01 | b36099c | — | [261201-vpw-userhq-request-detail-submitter-info-loc](./quick/261201-vpw-userhq-request-detail-submitter-info-loc/) |
+| 261215-nns | API keys: editable public name and optional picture shown on content made through the key | 2026-12-15 | 99f39e0 | — | [261215-nns-api-key-display-name-and-avatar](./quick/261215-nns-api-key-display-name-and-avatar/) |
 
 ## Session Continuity
 

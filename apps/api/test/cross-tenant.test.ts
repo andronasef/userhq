@@ -348,6 +348,10 @@ const CROSS_TENANT_ROUTES: Record<
     url: `/api/v1/workspaces/${s.b.slug}/api-keys`,
     body: { name: "Cross Test Key", scopes: ["requests:read"] },
   }),
+  "PATCH /workspaces/:ws/api-keys/:id": (s) => ({
+    url: `/api/v1/workspaces/${s.b.slug}/api-keys/${s.b.apiKeyId}`,
+    body: { displayName: "Cross Test" },
+  }),
   "DELETE /workspaces/:ws/api-keys/:id": (s) => ({
     url: `/api/v1/workspaces/${s.b.slug}/api-keys/${s.b.apiKeyId}`,
   }),

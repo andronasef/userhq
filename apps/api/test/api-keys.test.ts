@@ -549,6 +549,7 @@ describe("API key traffic policy (quick-261107-flq)", () => {
       const calls = [
         await request(testApp.http).get(base).set(auth),
         await request(testApp.http).post(base).set(auth).send({ name: "Minted", scopes: ["admin"] }),
+        await request(testApp.http).patch(`${base}/${victim.id}`).set(auth).send({ displayName: "Hijacked" }),
         await request(testApp.http).delete(`${base}/${victim.id}`).set(auth),
       ];
       for (const res of calls) {
@@ -560,6 +561,7 @@ describe("API key traffic policy (quick-261107-flq)", () => {
     expect(await keyCount()).toBe(before);
     const [row] = await testApp.db.select().from(schema.workspaceApiKeys).where(eq(schema.workspaceApiKeys.id, victim.id));
     expect(row.revokedAt).toBeNull();
+    expect(row.displayName).toBeNull();
     const read = await request(testApp.http)
       .get(`/api/v1/workspaces/${wsSlug}/requests`)
       .set("Authorization", `Bearer ${victim.token}`);

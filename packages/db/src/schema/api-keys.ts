@@ -18,6 +18,8 @@ export const workspaceApiKeys = pgTable(
       .notNull()
       .references(() => workspaces.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
+    displayName: text("display_name"),
+    avatarUrl: text("avatar_url"),
     keyPrefix: text("key_prefix").notNull(),
     keyHash: text("key_hash").notNull().unique(),
     scopes: jsonb("scopes").$type<string[]>().notNull(),

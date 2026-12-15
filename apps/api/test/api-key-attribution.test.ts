@@ -413,3 +413,183 @@ describe("integration source across DTOs (quick-261107-flq)", () => {
     }
   });
 });
+
+describe("API key public name and picture (quick-261215-nns)", () => {
+  const AVATAR = "/uploads/2026/12/acme-bot.webp";
+  const AVATAR2 = "/uploads/2026/12/acme-bot-2.webp";
+  let testApp: Awaited<ReturnType<typeof createTestApp>>;
+  let admin: { cookie: string; userId: string };
+  let wsSlug: string;
+  let wsId: string;
+  let prodSlug: string;
+  let prodId: string;
+  const keysUrl = () => `/api/v1/workspaces/${wsSlug}/api-keys`;
+  const base = () => `/api/v1/workspaces/${wsSlug}/products/${prodSlug}/posts`;
+  const asAdmin = () => ({ Cookie: admin.cookie, Origin: testApp.env.PUBLIC_URL });
+  const scopes = ["requests:read", "requests:write", "comments:read", "comments:write"];
+  const mint = async (body: Record<string, unknown>) =>
+    request(testApp.http).post(keysUrl()).set(asAdmin()).send({ name: "Internal Sync", scopes, ...body });
+  const patch = (id: string, body: unknown) =>
+    request(testApp.http).patch(`${keysUrl()}/${id}`).set(asAdmin()).send(body as object);
+  const keyRow = async (id: string) =>
+    (await testApp.db.select().from(schema.workspaceApiKeys).where(eq(schema.workspaceApiKeys.id, id)))[0];
+  const keyCount = async () =>
+    (await testApp.db.select().from(schema.workspaceApiKeys).where(eq(schema.workspaceApiKeys.workspaceId, wsId))).length;
+  const adminPost = async (number: number) => {
+    const res = await request(testApp.http).get(`${base()}/${number}`).set(asAdmin());
+    expect(res.status).toBe(200);
+    return res.body.post;
+  };
+  const keyPost = async (token: string, title: string) => {
+    const res = await request(testApp.http)
+      .post(base())
+      .set({ Authorization: `Bearer ${token}` })
+      .send({ title, description: "Made by an integration" });
+    expect(res.status, JSON.stringify(res.body)).toBe(201);
+    return res.body.number as number;
+  };
+
+  beforeAll(async () => {
+    testApp = await createTestApp();
+    admin = await signedInCookie(testApp.test, {
+      name: "Identity Admin",
+      email: `ident-admin-${Date.now()}@userhq.test`,
+      emailVerified: true,
+    });
+    wsSlug = `ws-ident-${Date.now()}`;
+    const [ws] = await testApp.db
+      .insert(schema.workspaces)
+      .values({ name: "Identity Workspace", slug: wsSlug })
+      .returning();
+    wsId = ws.id;
+    await testApp.db
+      .insert(schema.workspaceMembers)
+      .values({ workspaceId: wsId, userId: admin.userId, role: "owner" });
+    prodSlug = `prod-ident-${Date.now()}`;
+    const [prod] = await testApp.db
+      .insert(schema.products)
+      .values({ workspaceId: wsId, name: "Identity Product", slug: prodSlug })
+      .returning();
+    prodId = prod.id;
+    await testApp.db
+      .insert(schema.statuses)
+      .values({ productId: prodId, name: "Under Review", color: "#F59E0B", type: "review", isDefault: true, position: 0 });
+    await testApp.db
+      .insert(schema.statuses)
+      .values({ productId: prodId, name: "Planned", color: "#3B82F6", type: "planned", isDefault: false, position: 1 });
+  });
+
+  afterAll(async () => {
+    await testApp?.close();
+  });
+
+  it("shows the public name and picture as author, and PATCH updates existing content immediately", async () => {
+    const created = await mint({ displayName: "Acme Bot", avatarUrl: AVATAR });
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    expect(created.body.key.displayName).toBe("Acme Bot");
+    expect(created.body.key.avatarUrl).toBe(AVATAR);
+    const token = created.body.token as string;
+    const id = created.body.key.id as string;
+
+    const number = await keyPost(token, "Key post with identity");
+    const comment = await request(testApp.http)
+      .post(`${base()}/${number}/comments`)
+      .set({ Authorization: `Bearer ${token}` })
+      .send({ body: "Key comment" });
+    expect(comment.status, JSON.stringify(comment.body)).toBe(201);
+    expect(comment.body.author.name).toBe("Acme Bot");
+    expect(comment.body.author.image).toBe(AVATAR);
+
+    const post = await adminPost(number);
+    expect(post.author.name).toBe("Acme Bot");
+    expect(post.author.image).toBe(AVATAR);
+
+    const portal = await request(testApp.http).get(`/api/v1/portal/${wsSlug}/${prodSlug}/posts/${number}`);
+    expect(portal.status, JSON.stringify(portal.body)).toBe(200);
+    const text = JSON.stringify(portal.body);
+    expect(text).toContain("Acme Bot");
+    expect(text).not.toContain("Internal Sync (integration)");
+
+    const renamed = await patch(id, { displayName: "Acme Helper", avatarUrl: AVATAR2 });
+    expect(renamed.status, JSON.stringify(renamed.body)).toBe(200);
+    expect(renamed.body.key.displayName).toBe("Acme Helper");
+    let after = await adminPost(number);
+    expect(after.author.name).toBe("Acme Helper");
+    expect(after.author.image).toBe(AVATAR2);
+
+    const cleared = await patch(id, { displayName: null, avatarUrl: null });
+    expect(cleared.status).toBe(200);
+    after = await adminPost(number);
+    expect(after.author.name).toBe("Internal Sync (integration)");
+    expect(after.author.image).toBeNull();
+
+    const partial = await patch(id, { avatarUrl: AVATAR });
+    expect(partial.status).toBe(200);
+    expect(partial.body.key.displayName).toBeNull();
+    expect(partial.body.key.avatarUrl).toBe(AVATAR);
+  });
+
+  it("edits a key that never made a request, and its first post uses the name", async () => {
+    const created = await mint({ name: "Quiet Key" });
+    const id = created.body.key.id as string;
+    const res = await patch(id, { displayName: "Late Bot" });
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    expect(res.body.key.displayName).toBe("Late Bot");
+    const number = await keyPost(created.body.token, "First post");
+    expect((await adminPost(number)).author.name).toBe("Late Bot");
+  });
+
+  const badBodies: Array<[string, Record<string, unknown>]> = [
+    ["external url", { avatarUrl: "https://evil.example/a.webp" }],
+    ["javascript url", { avatarUrl: "javascript:alert(1)" }],
+    ["data url", { avatarUrl: "data:image/webp;base64,AAAA" }],
+    ["png path", { avatarUrl: "/uploads/a.png" }],
+    ["dot traversal", { avatarUrl: "/uploads/../secret.webp" }],
+    ["blank name", { displayName: "   " }],
+    ["101 char name", { displayName: "x".repeat(101) }],
+  ];
+
+  it.each(badBodies)("rejects %s on create and PATCH, storing nothing", async (_label, bad) => {
+    const before = await keyCount();
+    const res = await mint(bad);
+    expect(res.status, JSON.stringify(res.body)).toBe(400);
+    expect(res.body.code).toBe("validation_failed");
+    expect(await keyCount()).toBe(before);
+
+    const created = await mint({ name: "Patch Target" });
+    const id = created.body.key.id as string;
+    const patched = await patch(id, bad);
+    expect(patched.status, JSON.stringify(patched.body)).toBe(400);
+    expect(patched.body.code).toBe("validation_failed");
+    const row = await keyRow(id);
+    expect(row.displayName).toBeNull();
+    expect(row.avatarUrl).toBeNull();
+  });
+
+  it("PATCH changes only displayName and avatarUrl", async () => {
+    const [prod2] = await testApp.db
+      .insert(schema.products)
+      .values({ workspaceId: wsId, name: "Other", slug: `prod-other-${Date.now()}` })
+      .returning();
+    const created = await mint({ name: "Scope Target", scopes: ["requests:read"] });
+    const id = created.body.key.id as string;
+    const res = await patch(id, {
+      displayName: "Scoped",
+      scopes: ["admin"],
+      name: "Renamed",
+      productRestrictions: [prod2.id],
+    });
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    const row = await keyRow(id);
+    expect(row.displayName).toBe("Scoped");
+    expect(row.scopes).toEqual(["requests:read"]);
+    expect(row.name).toBe("Scope Target");
+    expect(row.productRestrictions).toBeNull();
+  });
+
+  it.each([[crypto.randomUUID()], ["not-a-uuid"]])("PATCH with id %s is 404 not_found", async (id) => {
+    const res = await patch(id, { displayName: "Nope" });
+    expect(res.status, JSON.stringify(res.body)).toBe(404);
+    expect(res.body.code).toBe("not_found");
+  });
+});

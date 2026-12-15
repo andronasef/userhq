@@ -218,6 +218,13 @@
       "when": 1796115095338,
       "tag": "0030_ai_provider_failover",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797347447339,
+      "tag": "0031_api_key_display_identity",
+      "breakpoints": true
     }
   ]
 }

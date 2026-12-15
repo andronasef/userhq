@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Delete,
+  Patch,
   Param,
   Body,
   UseGuards,
@@ -12,6 +13,8 @@ import { TenantGuard } from "../tenancy/tenant.guard.js";
 import { ApiKeyService } from "./api-key.service.js";
 import {
   createApiKeySchema,
+  updateApiKeySchema,
+  type UpdateApiKeyInput,
   type CreateApiKeyInput,
   type ApiKeyMetadata,
   type CreatedApiKeyResponse,
@@ -38,6 +41,16 @@ export class ApiKeysController {
       req.user.id,
       input
     );
+  }
+
+  @Patch(":id")
+  async updateKey(
+    @Req() req: any,
+    @Param("id") id: string,
+    @Body({ schema: updateApiKeySchema }) input: UpdateApiKeyInput
+  ): Promise<{ key: ApiKeyMetadata }> {
+    const key = await this.apiKeyService.updateKey(req.tenant.workspaceId, id, input);
+    return { key };
   }
 
   @Delete(":id")

@@ -1,10 +1,12 @@
 import { Injectable, Inject } from "@nestjs/common";
 import { randomBytes, createHash } from "node:crypto";
 import { eq, and, desc } from "drizzle-orm";
+import { z } from "zod";
 import { DB, type Db, workspaceApiKeys, type WorkspaceApiKey, user } from "@userhq/db";
 import { INTEGRATION_ACTOR_PREFIX } from "../auth/principal.js";
 import type {
   CreateApiKeyInput,
+  UpdateApiKeyInput,
   ApiKeyMetadata,
   CreatedApiKeyResponse,
   ApiKeyScope,
@@ -16,10 +18,22 @@ export interface ValidatedApiKey {
   id: string;
   workspaceId: string;
   name: string;
+  displayName: string | null;
+  avatarUrl: string | null;
   keyPrefix: string;
   scopes: ApiKeyScope[];
   productRestrictions: string[] | null;
   createdByUserId: string | null;
+}
+
+/** The user row that authors a key's content. Single source of the default "<key name> (integration)" name. */
+function integrationIdentity(key: { id: string; name: string; displayName: string | null; avatarUrl: string | null }) {
+  return {
+    id: `${INTEGRATION_ACTOR_PREFIX}${key.id}`,
+    email: `${key.id}@api.userhq.invalid`,
+    name: key.displayName ?? `${key.name} (integration)`,
+    image: key.avatarUrl ?? null,
+  };
 }
 
 @Injectable()
@@ -27,24 +41,23 @@ export class ApiKeyService {
   constructor(@Inject(DB) private readonly db: Db) {}
 
   async integrationActor(key: ValidatedApiKey) {
-    const id = `${INTEGRATION_ACTOR_PREFIX}${key.id}`;
-    const name = `${key.name} (integration)`;
-    const email = `${key.id}@api.userhq.invalid`;
+    const { id, name, email, image } = integrationIdentity(key);
     // Both id and email are unique. Concurrent first use can conflict on either,
     // so allow either insert conflict, then refresh only this exact actor identity.
     await this.db.insert(user).values({
       id,
       name,
+      image,
       email,
       emailVerified: false,
       commentEmails: false,
     }).onConflictDoNothing();
     const [actor] = await this.db.update(user)
-      .set({ name })
+      .set({ name, image })
       .where(and(eq(user.id, id), eq(user.email, email)))
       .returning({ id: user.id });
     if (!actor) throw new ApiException("internal_error", 500, "Integration identity could not be initialized.");
-    return { id, name, image: null };
+    return { id, name, image };
   }
 
   static hashToken(token: string): string {
@@ -71,6 +84,8 @@ export class ApiKeyService {
       .values({
         workspaceId,
         name: dto.name,
+        displayName: dto.displayName ?? null,
+        avatarUrl: dto.avatarUrl ?? null,
         keyPrefix,
         keyHash,
         scopes: dto.scopes,
@@ -94,6 +109,31 @@ export class ApiKeyService {
       .orderBy(desc(workspaceApiKeys.createdAt));
 
     return rows.map((r) => this.formatMetadata(r));
+  }
+
+  async updateKey(workspaceId: string, keyId: string, dto: UpdateApiKeyInput): Promise<ApiKeyMetadata> {
+    // A non-uuid id cannot match a row: 404, like an unknown id.
+    if (!z.uuid().safeParse(keyId).success) throw new ApiException("not_found", 404, "API key not found.");
+    const scope = and(eq(workspaceApiKeys.id, keyId), eq(workspaceApiKeys.workspaceId, workspaceId));
+
+    return this.db.transaction(async (tx) => {
+      const [updated] = await tx
+        .update(workspaceApiKeys)
+        .set({
+          ...(dto.displayName !== undefined && { displayName: dto.displayName }),
+          ...(dto.avatarUrl !== undefined && { avatarUrl: dto.avatarUrl }),
+          updatedAt: new Date(),
+        })
+        .where(scope)
+        .returning();
+      if (!updated) throw new ApiException("not_found", 404, "API key not found.");
+
+      // Content the key already made is authored by this user row, so it changes right away.
+      // Matching id AND email keeps this off human accounts; no row yet (key never acted) is a no-op.
+      const { id, email, name, image } = integrationIdentity(updated);
+      await tx.update(user).set({ name, image }).where(and(eq(user.id, id), eq(user.email, email)));
+      return this.formatMetadata(updated);
+    });
   }
 
   async revokeKey(workspaceId: string, keyId: string): Promise<ApiKeyMetadata> {
@@ -168,6 +208,8 @@ export class ApiKeyService {
         id: row.id,
         workspaceId: row.workspaceId,
         name: row.name,
+        displayName: row.displayName ?? null,
+        avatarUrl: row.avatarUrl ?? null,
         keyPrefix: row.keyPrefix,
         scopes: row.scopes as ApiKeyScope[],
         productRestrictions: row.productRestrictions as string[] | null,
@@ -181,6 +223,8 @@ export class ApiKeyService {
       id: row.id,
       workspaceId: row.workspaceId,
       name: row.name,
+      displayName: row.displayName ?? null,
+      avatarUrl: row.avatarUrl ?? null,
       keyPrefix: row.keyPrefix,
       scopes: row.scopes as ApiKeyScope[],
       productRestrictions: (row.productRestrictions as string[] | null) ?? null,

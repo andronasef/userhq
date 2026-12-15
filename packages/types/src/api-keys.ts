@@ -30,6 +30,19 @@ export const productRestrictionsInputSchema = z
   .nullable()
   .optional();
 
+/** Mirrors UPLOAD_URL_PATTERN in index.ts, inlined because index.ts re-exports this file (same as rich-text.ts). */
+const API_KEY_AVATAR_PATTERN = /^\/uploads\/[a-z0-9/-]+\.webp$/;
+
+export const apiKeyDisplayNameSchema = z
+  .string()
+  .trim()
+  .min(1, "Public name cannot be empty")
+  .max(100, "Public name must be 100 characters or fewer");
+
+export const apiKeyAvatarUrlSchema = z
+  .string()
+  .regex(API_KEY_AVATAR_PATTERN, "Picture must be an image uploaded to UserHQ");
+
 export const createApiKeySchema = z.object({
   name: z
     .string()
@@ -39,6 +52,8 @@ export const createApiKeySchema = z.object({
   scopes: z
     .array(apiKeyScopeSchema)
     .min(1, "At least one scope must be selected"),
+  displayName: apiKeyDisplayNameSchema.nullable().optional(),
+  avatarUrl: apiKeyAvatarUrlSchema.nullable().optional(),
   productRestrictions: productRestrictionsInputSchema,
   expiresInDays: z
     .number()
@@ -51,10 +66,20 @@ export const createApiKeySchema = z.object({
 
 export type CreateApiKeyInput = z.infer<typeof createApiKeySchema>;
 
+/** Only the public identity is editable. undefined leaves a field unchanged, null clears it; unknown keys are stripped. */
+export const updateApiKeySchema = z.object({
+  displayName: apiKeyDisplayNameSchema.nullable().optional(),
+  avatarUrl: apiKeyAvatarUrlSchema.nullable().optional(),
+});
+
+export type UpdateApiKeyInput = z.infer<typeof updateApiKeySchema>;
+
 export const apiKeyMetadataSchema = z.object({
   id: z.string().uuid(),
   workspaceId: z.string().uuid(),
   name: z.string(),
+  displayName: z.string().nullable(),
+  avatarUrl: z.string().nullable(),
   keyPrefix: z.string(),
   scopes: z.array(apiKeyScopeSchema),
   productRestrictions: z.array(z.string().uuid()).nullable(),

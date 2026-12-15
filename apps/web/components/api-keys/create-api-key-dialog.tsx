@@ -20,6 +20,8 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Field } from "../ui/field";
 import { Alert } from "../ui/alert";
+import type { LogoValue } from "../logo-field";
+import { ApiKeyIdentityFields } from "./edit-api-key-dialog";
 import { useI18n } from "../../lib/i18n/context";
 import { apiFetch } from "../../lib/api-client";
 import { errorCopy } from "../../lib/api-errors";
@@ -111,6 +113,9 @@ export function CreateApiKeyDialog({
 }: CreateApiKeyDialogProps): React.JSX.Element {
   const { t } = useI18n();
   const [name, setName] = React.useState("");
+  const [displayName, setDisplayName] = React.useState("");
+  const [avatar, setAvatar] = React.useState<LogoValue | null>(null);
+  const [avatarPending, setAvatarPending] = React.useState(false);
   const [selectedScopes, setSelectedScopes] = React.useState<ApiKeyScope[]>([
     "requests:read",
     "export:read",
@@ -134,6 +139,9 @@ export function CreateApiKeyDialog({
   React.useEffect(() => {
     if (!open) {
       setName("");
+      setDisplayName("");
+      setAvatar(null);
+      setAvatarPending(false);
       setSelectedScopes(["requests:read", "export:read"]);
       setRestrictProducts(false);
       setSelectedProductIds([]);
@@ -197,6 +205,8 @@ export function CreateApiKeyDialog({
     try {
       const payload = {
         name: trimmedName,
+        displayName: displayName.trim() || null,
+        avatarUrl: avatar?.url ?? null,
         scopes: selectedScopes,
         productRestrictions: restrictProducts ? selectedProductIds : null,
         expiresInDays:
@@ -355,6 +365,15 @@ export function CreateApiKeyDialog({
               />
             </Field>
 
+            <ApiKeyIdentityFields
+              displayName={displayName}
+              onDisplayNameChange={setDisplayName}
+              avatar={avatar}
+              onAvatarChange={setAvatar}
+              onPendingChange={setAvatarPending}
+              fallbackName={name.trim()}
+            />
+
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground">
                 {t("apiKeys.scopesLabel")}
@@ -471,7 +490,7 @@ export function CreateApiKeyDialog({
               </Button>
               <Button
                 type="submit"
-                disabled={isSubmitting || !name.trim()}
+                disabled={isSubmitting || avatarPending || !name.trim()}
                 data-testid="submit-create-api-key-btn"
               >
                 {isSubmitting

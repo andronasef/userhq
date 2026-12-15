@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { WorkspaceApiKeysManager } from "../components/api-keys/api-keys-manager";
 import { CreateApiKeyDialog } from "../components/api-keys/create-api-key-dialog";
+import { EditApiKeyDialog } from "../components/api-keys/edit-api-key-dialog";
 import type { ApiKeyMetadata, ProductSummary } from "@userhq/types";
 
 // Mock @radix-ui/react-dialog so portal renders in static SSR environment
@@ -76,6 +77,8 @@ const mockKeys: ApiKeyMetadata[] = [
     id: "key-1",
     workspaceId: "ws-1",
     name: "CI/CD Pipeline",
+    displayName: "Acme Bot",
+    avatarUrl: null,
     keyPrefix: "uhq_live_abc12345",
     scopes: ["export:read", "requests:read"],
     productRestrictions: null,
@@ -90,6 +93,8 @@ const mockKeys: ApiKeyMetadata[] = [
     id: "key-2",
     workspaceId: "ws-1",
     name: "Old Zapier Webhook",
+    displayName: null,
+    avatarUrl: null,
     keyPrefix: "uhq_live_xyz98765",
     scopes: ["admin"],
     productRestrictions: ["p1"],
@@ -138,6 +143,19 @@ describe("WorkspaceApiKeysManager", () => {
     expect(html).toContain("Mobile App");
     expect(html).toContain("Revoked");
   });
+
+  it("offers Edit on every key row, revoked keys included", () => {
+    const html = renderToStaticMarkup(
+      <WorkspaceApiKeysManager
+        ws="acme"
+        initialKeys={mockKeys}
+        products={mockProducts}
+      />,
+    );
+
+    expect(html).toContain("edit-api-key-btn-key-1");
+    expect(html).toContain("edit-api-key-btn-key-2");
+  });
 });
 
 describe("CreateApiKeyDialog", () => {
@@ -160,5 +178,36 @@ describe("CreateApiKeyDialog", () => {
     expect(html).toContain("Manage Requests (requests:write)");
     expect(html).toContain("Product Scope");
     expect(html).toContain("Generate key");
+  });
+
+  it("renders the public name and picture fields", () => {
+    const html = renderToStaticMarkup(
+      <CreateApiKeyDialog
+        open={true}
+        onOpenChange={() => {}}
+        ws="acme"
+        products={mockProducts}
+        onKeyCreated={() => {}}
+      />,
+    );
+
+    expect(html).toContain("Public name (optional)");
+    expect(html).toContain("Picture (optional)");
+  });
+});
+
+describe("EditApiKeyDialog", () => {
+  it("prefills the public name for the key", () => {
+    const html = renderToStaticMarkup(
+      <EditApiKeyDialog
+        ws="acme"
+        apiKey={mockKeys[0]}
+        onOpenChange={() => {}}
+        onSaved={() => {}}
+      />,
+    );
+
+    expect(html).toContain("Edit public name and picture");
+    expect(html).toContain('value="Acme Bot"');
   });
 });

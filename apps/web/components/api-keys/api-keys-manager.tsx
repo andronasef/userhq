@@ -8,6 +8,7 @@ import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
 import { ConfirmDialog } from "../ui/confirm-dialog";
 import { CreateApiKeyDialog } from "./create-api-key-dialog";
+import { EditApiKeyDialog } from "./edit-api-key-dialog";
 import { useI18n } from "../../lib/i18n/context";
 import { apiFetch } from "../../lib/api-client";
 
@@ -26,6 +27,10 @@ export function WorkspaceApiKeysManager({
   const [keys, setKeys] = React.useState<ApiKeyMetadata[]>(initialKeys);
   const [createDialogOpen, setCreateDialogOpen] = React.useState(false);
 
+  const [editTarget, setEditTarget] = React.useState<ApiKeyMetadata | null>(
+    null,
+  );
+
   // Revoke state
   const [revokeTarget, setRevokeTarget] = React.useState<ApiKeyMetadata | null>(
     null,
@@ -41,6 +46,10 @@ export function WorkspaceApiKeysManager({
 
   const handleKeyCreated = (newKey: ApiKeyMetadata) => {
     setKeys((prev) => [newKey, ...prev]);
+  };
+
+  const handleKeySaved = (saved: ApiKeyMetadata) => {
+    setKeys((prev) => prev.map((k) => (k.id === saved.id ? saved : k)));
   };
 
   const handleConfirmRevoke = async () => {
@@ -255,17 +264,28 @@ export function WorkspaceApiKeysManager({
                       </td>
 
                       <td className="px-4 py-3 text-right">
-                        {!isRevoked && (
+                        <div className="flex justify-end gap-1">
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => setRevokeTarget(k)}
-                            className="text-xs text-destructive hover:bg-destructive/10 hover:text-destructive h-8 px-2.5"
-                            data-testid={`revoke-api-key-btn-${k.id}`}
+                            onClick={() => setEditTarget(k)}
+                            className="text-xs h-8 px-2.5"
+                            data-testid={`edit-api-key-btn-${k.id}`}
                           >
-                            {t("apiKeys.revokeAction")}
+                            {t("common.edit")}
                           </Button>
-                        )}
+                          {!isRevoked && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setRevokeTarget(k)}
+                              className="text-xs text-destructive hover:bg-destructive/10 hover:text-destructive h-8 px-2.5"
+                              data-testid={`revoke-api-key-btn-${k.id}`}
+                            >
+                              {t("apiKeys.revokeAction")}
+                            </Button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -283,6 +303,16 @@ export function WorkspaceApiKeysManager({
         ws={ws}
         products={products}
         onKeyCreated={handleKeyCreated}
+      />
+
+      <EditApiKeyDialog
+        key={editTarget?.id ?? "none"}
+        ws={ws}
+        apiKey={editTarget}
+        onOpenChange={(open) => {
+          if (!open) setEditTarget(null);
+        }}
+        onSaved={handleKeySaved}
       />
 
       {/* Revoke Key Confirm Dialog */}

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- Theme switcher (System, Light, Dark, Charcoal) from the portal footer. The theme dropdown in the portal header is unchanged.
+
 ## [v0.7.0] - 2026-12-15
 
 ### Added

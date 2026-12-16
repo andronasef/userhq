@@ -36,7 +36,7 @@ describe("ThemeToggle component", () => {
     expect(html).toContain('role="radio"');
   });
 
-  it("renders dropdown theme toggle in portal header and segmented toggle in footer", () => {
+  it("renders dropdown theme toggle in portal header only", () => {
     const html = renderToStaticMarkup(
       <ThemeProvider>
         <PortalFrame homeHref="/acme/widget" name="Widget">
@@ -47,8 +47,7 @@ describe("ThemeToggle component", () => {
 
     // Header has the dropdown theme toggle icon button
     expect(html).toContain("Theme: System");
-    // Footer has the segmented control
-    expect(html).toContain('role="radiogroup"');
-    expect(html).toContain("Charcoal");
+    // Footer no longer has the segmented control
+    expect(html).not.toContain('role="radiogroup"');
   });
 });

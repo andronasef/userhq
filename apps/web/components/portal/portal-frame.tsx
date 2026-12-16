@@ -120,7 +120,6 @@ export function PortalFrame({
                 <UserHQBrand compact className="text-sm" />
               </Link>
             </div>
-            <ThemeToggle variant="segmented" />
           </div>
         </footer>
       </div>

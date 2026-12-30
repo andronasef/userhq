@@ -8,6 +8,8 @@ import { Alert } from "../../../components/ui/alert";
 import {
   GoogleIcon,
   GitHubIcon,
+  DiscordIcon,
+  AppleIcon,
 } from "../../../components/icons/provider-icons";
 import { authClient } from "../../../lib/auth-client";
 import {
@@ -16,20 +18,32 @@ import {
   type LoginErrorCopy,
 } from "../../../lib/login-errors";
 import { useI18n } from "@/lib/i18n/context";
+import type { SignInProvider } from "@userhq/types";
+
+const PROVIDERS: Record<
+  SignInProvider,
+  { label: string; Icon: typeof GoogleIcon }
+> = {
+  google: { label: "Google", Icon: GoogleIcon },
+  github: { label: "GitHub", Icon: GitHubIcon },
+  discord: { label: "Discord", Icon: DiscordIcon },
+  apple: { label: "Apple", Icon: AppleIcon },
+};
 
 export interface LoginButtonsProps {
   next: string;
   rawErrorCode: string | null;
+  providers: SignInProvider[];
 }
 
 export function LoginButtons({
   next,
   rawErrorCode,
+  providers,
 }: LoginButtonsProps): React.JSX.Element {
   const { t } = useI18n();
-  const [pendingProvider, setPendingProvider] = React.useState<
-    "google" | "github" | null
-  >(null);
+  const [pendingProvider, setPendingProvider] =
+    React.useState<SignInProvider | null>(null);
 
   const [activeError, setActiveError] = React.useState<LoginErrorCopy | null>(
     () => (rawErrorCode ? loginErrorCopy(rawErrorCode) : null),
@@ -41,7 +55,7 @@ export function LoginButtons({
     rawErrorCode && isDisplayableErrorCode(rawErrorCode) ? rawErrorCode : null,
   );
 
-  const handleSignIn = async (provider: "google" | "github") => {
+  const handleSignIn = async (provider: SignInProvider) => {
     track("auth_started", { method: provider, module: "auth" });
     setActiveError(null);
     setDisplayedErrorCode(null);
@@ -91,51 +105,34 @@ export function LoginButtons({
       )}
 
       <div className="flex flex-col gap-2 w-full">
-        <Button
-          variant="outline"
-          size="lg"
-          className="w-full"
-          disabled={Boolean(pendingProvider)}
-          onClick={() => handleSignIn("google")}
-        >
-          {pendingProvider === "google" ? (
-            <>
-              <LoaderCircle
-                className="size-4 animate-spin shrink-0"
-                aria-hidden="true"
-              />
-              <span>{t("auth.redirectingGoogle")}</span>
-            </>
-          ) : (
-            <>
-              <GoogleIcon className="size-4 shrink-0" />
-              <span>{t("auth.continueWithGoogle")}</span>
-            </>
-          )}
-        </Button>
-
-        <Button
-          variant="outline"
-          size="lg"
-          className="w-full"
-          disabled={Boolean(pendingProvider)}
-          onClick={() => handleSignIn("github")}
-        >
-          {pendingProvider === "github" ? (
-            <>
-              <LoaderCircle
-                className="size-4 animate-spin shrink-0"
-                aria-hidden="true"
-              />
-              <span>{t("auth.redirectingGithub")}</span>
-            </>
-          ) : (
-            <>
-              <GitHubIcon className="size-4 shrink-0" />
-              <span>{t("auth.continueWithGithub")}</span>
-            </>
-          )}
-        </Button>
+        {providers.map((provider) => {
+          const { label, Icon } = PROVIDERS[provider];
+          return (
+            <Button
+              key={provider}
+              variant="outline"
+              size="lg"
+              className="w-full"
+              disabled={Boolean(pendingProvider)}
+              onClick={() => handleSignIn(provider)}
+            >
+              {pendingProvider === provider ? (
+                <>
+                  <LoaderCircle
+                    className="size-4 animate-spin shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{t("auth.redirectingTo", { provider: label })}</span>
+                </>
+              ) : (
+                <>
+                  <Icon className="size-4 shrink-0" />
+                  <span>{t("auth.continueWith", { provider: label })}</span>
+                </>
+              )}
+            </Button>
+          );
+        })}
       </div>
     </div>
   );

@@ -1,4 +1,12 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import request from "supertest";
 import { eq } from "drizzle-orm";
 import { schema } from "@userhq/db";
@@ -23,12 +31,16 @@ async function startSignIn(app: TestApp, provider: string) {
 
 /** Answers the provider's own HTTP calls; anything else is a test bug. */
 function stubProvider(routes: Record<string, (init?: RequestInit) => unknown>) {
-  return vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
-    const url = input instanceof Request ? input.url : String(input);
-    const match = Object.keys(routes).find((prefix) => url.startsWith(prefix));
-    if (!match) throw new Error(`unexpected fetch ${url}`);
-    return Response.json(routes[match](init));
-  });
+  return vi
+    .spyOn(globalThis, "fetch")
+    .mockImplementation(async (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      const match = Object.keys(routes).find((prefix) =>
+        url.startsWith(prefix),
+      );
+      if (!match) throw new Error(`unexpected fetch ${url}`);
+      return Response.json(routes[match](init));
+    });
 }
 
 const listProviders = (app: TestApp) =>
@@ -76,7 +88,11 @@ describe("Discord sign-in", () => {
     await app.close();
   });
 
-  const callback = async (profile: { email: string; verified: boolean; id: string }) => {
+  const callback = async (profile: {
+    email: string;
+    verified: boolean;
+    id: string;
+  }) => {
     const start = await startSignIn(app, "discord");
     stubProvider({
       "https://discord.com/api/oauth2/token": () => ({
@@ -85,7 +101,7 @@ describe("Discord sign-in", () => {
         expires_in: 3600,
         scope: "identify email",
       }),
-      "https://discord.com/api/users/@me": () => ({
+      "https://discord.com/api/users/": () => ({
         username: "dee",
         global_name: "Dee Cord",
         discriminator: "0",
@@ -115,24 +131,38 @@ describe("Discord sign-in", () => {
   });
 
   it("signs in a verified account and reports the outcome", async () => {
-    const res = await callback({ id: "1001", email: "dee@example.test", verified: true });
+    const res = await callback({
+      id: "1001",
+      email: "dee@example.test",
+      verified: true,
+    });
 
     expect(res.status).toBe(302);
     expect(res.headers.location).toBe("/after");
     const cookies = setCookiesOf(res);
-    expect(cookies.some((c) => c.startsWith("better-auth.session_token="))).toBe(true);
-    expect(cookies.some((c) => c.startsWith("userhq_auth_outcome="))).toBe(true);
+    expect(
+      cookies.some((c) => c.startsWith("better-auth.session_token=")),
+    ).toBe(true);
+    expect(cookies.some((c) => c.startsWith("userhq_auth_outcome="))).toBe(
+      true,
+    );
     const rows = await usersWithEmail(app, "dee@example.test");
     expect(rows).toHaveLength(1);
     expect(rows[0].emailVerified).toBe(true);
   });
 
   it("refuses an unverified email without creating a user", async () => {
-    const res = await callback({ id: "1002", email: "squat@example.test", verified: false });
+    const res = await callback({
+      id: "1002",
+      email: "squat@example.test",
+      verified: false,
+    });
 
     expect(res.status).toBe(302);
     expect(res.headers.location).toContain("error=email_not_found");
-    expect(setCookiesOf(res).some((c) => c.startsWith("better-auth.session_token="))).toBe(false);
+    expect(
+      setCookiesOf(res).some((c) => c.startsWith("better-auth.session_token=")),
+    ).toBe(false);
     expect(await usersWithEmail(app, "squat@example.test")).toHaveLength(0);
   });
 });

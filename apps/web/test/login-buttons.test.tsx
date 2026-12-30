@@ -10,7 +10,9 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-const render = (providers: React.ComponentProps<typeof LoginButtons>["providers"]) =>
+const render = (
+  providers: React.ComponentProps<typeof LoginButtons>["providers"],
+) =>
   renderToStaticMarkup(
     <LoginButtons next="/" rawErrorCode={null} providers={providers} />,
   );

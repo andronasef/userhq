@@ -17,6 +17,7 @@ import { ENV, type Env } from "./env.js";
 import { AUTH, type Auth } from "./auth/auth.js";
 import { HealthController } from "./health/health.controller.js";
 import { MeController } from "./auth/me.controller.js";
+import { SignInProvidersController } from "./auth/sign-in-providers.controller.js";
 import { OriginGuard, SessionGuard } from "./auth/guards.js";
 import { ApiErrorFilter } from "./common/api-error.filter.js";
 import { validationPipe } from "./common/validation.js";
@@ -119,7 +120,7 @@ export class AppModule {
         PushModule,
         BadgesModule,
       ],
-      controllers: [HealthController, MeController],
+      controllers: [HealthController, MeController, SignInProvidersController],
       providers: [
         { provide: APP_INTERCEPTOR, useClass: AnalyticsInterceptor },
         { provide: OUTBOUND_NETWORK, useValue: systemOutboundNetwork },

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getMe } from "../../../lib/api-server";
+import { getMe, getSignInProviders } from "../../../lib/api-server";
 import { safeNext } from "../../../lib/safe-next";
 import { LoginButtons } from "./login-buttons";
 import { Alert } from "../../../components/ui/alert";
@@ -34,6 +34,7 @@ export default async function LoginPage({
   if (user) {
     redirect(safe);
   }
+  const providers = await getSignInProviders();
 
   const rawError =
     typeof params.error === "string"
@@ -76,7 +77,7 @@ export default async function LoginPage({
           </Alert>
         )}
 
-        <LoginButtons next={safe} rawErrorCode={null} />
+        <LoginButtons next={safe} rawErrorCode={null} providers={providers} />
         <p className="text-center text-sm text-muted-foreground">
           {dict.auth?.tagline ?? "Your feedback. Your next great idea."}
         </p>

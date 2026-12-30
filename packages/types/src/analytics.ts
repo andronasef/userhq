@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SignInProviderSchema } from "./user.js";
 
 /** Telemetry is a separate allowlisted contract: never serialize application DTOs. */
 export const AnalyticsEventNameSchema = z.enum([
@@ -70,7 +71,7 @@ export const AnalyticsPropertiesSchema = z
         "publish",
       ])
       .optional(),
-    method: z.enum(["google", "github"]).optional(),
+    method: SignInProviderSchema.optional(),
     outcome: z
       .enum([
         "cancelled",

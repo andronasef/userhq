@@ -85,6 +85,8 @@ import {
   AiUsageSchema,
   type AiUsage,
   ANONYMOUS_ME,
+  SignInProvidersResponseSchema,
+  type SignInProvider,
   FollowedProductItemSchema,
   type FollowedProductItem,
 } from "@userhq/types";
@@ -147,6 +149,19 @@ export const getMe: () => Promise<MeResponse> = cache(async () => {
     return ANONYMOUS_ME;
   }
 });
+
+/** Which sign-in buttons to show. Google and GitHub are required env, so they are the fallback. */
+export async function getSignInProviders(): Promise<SignInProvider[]> {
+  try {
+    const res = await apiServer("/api/v1/sign-in-providers");
+    if (!res.ok) throw new Error(String(res.status));
+    return SignInProvidersResponseSchema.parse(await res.json()).providers;
+  } catch (error) {
+    const errorName = error instanceof Error ? error.message : String(error);
+    console.error(`getSignInProviders failed: ${errorName}`);
+    return ["google", "github"];
+  }
+}
 
 export type ApiReadResult<T> =
   | {

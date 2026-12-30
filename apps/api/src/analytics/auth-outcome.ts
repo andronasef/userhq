@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
+import { SignInProviderSchema } from "@userhq/types";
 
 export const AUTH_OUTCOME_COOKIE = "userhq_auth_outcome";
 const Outcome = z
@@ -7,7 +8,7 @@ const Outcome = z
     session: z.string().min(1),
     user: z.string().min(1),
     signup: z.boolean(),
-    method: z.enum(["google", "github"]),
+    method: SignInProviderSchema,
     expires: z.number(),
   })
   .strict();

@@ -19,6 +19,9 @@ export const EnvSchema = z
     GOOGLE_CLIENT_SECRET: z.string().min(1),
     GITHUB_CLIENT_ID: z.string().min(1),
     GITHUB_CLIENT_SECRET: z.string().min(1),
+    // Optional sign-in providers: each group is all-or-nothing (checked below).
+    DISCORD_CLIENT_ID: z.preprocess(emptyToUndefined, z.string().optional()),
+    DISCORD_CLIENT_SECRET: z.preprocess(emptyToUndefined, z.string().optional()),
     UPLOAD_DIR: z.string().default("./.data/uploads"),
     PLATFORM_OWNER_EMAIL: z.string().email().transform((s) => s.toLowerCase()),
     SMTP_HOST: z.preprocess(emptyToUndefined, z.string().optional()),
@@ -68,6 +71,18 @@ export const EnvSchema = z
         path: ["SMTP_FROM"],
         message: "SMTP_FROM is required when SMTP_HOST is set",
       });
+    }
+    for (const group of [
+      ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET"],
+    ] as const) {
+      if (!group.some((key) => data[key])) continue;
+      for (const key of group.filter((key) => !data[key])) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [key],
+          message: `${key} is required when ${group.join(", ")} are used`,
+        });
+      }
     }
     // The issue message names the variable, never its value.
     if (

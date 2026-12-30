@@ -3,6 +3,7 @@ import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { schema, type Db, user as userTable } from "@userhq/db";
 import { eq } from "drizzle-orm";
+import { SignInProviderSchema } from "@userhq/types";
 import type { Env } from "../env.js";
 import { INTEGRATION_ACTOR_PREFIX } from "./principal.js";
 import {
@@ -48,12 +49,13 @@ export function createAuth(
           async after(session, ctx) {
             // Actual OAuth session lifecycle, never a /me refresh or guessed account age.
             try {
-              const method = ctx?.params?.id ?? ctx?.path?.split("/").at(-1);
+              const method = SignInProviderSchema.safeParse(
+                ctx?.params?.id ?? ctx?.path?.split("/").at(-1),
+              );
               if (
                 !ctx ||
                 !ctx.path?.startsWith("/callback/") ||
-                typeof method !== "string" ||
-                !["google", "github"].includes(method)
+                !method.success
               )
                 return;
               ctx.setCookie(
@@ -65,7 +67,7 @@ export function createAuth(
                     signup:
                       (ctx.context as Record<string, unknown>)
                         .userhqCreatedUser === session.userId,
-                    method: method as "google" | "github",
+                    method: method.data,
                     expires: Date.now() + 300000,
                   },
                   env.BETTER_AUTH_SECRET,
@@ -115,6 +117,18 @@ export function createAuth(
         clientId: env.GITHUB_CLIENT_ID,
         clientSecret: env.GITHUB_CLIENT_SECRET,
       },
+      // Better Auth skips providers whose config is undefined.
+      discord:
+        env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET
+          ? {
+              clientId: env.DISCORD_CLIENT_ID,
+              clientSecret: env.DISCORD_CLIENT_SECRET,
+              // An unverified email would still create a user row that then
+              // locks out the real owner; no email stops before any write.
+              mapProfileToUser: (profile) =>
+                profile.verified ? {} : { email: null },
+            }
+          : undefined,
     },
     session: {
       expiresIn: 1_209_600,

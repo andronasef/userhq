@@ -196,6 +196,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 | 261201-eq1 | Backup AI providers with automatic failover | 2026-12-01 | b2e9b24 | — | [261201-eq1-multiple-ai-providers-for-backup-failove](./quick/261201-eq1-multiple-ai-providers-for-backup-failove/) |
 | 261201-vpw | Request detail submitter info, viewer-language translations in lists, Show Original inside request | 2026-12-01 | b36099c | — | [261201-vpw-userhq-request-detail-submitter-info-loc](./quick/261201-vpw-userhq-request-detail-submitter-info-loc/) |
 | 261215-nns | API keys: editable public name and optional picture shown on content made through the key | 2026-12-15 | 99f39e0 | — | [261215-nns-api-key-display-name-and-avatar](./quick/261215-nns-api-key-display-name-and-avatar/) |
+| 261231-1df | add Discord and Apple OAuth sign-in (both optional: button shows only when env keys are set) | 2026-12-31 | 642c6dc | — | /Users/andrew/Documents/Work/Dev/Projects/Personalss/userhq/.planning/quick/261231-1df-discord-and-apple-oauth-sign-in |
+| 261231-1dg | add a Cmd+K command bar for navigation only (workspaces, products, dashboard and settings pages; no new API) | 2026-12-31 | 0e8e0cb | — | /Users/andrew/Documents/Work/Dev/Projects/Personalss/userhq/.planning/quick/261231-1dg-cmd-k-navigation-command-bar |
 
 ## Session Continuity
 

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "batch_id": "261231-1de",
+  "created_at": "2026-12-30T22:59:17.757Z",
+  "options": {},
+  "base_revision": "08b34dacf1b5db72b568b537bcad0ee4ef73caed",
+  "head_revision": null,
+  "items": [
+    {
+      "quick_id": "261231-1df",
+      "client_id": null,
+      "description": "add Discord and Apple OAuth sign-in (both optional: button shows only when env keys are set)",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "642c6dc",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261231-1dg",
+      "client_id": null,
+      "description": "add a Cmd+K command bar for navigation only (workspaces, products, dashboard and settings pages; no new API)",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "0e8e0cb",
+      "failure_reason": null
+    }
+  ]
+}

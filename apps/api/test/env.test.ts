@@ -61,3 +61,16 @@ describe("AI configuration", () => {
     expect(loadEnv({ ...base, AI_ALLOW_PRIVATE_PROVIDER_URLS: "true" }).AI_ALLOW_PRIVATE_PROVIDER_URLS).toBe(true);
   });
 });
+
+describe("optional sign-in providers", () => {
+  it("fails naming the missing half of a Discord pair", () => {
+    expect(() => loadEnv({ ...base, DISCORD_CLIENT_ID: "id" })).toThrow(/Failing keys: DISCORD_CLIENT_SECRET$/);
+    expect(() => loadEnv({ ...base, DISCORD_CLIENT_SECRET: "s" })).toThrow(/Failing keys: DISCORD_CLIENT_ID$/);
+  });
+
+  it("treats empty Discord values as unset", () => {
+    const env = loadEnv({ ...base, DISCORD_CLIENT_ID: "", DISCORD_CLIENT_SECRET: "" });
+    expect(env.DISCORD_CLIENT_ID).toBeUndefined();
+    expect(env.DISCORD_CLIENT_SECRET).toBeUndefined();
+  });
+});

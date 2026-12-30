@@ -2,12 +2,14 @@ import { describe, it, expect } from "vitest";
 import { loginErrorCopy, isDisplayableErrorCode } from "./login-errors";
 
 describe("loginErrorCopy and isDisplayableErrorCode", () => {
-  it("maps access_denied", () => {
-    const res = loginErrorCopy("access_denied");
-    expect(res.title).toBe("Sign-in canceled");
-    expect(res.body).toBe(
-      "You canceled sign-in at the provider. Choose Google or GitHub to try again."
-    );
+  it("maps access_denied and Apple's cancel code to Sign-in canceled", () => {
+    for (const code of ["access_denied", "user_cancelled_authorize"]) {
+      const res = loginErrorCopy(code);
+      expect(res.title).toBe("Sign-in canceled");
+      expect(res.body).toBe(
+        "You canceled sign-in at the provider. Choose an option below to try again."
+      );
+    }
   });
 
   it("maps state error codes to Sign-in timed out", () => {
@@ -37,7 +39,7 @@ describe("loginErrorCopy and isDisplayableErrorCode", () => {
     const res = loginErrorCopy("email_not_found");
     expect(res.title).toBe("No email address shared");
     expect(res.body).toBe(
-      "Your account didn't share an email address with us. Add a verified email to your Google or GitHub account, then try again."
+      "The provider didn't share a verified email address with us. Add or verify an email on that account, then try again."
     );
   });
 
@@ -50,7 +52,7 @@ describe("loginErrorCopy and isDisplayableErrorCode", () => {
       const res = loginErrorCopy(code);
       expect(res.title).toBe("Couldn't reach the provider");
       expect(res.body).toBe(
-        "We couldn't finish signing you in with that provider. Try again, or use the other provider."
+        "We couldn't finish signing you in with that provider. Try again, or use another provider."
       );
     }
   });

@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { loadEnv, type Env } from "../src/env.js";
 import { getVapidKeys } from "../src/push/push.config.js";
@@ -72,5 +73,50 @@ describe("optional sign-in providers", () => {
     const env = loadEnv({ ...base, DISCORD_CLIENT_ID: "", DISCORD_CLIENT_SECRET: "" });
     expect(env.DISCORD_CLIENT_ID).toBeUndefined();
     expect(env.DISCORD_CLIENT_SECRET).toBeUndefined();
+  });
+});
+
+describe("Apple sign-in configuration", () => {
+  const pem = (namedCurve: string) =>
+    generateKeyPairSync("ec", { namedCurve })
+      .privateKey.export({ type: "pkcs8", format: "pem" })
+      .toString();
+  const p8 = pem("prime256v1");
+  const apple = {
+    APPLE_CLIENT_ID: "com.example.web",
+    APPLE_TEAM_ID: "TEAM123456",
+    APPLE_KEY_ID: "KEY1234567",
+    APPLE_PRIVATE_KEY: p8,
+  };
+  const messageOf = (source: Record<string, string>) => {
+    try {
+      loadEnv(source);
+    } catch (e) {
+      return (e as Error).message;
+    }
+    return "";
+  };
+
+  it("names every missing key of a partial group", () => {
+    for (const [key, value] of Object.entries(apple)) {
+      const missing = Object.keys(apple).filter((k) => k !== key);
+      expect(messageOf({ ...base, [key]: value })).toBe(
+        `Invalid environment configuration. Failing keys: ${missing.join(", ")}`,
+      );
+    }
+  });
+
+  it("accepts a .p8 with real newlines or literal backslash-n", () => {
+    expect(loadEnv({ ...base, ...apple }).APPLE_PRIVATE_KEY).toBe(p8);
+    const oneLine = p8.replaceAll("\n", "\\n");
+    expect(loadEnv({ ...base, ...apple, APPLE_PRIVATE_KEY: oneLine }).APPLE_PRIVATE_KEY).toBe(p8);
+  });
+
+  it("rejects an unusable key without echoing it", () => {
+    for (const bad of ["not-a-private-key", pem("secp384r1")]) {
+      const message = messageOf({ ...base, ...apple, APPLE_PRIVATE_KEY: bad });
+      expect(message).toBe("Invalid environment configuration. Failing keys: APPLE_PRIVATE_KEY");
+      expect(message).not.toContain(bad);
+    }
   });
 });

@@ -1,7 +1,19 @@
+import { createPrivateKey } from "node:crypto";
 import { z } from "zod";
 
 const emptyToUndefined = (val: unknown) =>
   typeof val === "string" && val.trim() === "" ? undefined : val;
+
+/** Apple only issues P-256 keys; anything else cannot sign the client secret. */
+function isApplePrivateKey(pem: string): boolean {
+  try {
+    return (
+      createPrivateKey(pem).asymmetricKeyDetails?.namedCurve === "prime256v1"
+    );
+  } catch {
+    return false;
+  }
+}
 
 export const EnvSchema = z
   .object({
@@ -22,6 +34,18 @@ export const EnvSchema = z
     // Optional sign-in providers: each group is all-or-nothing (checked below).
     DISCORD_CLIENT_ID: z.preprocess(emptyToUndefined, z.string().optional()),
     DISCORD_CLIENT_SECRET: z.preprocess(emptyToUndefined, z.string().optional()),
+    // The Services ID, not the App ID.
+    APPLE_CLIENT_ID: z.preprocess(emptyToUndefined, z.string().optional()),
+    APPLE_TEAM_ID: z.preprocess(emptyToUndefined, z.string().optional()),
+    APPLE_KEY_ID: z.preprocess(emptyToUndefined, z.string().optional()),
+    // Contents of the .p8 file; one-line values use literal \n.
+    APPLE_PRIVATE_KEY: z.preprocess(
+      emptyToUndefined,
+      z
+        .string()
+        .transform((v) => v.replaceAll("\\n", "\n"))
+        .optional()
+    ),
     UPLOAD_DIR: z.string().default("./.data/uploads"),
     PLATFORM_OWNER_EMAIL: z.string().email().transform((s) => s.toLowerCase()),
     SMTP_HOST: z.preprocess(emptyToUndefined, z.string().optional()),
@@ -74,6 +98,7 @@ export const EnvSchema = z
     }
     for (const group of [
       ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET"],
+      ["APPLE_CLIENT_ID", "APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_PRIVATE_KEY"],
     ] as const) {
       if (!group.some((key) => data[key])) continue;
       for (const key of group.filter((key) => !data[key])) {
@@ -94,6 +119,16 @@ export const EnvSchema = z
         code: z.ZodIssueCode.custom,
         path: ["AI_SECRETS_KEY"],
         message: "AI_SECRETS_KEY must be base64 that decodes to exactly 32 bytes",
+      });
+    }
+    if (
+      data.APPLE_PRIVATE_KEY !== undefined &&
+      !isApplePrivateKey(data.APPLE_PRIVATE_KEY)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["APPLE_PRIVATE_KEY"],
+        message: "APPLE_PRIVATE_KEY must be the P-256 private key from the .p8 file",
       });
     }
     // Throwaway keys regenerate on every restart and orphan every subscription.

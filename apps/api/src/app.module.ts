@@ -79,6 +79,8 @@ export class AppModule {
         AuthModule.forRoot({
           auth: deps.auth,
           disableGlobalAuthGuard: true,
+          // Auth's trustedOrigins (Apple's callback) must not become API-wide CORS.
+          disableTrustedOriginsCors: true,
           middleware: (req, res, next) => {
             // Better Auth runs before Nest guards; keys must never fall back
             // to a human cookie on these session-only endpoints.

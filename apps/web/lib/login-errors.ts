@@ -3,11 +3,15 @@ export type LoginErrorCopy = {
   body: string;
 };
 
+const CANCELED: LoginErrorCopy = {
+  title: "Sign-in canceled",
+  body: "You canceled sign-in at the provider. Choose an option below to try again.",
+};
+
 export const LOGIN_ERRORS: Record<string, LoginErrorCopy> = {
-  access_denied: {
-    title: "Sign-in canceled",
-    body: "You canceled sign-in at the provider. Choose Google or GitHub to try again.",
-  },
+  access_denied: CANCELED,
+  // Apple's name for the same thing.
+  user_cancelled_authorize: CANCELED,
   state_mismatch: {
     title: "Sign-in timed out",
     body: "Your sign-in attempt expired. Start again below.",
@@ -34,19 +38,19 @@ export const LOGIN_ERRORS: Record<string, LoginErrorCopy> = {
   },
   email_not_found: {
     title: "No email address shared",
-    body: "Your account didn't share an email address with us. Add a verified email to your Google or GitHub account, then try again.",
+    body: "The provider didn't share a verified email address with us. Add or verify an email on that account, then try again.",
   },
   unable_to_get_user_info: {
     title: "Couldn't reach the provider",
-    body: "We couldn't finish signing you in with that provider. Try again, or use the other provider.",
+    body: "We couldn't finish signing you in with that provider. Try again, or use another provider.",
   },
   invalid_code: {
     title: "Couldn't reach the provider",
-    body: "We couldn't finish signing you in with that provider. Try again, or use the other provider.",
+    body: "We couldn't finish signing you in with that provider. Try again, or use another provider.",
   },
   no_code: {
     title: "Couldn't reach the provider",
-    body: "We couldn't finish signing you in with that provider. Try again, or use the other provider.",
+    body: "We couldn't finish signing you in with that provider. Try again, or use another provider.",
   },
   request_failed: {
     title: "Couldn't start sign-in",

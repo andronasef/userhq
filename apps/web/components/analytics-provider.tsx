@@ -49,7 +49,7 @@ export function AnalyticsProvider({
         track("auth_failed", {
           module: "auth",
           outcome:
-            code === "access_denied"
+            code === "access_denied" || code === "user_cancelled_authorize"
               ? "cancelled"
               : /state|restart/.test(code)
                 ? "expired"

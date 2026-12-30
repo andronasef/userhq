@@ -1,3 +1,4 @@
+import { sign } from "node:crypto";
 import { betterAuth, type BetterAuthPlugin } from "better-auth";
 import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
@@ -13,16 +14,75 @@ import {
 
 export const AUTH: unique symbol = Symbol.for("userhq.auth");
 
+const APPLE_ORIGIN = "https://appleid.apple.com";
+
+/** Apple's client secret is an ES256 JWT signed with the .p8 key. */
+function appleClientSecret(
+  clientId: string,
+  teamId: string,
+  keyId: string,
+  privateKey: string,
+): string {
+  const encode = (value: object) =>
+    Buffer.from(JSON.stringify(value)).toString("base64url");
+  const iat = Math.floor(Date.now() / 1000);
+  const data = `${encode({ alg: "ES256", kid: keyId })}.${encode({
+    iss: teamId,
+    sub: clientId,
+    aud: APPLE_ORIGIN,
+    iat,
+    exp: iat + 3600,
+  })}`;
+  const signature = sign("sha256", Buffer.from(data), {
+    key: privateKey,
+    dsaEncoding: "ieee-p1363",
+  });
+  return `${data}.${signature.toString("base64url")}`;
+}
+
+function appleProvider(env: Env) {
+  const {
+    APPLE_CLIENT_ID: clientId,
+    APPLE_TEAM_ID: teamId,
+    APPLE_KEY_ID: keyId,
+    APPLE_PRIVATE_KEY: privateKey,
+  } = env;
+  if (!clientId || !teamId || !keyId || !privateKey) return undefined;
+  return {
+    clientId,
+    // A getter on purpose: Better Auth reads this on every use, so the secret
+    // never expires. Do not spread or clone this object.
+    get clientSecret() {
+      return appleClientSecret(clientId, teamId, keyId, privateKey);
+    },
+    mapProfileToUser: (profile: {
+      name?: string;
+      email_verified: boolean | "true" | "false";
+    }) => ({
+      // Apple sends the name on the first consent only.
+      name: profile.name?.trim() || "Apple user",
+      // Same as Discord: an unverified email must not create a row.
+      ...(profile.email_verified === true || profile.email_verified === "true"
+        ? {}
+        : { email: null }),
+    }),
+  };
+}
+
 export function createAuth(
   db: Db,
   env: Env,
   extraPlugins: BetterAuthPlugin[] = [],
 ) {
+  const apple = appleProvider(env);
   return betterAuth({
     baseURL: env.PUBLIC_URL,
     basePath: "/api/auth",
     secret: env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, { provider: "pg", schema }),
+    // Apple posts its callback cross-site; without this Better Auth answers 403
+    // whenever the browser attaches any cookie to that POST.
+    trustedOrigins: apple ? [APPLE_ORIGIN] : undefined,
     advanced: {
       disableOriginCheck: false,
     },
@@ -129,6 +189,7 @@ export function createAuth(
                 profile.verified ? {} : { email: null },
             }
           : undefined,
+      apple,
     },
     session: {
       expiresIn: 1_209_600,

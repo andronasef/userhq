@@ -4,7 +4,7 @@ For workspace administrators and developers automating UserHQ. These examples ta
 
 ## 1. Create a credential
 
-Sign in with Google or GitHub as a workspace owner or admin. Open **Workspace settings → API Keys**, create a named integration key, select only its required scopes and products, and choose an expiry if appropriate. Store the token shown at creation in your secret manager. It cannot be retrieved later; revoke a lost token and create another.
+Sign in as a workspace owner or admin. Open **Workspace settings → API Keys**, create a named integration key, select only its required scopes and products, and choose an expiry if appropriate. Store the token shown at creation in your secret manager. It cannot be retrieved later; revoke a lost token and create another.
 
 A key belongs to one workspace. `admin` grants all automation scopes, but does not grant session-only operations. Keys cannot manage keys, workspace/team membership, invitations, product creation/deletion, file uploads, personal read state, push preferences or webhook-secret rotation. Use the signed-in UI for these operations.
 

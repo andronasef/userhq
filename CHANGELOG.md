@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.8.0] - 2026-12-31
+
 ### Added
 
 - Optional Discord and Apple sign-in. Set `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`, or `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID` and `APPLE_PRIVATE_KEY`; each button appears only when its group is set. Existing installs need no change.

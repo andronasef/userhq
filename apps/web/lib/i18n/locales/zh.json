@@ -24,7 +24,9 @@
     "openNav": "打开导航",
     "closeNav": "关闭导航",
     "helpAndResources": "帮助与资源",
-    "tabs": "标签页"
+    "tabs": "标签页",
+    "quickNav": "跳转到页面",
+    "quickNavEmpty": "没有匹配的页面"
   },
   "common": {
     "save": "保存",

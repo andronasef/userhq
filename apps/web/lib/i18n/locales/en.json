@@ -24,7 +24,9 @@
     "openNav": "Open navigation",
     "closeNav": "Close navigation",
     "helpAndResources": "Help and resources",
-    "tabs": "Tabs"
+    "tabs": "Tabs",
+    "quickNav": "Go to page",
+    "quickNavEmpty": "No matching pages"
   },
   "common": {
     "save": "Save",

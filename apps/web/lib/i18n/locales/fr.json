@@ -24,7 +24,9 @@
     "openNav": "Ouvrir la navigation",
     "closeNav": "Fermer la navigation",
     "helpAndResources": "Aide et ressources",
-    "tabs": "Onglets"
+    "tabs": "Onglets",
+    "quickNav": "Aller à une page",
+    "quickNavEmpty": "Aucune page correspondante"
   },
   "common": {
     "save": "Enregistrer",

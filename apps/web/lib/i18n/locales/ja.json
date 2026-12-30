@@ -24,7 +24,9 @@
     "openNav": "ナビゲーションを開く",
     "closeNav": "ナビゲーションを閉じる",
     "helpAndResources": "ヘルプとリソース",
-    "tabs": "タブ"
+    "tabs": "タブ",
+    "quickNav": "ページに移動",
+    "quickNavEmpty": "一致するページがありません"
   },
   "common": {
     "save": "保存",

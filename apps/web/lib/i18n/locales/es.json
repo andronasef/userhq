@@ -24,7 +24,9 @@
     "openNav": "Abrir navegación",
     "closeNav": "Cerrar navegación",
     "helpAndResources": "Ayuda y recursos",
-    "tabs": "Pestañas"
+    "tabs": "Pestañas",
+    "quickNav": "Ir a una página",
+    "quickNavEmpty": "No hay páginas coincidentes"
   },
   "common": {
     "save": "Guardar",

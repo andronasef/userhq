@@ -24,7 +24,9 @@
     "openNav": "Buksan ang nabigasyon",
     "closeNav": "Isara ang nabigasyon",
     "helpAndResources": "Tulong at mga mapagkukunan",
-    "tabs": "Mga Tab"
+    "tabs": "Mga Tab",
+    "quickNav": "Pumunta sa pahina",
+    "quickNavEmpty": "Walang tumutugmang pahina"
   },
   "common": {
     "save": "I-save",

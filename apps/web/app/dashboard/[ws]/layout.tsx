@@ -11,6 +11,7 @@ import {
 import { UserMenu } from "../../../components/user-menu";
 import { NotificationBell } from "../../../components/notifications/notification-bell";
 import { ThemeToggle } from "../../../components/theme-toggle";
+import { CommandBar } from "../../../components/command-bar";
 import { WorkspaceSwitcher } from "../../../components/dashboard/workspace-switcher";
 import { DashboardSidebar } from "../../../components/dashboard/sidebar";
 import { MobileNav } from "../../../components/dashboard/mobile-nav";
@@ -117,7 +118,15 @@ export default async function DashboardLayout({
         />
         {me.user && (
           <div className="ms-auto shrink-0 flex items-center gap-2">
-            <ThemeToggle />
+            <CommandBar
+              current={workspace}
+              products={products}
+              workspaces={me.workspaces}
+              canCreateWorkspace={me.canCreateWorkspace}
+              isWorkspaceOwner={isWorkspaceOwner}
+            />
+            {/* On phones the theme choice lives in the user menu. */}
+            <ThemeToggle className="hidden sm:inline-flex" />
             <NotificationBell />
             <UserMenu
               user={me.user}

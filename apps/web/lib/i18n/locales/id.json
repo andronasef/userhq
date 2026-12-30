@@ -24,7 +24,9 @@
     "openNav": "Buka navigasi",
     "closeNav": "Tutup navigasi",
     "helpAndResources": "Bantuan dan sumber daya",
-    "tabs": "Tab"
+    "tabs": "Tab",
+    "quickNav": "Buka halaman",
+    "quickNavEmpty": "Tidak ada halaman yang cocok"
   },
   "common": {
     "save": "Simpan",

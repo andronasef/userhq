@@ -24,7 +24,9 @@
     "openNav": "नेविगेशन खोलें",
     "closeNav": "नेविगेशन बंद करें",
     "helpAndResources": "सहायता और संसाधन",
-    "tabs": "टैब"
+    "tabs": "टैब",
+    "quickNav": "किसी पेज पर जाएँ",
+    "quickNavEmpty": "कोई मेल खाता पेज नहीं मिला"
   },
   "common": {
     "save": "सहेजें",

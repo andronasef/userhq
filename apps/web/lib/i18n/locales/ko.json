@@ -24,7 +24,9 @@
     "openNav": "탐색 열기",
     "closeNav": "탐색 닫기",
     "helpAndResources": "도움말 및 리소스",
-    "tabs": "탭"
+    "tabs": "탭",
+    "quickNav": "페이지로 이동",
+    "quickNavEmpty": "일치하는 페이지가 없습니다"
   },
   "common": {
     "save": "저장",

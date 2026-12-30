@@ -24,7 +24,9 @@
     "openNav": "Abrir navegação",
     "closeNav": "Fechar navegação",
     "helpAndResources": "Ajuda e recursos",
-    "tabs": "Abas"
+    "tabs": "Abas",
+    "quickNav": "Ir para uma página",
+    "quickNavEmpty": "Nenhuma página correspondente"
   },
   "common": {
     "save": "Salvar",

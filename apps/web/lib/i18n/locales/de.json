@@ -24,7 +24,9 @@
     "openNav": "Navigation öffnen",
     "closeNav": "Navigation schließen",
     "helpAndResources": "Hilfe und Ressourcen",
-    "tabs": "Reiter"
+    "tabs": "Reiter",
+    "quickNav": "Gehe zu Seite",
+    "quickNavEmpty": "Keine passenden Seiten"
   },
   "common": {
     "save": "Speichern",

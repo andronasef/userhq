@@ -10,10 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Optional Discord and Apple sign-in. Set `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`, or `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID` and `APPLE_PRIVATE_KEY`; each button appears only when its group is set. Existing installs need no change.
+- Command bar in the dashboard: press Cmd+K or Ctrl+K, or use the search button in the header, to jump to your workspaces, the current workspace's products and pages, and settings.
 
 ### Changed
 
 - The privacy policy and terms now list the four sign-in providers.
+- On phones, the dashboard header no longer shows the theme button, to make room for the command bar. The theme choice is still in the account menu.
 
 ### Removed
 

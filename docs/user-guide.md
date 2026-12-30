@@ -23,6 +23,8 @@ UserHQ connects customer feedback to a team's roadmap, release notes and FAQ. A 
 
 Workspace creation is invite-only. If `/dashboard/new` says **Workspace creation is invite-only**, use your platform invitation or contact the instance operator. A workspace-team invitation grants access to that workspace; it is not permission to create arbitrary workspaces.
 
+To jump around the dashboard, press **Cmd+K** (Mac) or **Ctrl+K**, or use the search button in the header. You can open a workspace, a product page of the workspace you are in, or a settings page. Arrow keys move the highlight, **Enter** opens the page and **Esc** closes the bar. To see another workspace's products, switch to that workspace first.
+
 ### Understand the addresses
 
 Replace `acme` and `widget` below with your actual workspace and product URL names:

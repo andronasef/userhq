@@ -9,6 +9,7 @@ import { NotificationBell } from "./notifications/notification-bell";
 import { HeaderBrand } from "./header-brand";
 import { ThemeToggle } from "./theme-toggle";
 import { LanguageSwitcher } from "./language-switcher";
+import { CommandBar } from "./command-bar";
 
 export async function Header(): Promise<React.JSX.Element> {
   const [me, locale] = await Promise.all([getMe(), getRequestLocale()]);
@@ -42,6 +43,13 @@ export async function Header(): Promise<React.JSX.Element> {
           </div>
           {me.user ? (
             <div className="flex items-center gap-2">
+              {me.workspaces.length > 0 && (
+                <CommandBar
+                  workspaces={me.workspaces}
+                  canCreateWorkspace={me.canCreateWorkspace}
+                  isWorkspaceOwner={isWorkspaceOwner}
+                />
+              )}
               <NotificationBell />
               <UserMenu
                 user={me.user}

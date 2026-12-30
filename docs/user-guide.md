@@ -17,8 +17,8 @@ UserHQ connects customer feedback to a team's roadmap, release notes and FAQ. A 
 ## Sign in and find your workspace
 
 1. Open your team's product portal, or visit `/login` on your UserHQ instance.
-2. Choose **Continue with Google** or **Continue with GitHub**. There is no password sign-in form.
-3. If you received an invitation, open its link while signed in with the email address named in the invitation.
+2. Choose **Continue with Google** or **Continue with GitHub**. **Continue with Discord** and **Continue with Apple** also appear when your operator enabled them. There is no password sign-in form.
+3. If you received an invitation, open its link while signed in with the email address named in the invitation. An address from Apple's **Hide My Email** will not match it.
 4. Workspace administrators open **Dashboard** and choose a workspace. Customer sign-in alone does not grant dashboard access.
 
 Workspace creation is invite-only. If `/dashboard/new` says **Workspace creation is invite-only**, use your platform invitation or contact the instance operator. A workspace-team invitation grants access to that workspace; it is not permission to create arbitrary workspaces.

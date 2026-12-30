@@ -72,7 +72,7 @@ User (Global platform account via OAuth)
   └─ Workspace (Company identity, team members, settings)
        └─ Product (Dedicated public portal: Board, Roadmap, Changelog, FAQ)
 ```
-- **Global User Accounts**: End users sign in once with Google or GitHub and can interact with any product portal across workspaces.
+- **Global User Accounts**: End users sign in once with Google or GitHub (plus Discord and Apple when the operator enables them) and can interact with any product portal across workspaces.
 - **Multiple Products per Company**: One workspace can manage multiple distinct app portals with independent branding, boards, and roadmaps.
 
 ### Workspace Operations and Automation
@@ -118,7 +118,7 @@ UserHQ is architected as a high-performance monorepo with clean separation betwe
 | **Styling & UI** | [Tailwind CSS v4](https://tailwindcss.com) + [Radix UI](https://www.radix-ui.com) | Modern CSS utility engine with accessible headless UI primitives and Lucide icons. |
 | **Backend API** | [NestJS 12](https://nestjs.com) | Decoupled, modular enterprise architecture with native Standard Schema (Zod) validation and serialization. |
 | **Database & ORM** | [PostgreSQL 18](https://www.postgresql.org) + [Drizzle ORM](https://orm.drizzle.team) | Schema-as-code with type-safe SQL queries, explicit column allowlists, and migrations. |
-| **Authentication** | [Better Auth](https://better-auth.com) | Unified OAuth (Google, GitHub) with database-backed sessions managed securely in the API. |
+| **Authentication** | [Better Auth](https://better-auth.com) | Unified OAuth (Google, GitHub, optional Discord and Apple) with database-backed sessions managed securely in the API. |
 | **Media Processing** | [Sharp](https://sharp.pixelplumbing.com) | High-performance server-side WebP image conversion and EXIF stripping. |
 
 ---

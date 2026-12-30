@@ -62,7 +62,7 @@ export default async function LoginPage({
             {dict.auth?.signInHeading ?? "Sign in to UserHQ"}
           </h1>
           <p className="text-base text-muted-foreground">
-            {dict.auth?.signInSubtitle ?? "Use your Google or GitHub account to continue."}
+            {dict.auth?.signInSubtitle ?? "Choose how you want to sign in."}
           </p>
         </div>
 

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Optional Discord and Apple sign-in. Set `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`, or `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID` and `APPLE_PRIVATE_KEY`; each button appears only when its group is set. Existing installs need no change.
+
+### Changed
+
+- The privacy policy and terms now list the four sign-in providers.
+
 ### Removed
 
 - Theme switcher (System, Light, Dark, Charcoal) from the portal footer. The theme dropdown in the portal header is unchanged.

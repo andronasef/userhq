@@ -68,6 +68,12 @@ Secrets must never be committed to git, printed in CI logs, or shared in chat. C
 | `GOOGLE_CLIENT_SECRET` | `<staging-google-secret>` | `<prod-google-secret>` | Google OAuth 2.0 Client Secret for this environment |
 | `GITHUB_CLIENT_ID` | `<staging-github-client-id>` | `<prod-github-client-id>` | GitHub OAuth App Client ID for this environment |
 | `GITHUB_CLIENT_SECRET` | `<staging-github-secret>` | `<prod-github-secret>` | GitHub OAuth App Client Secret for this environment |
+| `DISCORD_CLIENT_ID` | `<optional>` | `<optional>` | Optional Discord sign-in. Set with the secret, or leave both unset |
+| `DISCORD_CLIENT_SECRET` | `<optional>` | `<optional>` | Discord OAuth2 client secret |
+| `APPLE_CLIENT_ID` | `<optional>` | `<optional>` | Optional Apple sign-in: the Services ID (not the App ID). Set all four `APPLE_*` or none |
+| `APPLE_TEAM_ID` | `<optional>` | `<optional>` | Apple Developer Team ID |
+| `APPLE_KEY_ID` | `<optional>` | `<optional>` | ID of the key with Sign in with Apple enabled |
+| `APPLE_PRIVATE_KEY` | `<optional>` | `<optional>` | Contents of `AuthKey_XXXX.p8`; a one-line value uses literal `\n` (`awk 'NF {printf "%s\\n", $0}' AuthKey_XXXX.p8`) |
 | `PLATFORM_OWNER_EMAIL` | `<platform owner's verified email>` | `<platform owner's verified email>` | The platform owner (PLAT-01); compose refuses to deploy without it; set it in Dokploy before pushing Phase 2 to main |
 | `DEV_UPLOAD_PAGE` | `true` | `false` | Enables `/dev/upload` testing interface on staging; disabled on prod |
 | `COMPOSE_PROFILES` | `mail` | *(unset / empty)* | Activates staging Mailpit service. Unset in prod to disable Mailpit container |
@@ -122,7 +128,7 @@ After deployment, check `GET /api/v1/health` on the app origin returns success a
 
 ## 4. OAuth Provider Configuration
 
-Google and GitHub require explicit redirect callback URLs.
+Google and GitHub are required. Discord and Apple are optional: each button appears on `/login` only when all of that provider's variables are set, and a partly filled group stops the API at startup. Every provider requires explicit redirect callback URLs.
 
 > [!WARNING]
 > GitHub OAuth Apps support only **one callback URL per application**. You must register three separate GitHub OAuth Apps (Dev, Staging, Prod).
@@ -137,6 +143,13 @@ Google and GitHub require explicit redirect callback URLs.
 | **GitHub** | Dev | `http://localhost/api/auth/callback/github` |
 | **GitHub** | Staging | `https://${STAGING_DOMAIN}/api/auth/callback/github` |
 | **GitHub** | Prod | `https://${PROD_DOMAIN}/api/auth/callback/github` |
+| **Discord** | Dev | `http://localhost/api/auth/callback/discord` |
+| **Discord** | Staging | `https://${STAGING_DOMAIN}/api/auth/callback/discord` |
+| **Discord** | Prod | `https://${PROD_DOMAIN}/api/auth/callback/discord` |
+| **Apple** | Staging | `https://${STAGING_DOMAIN}/api/auth/callback/apple` |
+| **Apple** | Prod | `https://${PROD_DOMAIN}/api/auth/callback/apple` |
+
+Apple has no Dev row: it rejects `http` and `localhost` return URLs.
 
 ### Provider Setup Instructions
 1. **Google Cloud Console:**
@@ -146,6 +159,19 @@ Google and GitHub require explicit redirect callback URLs.
 2. **GitHub Developer Settings:**
    - Register three GitHub OAuth Apps named e.g. `UserHQ Local Dev`, `UserHQ Staging`, `UserHQ Production`.
    - Set Homepage URL and Authorization callback URL appropriately.
+3. **Discord Developer Portal (optional):**
+   - Create an application, then add the redirect URLs above under **OAuth2** -> **Redirects**. One application can hold several redirects.
+   - Copy the **Client ID**, and use **Reset Secret** to get the client secret.
+4. **Apple Developer (optional, paid account):**
+   - Create an **App ID** with **Sign in with Apple** enabled.
+   - Create a **Services ID**, open **Sign in with Apple** -> **Configure**, and add the domain and return URL above. Its identifier is `APPLE_CLIENT_ID`.
+   - Under **Keys**, create a key with **Sign in with Apple** and download the `.p8` file (one download only). The Team ID is under **Membership details**.
+   - There is no client secret to rotate: the API signs a short-lived one from the key on every use.
+   - Under **Services** -> **Sign in with Apple for Email Communication**, register the `SMTP_FROM` domain, or mail to Hide My Email relay addresses is not delivered.
+
+### Accounts and verified email
+
+Accounts are joined by verified email: the same verified address from two providers is one account. Enabling a provider means trusting it to verify emails, including the platform owner's. A sign-in with an unverified email from Discord or Apple is refused. Apple's **Hide My Email** creates a separate account under a relay address, which cannot accept an invitation sent to the real address and never matches `PLATFORM_OWNER_EMAIL`.
 
 ---
 
